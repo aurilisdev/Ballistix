@@ -1,6 +1,8 @@
 package ballistix;
 
-import org.lwjgl.util.tinyfd.TinyFileDialogs;
+import java.util.List;
+
+import com.mojang.logging.LogUtils;
 
 import ballistix.api.blast.RegisterBlastEvent;
 import ballistix.client.BallistixClientRegister;
@@ -28,6 +30,8 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.fml.loading.progress.ProgressMeter;
+import net.neoforged.fml.loading.progress.StartupNotificationManager;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
@@ -62,6 +66,13 @@ public final class Ballistix {
     @SubscribeEvent
     public static void onCommonSetup(FMLCommonSetupEvent event) {
 	BallistixTags.init();
+	// Shape generation is world-independent. Leave the client thread free to draw
+	// the loading overlay.
+	if (BallistixConfig.INSTANCE.SHOULD_CACHE_EXPLOSIONS.get()) {
+	    preloadBlastShapes();
+	} else {
+	    LogUtils.getLogger().info("Ballistix: explosion shape preload disabled");
+	}
 	// Moved here due to config file not being loaded until now
 	event.enqueueWork(() -> {
 	    RegisterBlastEvent registerBlastEvent = new RegisterBlastEvent();
@@ -81,63 +92,42 @@ public final class Ballistix {
 	for (ItemMinecart.SubtypeMinecart minecart : ItemMinecart.SubtypeMinecart.values()) {
 	    event.registerMinecart(minecart.explosiveType, BallistixItems.ITEMS_MINECART.getValue(minecart));
 	}
-	if (!FMLEnvironment.production && (FMLEnvironment.dist != Dist.CLIENT || !confirmBlastPrecalculation()))
-	    return;
-	event.submitCachedThreads(() -> {
-	    cacheBlast(new ThreadSimpleBlast(null, BlockPos.ZERO,
-		    (int) BallistixConfig.INSTANCE.EXPLOSIVE_ANTIMATTER_RADIUS.getAsDouble(), Integer.MAX_VALUE, null,
-		    SubtypeBlast.antimatter.id()));
-
-	    cacheBlast(new ThreadSimpleBlast(null, BlockPos.ZERO,
-		    (int) BallistixConfig.INSTANCE.EXPLOSIVE_DARKMATTER_RADIUS.getAsDouble(), Integer.MAX_VALUE, null,
-		    SubtypeBlast.darkmatter.id()));
-
-	    cacheBlast(new ThreadSimpleBlast(null, BlockPos.ZERO,
-		    (int) BallistixConfig.INSTANCE.EXPLOSIVE_LARGEANTIMATTER_RADIUS.getAsDouble(), Integer.MAX_VALUE,
-		    null, SubtypeBlast.largeantimatter.id()));
-
-	    cacheBlast(new ThreadSimpleBlast(null, BlockPos.ZERO,
-		    (int) BallistixConfig.INSTANCE.EXPLOSIVE_NUCLEAR_RADIATION_RADIUS.getAsDouble(), Integer.MAX_VALUE,
-		    null, SubtypeBlast.nuclear.id()));
-
-	    cacheBlast(new ThreadSimpleBlast(null, BlockPos.ZERO,
-		    (int) BallistixConfig.INSTANCE.EXPLOSIVE_EMP_RADIUS.getAsDouble(), Integer.MAX_VALUE, null,
-		    SubtypeBlast.emp.id()));
-
-	    cacheBlast(new ThreadSimpleBlast(null, BlockPos.ZERO,
-		    (int) BallistixConfig.INSTANCE.EXPLOSIVE_SONIC_RADIUS.getAsDouble(), Integer.MAX_VALUE, null,
-		    SubtypeBlast.sonic.id(), true));
-
-	    cacheBlast(new ThreadSimpleBlast(null, BlockPos.ZERO,
-		    (int) BallistixConfig.INSTANCE.EXPLOSIVE_HYPERSONIC_RADIUS.getAsDouble(), Integer.MAX_VALUE, null,
-		    SubtypeBlast.hypersonic.id(), true));
-
-	    cacheBlast(new ThreadSimpleBlast(null, BlockPos.ZERO,
-		    (int) BallistixConfig.INSTANCE.EXPLOSIVE_ENDOTHERMIC_RADIUS.getAsDouble(), Integer.MAX_VALUE, null,
-		    SubtypeBlast.endothermic.id(), true));
-
-	    cacheBlast(new ThreadSimpleBlast(null, BlockPos.ZERO,
-		    (int) BallistixConfig.INSTANCE.EXPLOSIVE_INFESTIVE_RADIUS.getAsDouble(), Integer.MAX_VALUE, null,
-		    SubtypeBlast.infestive.id()));
-
-	    cacheBlast(new ThreadSimpleBlast(null, BlockPos.ZERO,
-		    (int) BallistixConfig.INSTANCE.EXPLOSIVE_EXOTHERMIC_RADIUS.getAsDouble(), Integer.MAX_VALUE, null,
-		    SubtypeBlast.exothermic.id()));
-	});
     }
 
-    @OnlyIn(Dist.CLIENT)
-    private static boolean confirmBlastPrecalculation() {
-	return TinyFileDialogs.tinyfd_messageBox("Ballistix development",
-		"Precalculate explosions now?\n\n" + "Choosing No calculates them when they are first used.", "yesno",
-		"question", false);
+    private record BlastShape(SubtypeBlast type, double radius, boolean sorted) {
     }
 
-    private static void cacheBlast(ThreadSimpleBlast blast) {
-	if (FMLEnvironment.production) {
-	    blast.start();
-	} else {
-	    blast.run();
+    private static void preloadBlastShapes() {
+	BallistixConfig config = BallistixConfig.INSTANCE;
+	List<BlastShape> shapes = List.of(
+		new BlastShape(SubtypeBlast.antimatter, config.EXPLOSIVE_ANTIMATTER_RADIUS.getAsDouble(), false),
+		new BlastShape(SubtypeBlast.darkmatter, config.EXPLOSIVE_DARKMATTER_RADIUS.getAsDouble(), false),
+		new BlastShape(SubtypeBlast.largeantimatter, config.EXPLOSIVE_LARGEANTIMATTER_RADIUS.getAsDouble(),
+			false),
+		new BlastShape(SubtypeBlast.nuclear, config.EXPLOSIVE_NUCLEAR_RADIATION_RADIUS.getAsDouble(), false),
+		new BlastShape(SubtypeBlast.emp, config.EXPLOSIVE_EMP_RADIUS.getAsDouble(), false),
+		new BlastShape(SubtypeBlast.sonic, config.EXPLOSIVE_SONIC_RADIUS.getAsDouble(), true),
+		new BlastShape(SubtypeBlast.hypersonic, config.EXPLOSIVE_HYPERSONIC_RADIUS.getAsDouble(), true),
+		new BlastShape(SubtypeBlast.endothermic, config.EXPLOSIVE_ENDOTHERMIC_RADIUS.getAsDouble(), true),
+		new BlastShape(SubtypeBlast.infestive, config.EXPLOSIVE_INFESTIVE_RADIUS.getAsDouble(), false),
+		new BlastShape(SubtypeBlast.exothermic, config.EXPLOSIVE_EXOTHERMIC_RADIUS.getAsDouble(), false));
+	long start = System.nanoTime();
+	StartupNotificationManager.addModMessage("Ballistix: preparing explosion shapes");
+	ProgressMeter progress = StartupNotificationManager.prependProgressBar("Ballistix: preparing explosion shapes",
+		shapes.size());
+	try {
+	    for (BlastShape shape : shapes) {
+		progress.label("Ballistix: preparing " + shape.type().id().getPath());
+		new ThreadSimpleBlast(null, BlockPos.ZERO, (int) shape.radius(), Integer.MAX_VALUE, null,
+			shape.type().id(), shape.sorted()).run();
+		progress.increment();
+	    }
+	    String summary = "Ballistix: prepared " + shapes.size() + " explosion shapes in "
+		    + (System.nanoTime() - start) / 1_000_000L + " ms";
+	    StartupNotificationManager.addModMessage(summary);
+	    LogUtils.getLogger().info(summary);
+	} finally {
+	    progress.complete();
 	}
     }
 

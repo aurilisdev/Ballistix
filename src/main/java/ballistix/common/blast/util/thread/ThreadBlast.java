@@ -19,7 +19,7 @@ public abstract class ThreadBlast extends Thread {
     public float explosionEnergy;
     public @Nullable Entity explosionSource;
 
-    public boolean isComplete = false;
+    public volatile boolean isComplete = false;
 
     protected ThreadBlast(@javax.annotation.Nullable Level world, BlockPos pos, int radius, float energy,
 	    @javax.annotation.Nullable Entity source) {

@@ -167,7 +167,7 @@ public class BallistixConfig {
 
 	// Explosives (global + subsections)
 	builder.push("explosives");
-	SHOULD_CACHE_EXPLOSIONS = builder.comment("Whether explosions will be cached; may use a lot of memory!")
+	SHOULD_CACHE_EXPLOSIONS = builder.comment("Preload and reuse explosion shapes. Disable to calculate each blast on demand and reduce retained memory.")
 		.define("should_cache_explosions", true);
 	SHOULD_MULTITHREAD_RAYTRACING = builder.comment(
 		"NB! This is ONLY useful for very slow pc's. Like very slow. It is very BAD for slow - mediocre - good pc's and will make raytracing SLOWER for these!!!")

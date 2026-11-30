@@ -11,6 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import javax.annotation.Nullable;
 
+import ballistix.common.block.subtype.SubtypeBlast;
 import ballistix.common.settings.BallistixConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -45,6 +46,9 @@ public class ThreadSimpleBlast extends ThreadBlast {
 	super(world, position, range, energy, source);
 	setName("Simple blast thread");
 	this.id = id;
+	if (SubtypeBlast.nuclear.id().equals(id)) {
+	    strictnessAtEdges = 1.7;
+	}
 	this.sortBasedOnDistance = sortBasedOnDistance;
     }
 
@@ -65,6 +69,12 @@ public class ThreadSimpleBlast extends ThreadBlast {
     }
 
     private Set<BlockPos> calculateEuclidean(int explosionRadius, Random random) {
+	// Bound the packed index and expanded Set size to signed ints.
+	if (!sortBasedOnDistance && explosionRadius >= 0 && explosionRadius <= 799
+		&& (id.equals(SubtypeBlast.antimatter.id()) || id.equals(SubtypeBlast.largeantimatter.id())
+			|| id.equals(SubtypeBlast.darkmatter.id()) || id.equals(SubtypeBlast.nuclear.id()))) {
+	    return new MirroredBlastShape(explosionRadius, strictnessAtEdges, random);
+	}
 	int radiusSq = explosionRadius * explosionRadius;
 	double edgeThreshold = radiusSq * strictnessAtEdges;
 	int estimatedSize = (int) Math.min(Integer.MAX_VALUE - 8L,

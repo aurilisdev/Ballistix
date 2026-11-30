@@ -20,6 +20,7 @@ import ballistix.common.blast.util.thread.ThreadSimpleBlast;
 import ballistix.common.block.subtype.SubtypeBlast;
 import ballistix.common.settings.BallistixConfig;
 import ballistix.registers.BallistixSounds;
+import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import modularforcefields.common.world.FortronFieldData;
 import modularforcefields.common.world.FortronProtectionRegion;
 import net.minecraft.core.BlockPos;
@@ -65,8 +66,8 @@ public class BlastDarkmatter extends Blast implements IMovingBlast {
 
     private List<FortronProtectionRegion> protectionRegions = Collections.emptyList();
 
-    private final Map<Long, ArrayDeque<BlockPos>> blockedFortronBlocks = new HashMap<>();
-    private final ArrayDeque<BlockPos> retryFortronBlocks = new ArrayDeque<>();
+    private final Map<Long, LongArrayFIFOQueue> blockedFortronBlocks = new HashMap<>();
+    private final ArrayDeque<LongArrayFIFOQueue> retryFortronBlocks = new ArrayDeque<>();
     public ThreadSimpleBlast thread;
     private int callAtStart = -1;
     private int pertick = -1;
@@ -128,11 +129,10 @@ public class BlastDarkmatter extends Blast implements IMovingBlast {
 	     *
 	     * Fields that still exist take 1% damage once this tick.
 	     */
-	    Iterator<Map.Entry<Long, ArrayDeque<BlockPos>>> blockedIterator = blockedFortronBlocks.entrySet()
-		    .iterator();
+	    Iterator<Map.Entry<Long, LongArrayFIFOQueue>> blockedIterator = blockedFortronBlocks.entrySet().iterator();
 
 	    while (blockedIterator.hasNext()) {
-		Map.Entry<Long, ArrayDeque<BlockPos>> entry = blockedIterator.next();
+		Map.Entry<Long, LongArrayFIFOQueue> entry = blockedIterator.next();
 		long projectorId = entry.getKey();
 
 		if (activeProjectors.contains(projectorId)) {
@@ -141,7 +141,7 @@ public class BlastDarkmatter extends Blast implements IMovingBlast {
 			Blast.damageFortronProjector(serverLevel, projectorId, 0.01);
 		    }
 		} else {
-		    retryFortronBlocks.addAll(entry.getValue());
+		    retryFortronBlocks.addLast(entry.getValue());
 		    blockedIterator.remove();
 		}
 	    }
@@ -157,7 +157,11 @@ public class BlastDarkmatter extends Blast implements IMovingBlast {
 		    break;
 		}
 
-		BlockPos offset = retryFortronBlocks.removeFirst();
+		LongArrayFIFOQueue batch = retryFortronBlocks.getFirst();
+		BlockPos offset = BlockPos.of(batch.dequeueLong());
+		if (batch.isEmpty()) {
+		    retryFortronBlocks.removeFirst();
+		}
 		BlockPos p = offset.offset(position);
 
 		FortronProtectionRegion blockingRegion = null;
@@ -176,7 +180,8 @@ public class BlastDarkmatter extends Blast implements IMovingBlast {
 		if (blockingRegion != null) {
 		    long projectorId = blockingRegion.getProjectorId();
 
-		    blockedFortronBlocks.computeIfAbsent(projectorId, id -> new ArrayDeque<>()).addLast(offset);
+		    blockedFortronBlocks.computeIfAbsent(projectorId, id -> new LongArrayFIFOQueue())
+			    .enqueue(offset.asLong());
 
 		    if (damagedThisTick.add(projectorId) && world instanceof ServerLevel serverLevel) {
 			Blast.damageFortronProjector(serverLevel, projectorId, 0.01);
@@ -221,7 +226,8 @@ public class BlastDarkmatter extends Blast implements IMovingBlast {
 		if (blockingRegion != null) {
 		    long projectorId = blockingRegion.getProjectorId();
 
-		    blockedFortronBlocks.computeIfAbsent(projectorId, id -> new ArrayDeque<>()).addLast(offset);
+		    blockedFortronBlocks.computeIfAbsent(projectorId, id -> new LongArrayFIFOQueue())
+			    .enqueue(offset.asLong());
 
 		    /*
 		     * Only one 1% hit per projector per tick, regardless of how many blocks
@@ -251,7 +257,7 @@ public class BlastDarkmatter extends Blast implements IMovingBlast {
 	     * may still be chewing through a forcefield or catching up on blocks that the
 	     * forcefield protected earlier.
 	     */
-	    if (!cachedIterator.hasNext()) {
+	    if (!cachedIterator.hasNext() && retryFortronBlocks.isEmpty() && blockedFortronBlocks.isEmpty()) {
 		WorldUtils.clearChunkCache();
 		return true;
 	    }

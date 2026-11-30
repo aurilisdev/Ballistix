@@ -57,7 +57,6 @@ public class BlastNuclear extends BlastLasting implements IHasCustomRender {
 	    threadSimple = new ThreadSimpleBlast(world, position,
 		    (int) BallistixConfig.INSTANCE.EXPLOSIVE_NUCLEAR_RADIATION_RADIUS.getAsDouble(), Integer.MAX_VALUE,
 		    null, getBlastType().id());
-	    threadSimple.strictnessAtEdges = 1.7;
 	    if (BallistixConfig.INSTANCE.SHOULD_MULTITHREAD_RAYTRACING.isTrue()) {
 		threadRay.start();
 	    } else {
@@ -178,7 +177,7 @@ public class BlastNuclear extends BlastLasting implements IHasCustomRender {
 		thirdDamage = true;
 	    }
 
-	    if (canSpawnParticle(position)) {
+	    if (perticksimple == -1 && canSpawnParticle(position)) {
 		int radiationDurationTicks = (int) (BallistixConfig.INSTANCE.EXPLOSIVE_NUCLEAR_RADIATION_DURATION_REAL_DAYS
 			.get() * 24 * 60 * 60 * 20);
 		RadiationSystem.addRadiationSource(world,

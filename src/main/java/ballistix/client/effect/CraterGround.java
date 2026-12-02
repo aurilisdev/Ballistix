@@ -23,7 +23,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * supporting server the crater floors are reported as the blast carves them;
  * otherwise ground is sampled from the heightmap around the origin.
  */
-final class CraterGround {
+public class CraterGround {
 
     private static final double SAMPLE_RADIUS_FACTOR = 1.75;
     private static final int SAMPLE_REACH_MARGIN = 2;
@@ -38,7 +38,7 @@ final class CraterGround {
     private final List<BlockPos> floors = new ArrayList<>();
     private int endTick;
 
-    CraterGround(BlastScene scene, boolean serverReported) {
+    public CraterGround(BlastScene scene, boolean serverReported) {
 	level = scene.level;
 	origin = scene.origin;
 	core = scene.core;
@@ -48,7 +48,7 @@ final class CraterGround {
 	endTick = lingerTicks;
     }
 
-    boolean isServerReported() {
+    public boolean isServerReported() {
 	return serverReported;
     }
 
@@ -56,7 +56,7 @@ final class CraterGround {
      * Adds newly carved floors, replacing any already known for the same column,
      * and extends the crater dust.
      */
-    void report(List<BlockPos> reported, int age) {
+    public void report(List<BlockPos> reported, int age) {
 	for (BlockPos floor : reported) {
 	    long column = ChunkPos.asLong(floor.getX(), floor.getZ());
 	    Integer index = indexByColumn.putIfAbsent(column, floors.size());
@@ -69,32 +69,32 @@ final class CraterGround {
 	    endTick = age + lingerTicks;
     }
 
-    int endTick() {
+    public int endTick() {
 	return endTick;
     }
 
-    int lingerTicks() {
+    public int lingerTicks() {
 	return lingerTicks;
     }
 
-    double radius() {
+    public double radius() {
 	return radius;
     }
 
-    boolean hasNoFloors() {
+    public boolean hasNoFloors() {
 	return floors.isEmpty();
     }
 
-    int floorCount() {
+    public int floorCount() {
 	return floors.size();
     }
 
-    BlockPos floorAt(int index) {
+    public BlockPos floorAt(int index) {
 	return floors.get(index);
     }
 
     /** Top of the floor block, or NaN if it cannot carry dust. */
-    double floorY(BlockPos ground) {
+    public double floorY(BlockPos ground) {
 	if (serverReported) {
 	    if (!level.hasChunk(ground.getX() >> 4, ground.getZ() >> 4))
 		return Double.NaN;
@@ -115,7 +115,7 @@ final class CraterGround {
      * Height of the first obstacle above the floor up to maxY, or infinity if the
      * column is open.
      */
-    double ceilingY(BlockPos ground, double maxY) {
+    public double ceilingY(BlockPos ground, double maxY) {
 	// The heightmap bounds the scan, but a roof does not prevent dust from spawning
 	// below it.
 	int top = Math.min(Mth.ceil(maxY),
@@ -140,7 +140,7 @@ final class CraterGround {
      * loaded terrain or reach.
      */
     @Nullable
-    BlockPos sampleGround(RandomSource random) {
+    public BlockPos sampleGround(RandomSource random) {
 	double angle = random.nextDouble() * Mth.TWO_PI;
 	double offset = radius * 0.9 * Math.sqrt(random.nextDouble());
 	int x = Mth.floor(origin.x + Math.cos(angle) * offset);
@@ -156,7 +156,7 @@ final class CraterGround {
     }
 
     /** The point on the ground under the blast where a rising column starts. */
-    Vec3 stemBase() {
+    public Vec3 stemBase() {
 	Vec3 base = null;
 	double reach = core * 0.6;
 	double nearest = reach * reach;

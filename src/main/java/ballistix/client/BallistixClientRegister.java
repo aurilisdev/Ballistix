@@ -1,6 +1,10 @@
 package ballistix.client;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+
 import ballistix.Ballistix;
+import ballistix.client.effect.GravitationalLens;
+import ballistix.client.effect.OrbitingDebris;
 import ballistix.client.event.RegisterBlastRenderersEvent;
 import ballistix.client.guidebook.ModuleBallistix;
 import ballistix.client.particle.ParticleBlastSmoke;
@@ -41,6 +45,7 @@ import ballistix.client.screen.ScreenSAMTurret;
 import ballistix.client.screen.ScreenSearchRadar;
 import ballistix.client.screen.ScreenVLS;
 import ballistix.common.block.subtype.SubtypeBlast;
+import ballistix.common.entity.EntityBlast;
 import ballistix.common.item.ItemTracker;
 import ballistix.common.settings.BallistixConfig;
 import ballistix.registers.BallistixDataComponentTypes;
@@ -49,7 +54,9 @@ import ballistix.registers.BallistixItems;
 import ballistix.registers.BallistixMenuTypes;
 import ballistix.registers.BallistixParticles;
 import ballistix.registers.BallistixTiles;
+import net.minecraft.client.GraphicsStatus;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BeaconRenderer;
@@ -66,6 +73,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BeaconBlockEntity;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -118,6 +126,16 @@ public class BallistixClientRegister {
     public static final ModelResourceLocation MODEL_EMP = ModelResourceLocation.standalone(Ballistix.rl("entity/emp"));
     public static final ModelResourceLocation MODEL_BLACKHOLECUBE = ModelResourceLocation
 	    .standalone(Ballistix.rl("entity/blackhole"));
+    /**
+     * Einstein radius of the black hole's lens, in blocks, once the blast's ball
+     * has reached its full size.
+     */
+    private static final float EINSTEIN_RADIUS_AT_FULL_SIZE = 16;
+    /**
+     * Half the width of the legacy black hole's cube, in blocks, per unit of its
+     * growth.
+     */
+    private static final float LEGACY_CORE_RADIUS_PER_SCALE = 3;
 
     public static final ModelResourceLocation MODEL_AAMISSILE = ModelResourceLocation
 	    .standalone(Ballistix.rl("entity/aamissile"));
@@ -269,60 +287,87 @@ public class BallistixClientRegister {
 	event.registerSpriteSet(BallistixParticles.PARTICLE_SHOCKWAVE.get(), ParticleShockwave.Factory::new);
     }
 
+    /**
+     * The gravitational lens needs Fancy or Fabulous graphics, a loaded shader, and
+     * the legacy option off. Otherwise the old cube and disk are drawn.
+     */
+    private static boolean usesLens() {
+	return !BallistixConfig.INSTANCE.BLAST_LEGACY_BLACK_HOLE.get() && GravitationalLens.isAvailable()
+		&& Minecraft.getInstance().options.graphicsMode().get() != GraphicsStatus.FAST;
+    }
+
+    /**
+     * Draws the dark matter black hole and the blocks circling it. The hole is as
+     * big as the blast's ball currently is, so it starts small and grows with the
+     * blast; the blocks are picked up at the ball's edge.
+     */
+    private static void renderBlackHole(EntityBlast blast, float partialTick, PoseStack pose, MultiBufferSource buffer,
+	    int light) {
+	float fraction = blast.hasMatured ? 1 : blast.radiusFraction;
+	Vec3 centre = blast.getPosition(partialTick).add(0, 0.5, 0);
+	float coreRadius;
+	if (usesLens()) {
+	    float einstein = EINSTEIN_RADIUS_AT_FULL_SIZE * fraction;
+	    if (einstein >= 0.1f)
+		GravitationalLens.submit(blast.getId(), centre, einstein, blast.tickCount, partialTick);
+	    coreRadius = GravitationalLens.shadowRadius(einstein);
+	} else {
+	    float scale = renderLegacyBlackHole(blast, partialTick, pose, buffer, light);
+	    coreRadius = LEGACY_CORE_RADIUS_PER_SCALE * scale;
+	}
+	OrbitingDebris.submit(blast.getId(), centre,
+		fraction * (float) BallistixConfig.INSTANCE.EXPLOSIVE_DARKMATTER_RADIUS.getAsDouble(), coreRadius);
+	OrbitingDebris.render(blast.getId(), pose, buffer, partialTick);
+    }
+
+    /**
+     * The original black hole: a spinning cube, an accretion disk and rays. Returns
+     * how far it has grown.
+     */
+    private static float renderLegacyBlackHole(EntityBlast blast, float partialTick, PoseStack matrixStack,
+	    MultiBufferSource bufferIn, int packedLightIn) {
+	double x = blast.hasMatured ? blast.ticksAtMaturity : blast.tickCount;
+	double time = 4.0 / 3.0 * Math.PI
+		* Math.pow(BallistixConfig.INSTANCE.EXPLOSIVE_DARKMATTER_RADIUS.getAsDouble(), 3)
+		/ BallistixConfig.INSTANCE.EXPLOSIVE_DARKMATTER_DURATION.getAsDouble();
+	float scale = (float) (0.1 * Math.log(x * x) + x / (time * 2));
+	if ((scale <= 0) || !Float.isFinite(scale))
+	    return 0;
+	BakedModel modelDisk = Minecraft.getInstance().getModelManager().getModel(MODEL_DARKMATTERDISK);
+	BakedModel modelSphere = Minecraft.getInstance().getModelManager().getModel(MODEL_BLACKHOLECUBE);
+
+	// tweaked to prevent weird behavior with Integer.MAX_VALUE
+	float animationRadians = Math.abs(blast.tickCount * 0.05F + partialTick * 0.05F);
+
+	matrixStack.pushPose();
+	matrixStack.scale(scale * 6, scale * 6, scale * 6);
+	matrixStack.mulPose(MathUtils.rotVectorQuaternionRad(-animationRadians, MathUtils.YP));
+	matrixStack.mulPose(MathUtils.rotVectorQuaternionRad(-animationRadians, MathUtils.XP));
+	matrixStack.mulPose(MathUtils.rotVectorQuaternionRad(-animationRadians, MathUtils.ZP));
+	RenderingUtils.renderModel(modelSphere, RenderType.solid(), matrixStack, bufferIn, packedLightIn,
+		packedLightIn);
+	matrixStack.popPose();
+
+	matrixStack.pushPose();
+	matrixStack.translate(0, 0.5, 0);
+	matrixStack.scale(scale, scale, scale);
+	matrixStack.mulPose(MathUtils.rotVectorQuaternionRad(-animationRadians, MathUtils.YP));
+	matrixStack.scale(1.25f, 1.25f, 1.25f);
+	RenderingUtils.renderModel(modelDisk, RenderType.translucent(), matrixStack, bufferIn, packedLightIn,
+		packedLightIn);
+	matrixStack.popPose();
+
+	matrixStack.pushPose();
+	matrixStack.scale(scale, scale, scale);
+	RenderingUtils.renderStar(matrixStack, bufferIn, blast.tickCount + partialTick, 60, 1, 1, 1, 0.3f, true);
+	matrixStack.popPose();
+	return scale;
+    }
+
     @SubscribeEvent
     public static void registerBlastRenderers(RegisterBlastRenderersEvent event) {
-
-	event.register(SubtypeBlast.darkmatter,
-		(entityIn, entityYaw, partialTicks, matrixStack, bufferIn, packedLightIn) -> {
-		    double x = entityIn.hasMatured ? entityIn.ticksAtMaturity : entityIn.tickCount;
-		    double time = 4.0 / 3.0 * Math.PI
-			    * Math.pow(BallistixConfig.INSTANCE.EXPLOSIVE_DARKMATTER_RADIUS.getAsDouble(), 3)
-			    / BallistixConfig.INSTANCE.EXPLOSIVE_DARKMATTER_DURATION.getAsDouble();
-		    float scale = (float) (0.1 * Math.log(x * x) + x / (time * 2));
-		    BakedModel modelDisk = Minecraft.getInstance().getModelManager()
-			    .getModel(BallistixClientRegister.MODEL_DARKMATTERDISK);
-		    BakedModel modelSphere = Minecraft.getInstance().getModelManager()
-			    .getModel(BallistixClientRegister.MODEL_BLACKHOLECUBE);
-
-		    float animationRadians = Math.abs(entityIn.tickCount * 0.05F + partialTicks * 0.05F); // tweaked to
-													  // prevent
-													  // weird
-													  // behavior
-													  // with
-													  // Integer.MAX_VALUE
-
-		    matrixStack.pushPose();
-		    matrixStack.scale(scale * 6, scale * 6, scale * 6);
-		    matrixStack.mulPose(MathUtils.rotVectorQuaternionRad(-animationRadians, MathUtils.YP));
-		    matrixStack.mulPose(MathUtils.rotVectorQuaternionRad(-animationRadians, MathUtils.XP));
-		    matrixStack.mulPose(MathUtils.rotVectorQuaternionRad(-animationRadians, MathUtils.ZP));
-		    // matrixStack.mulPose(new Quaternion(new Vector3f(0, 1, 0), -animationRadians,
-		    // false));
-		    // matrixStack.mulPose(new Quaternion(new Vector3f(1, 0, 0), -animationRadians,
-		    // false));
-		    // matrixStack.mulPose(new Quaternion(new Vector3f(0, 0, 1), -animationRadians,
-		    // false));
-		    RenderingUtils.renderModel(modelSphere, RenderType.solid(), matrixStack, bufferIn, packedLightIn,
-			    packedLightIn);
-		    matrixStack.popPose();
-
-		    matrixStack.pushPose();
-		    matrixStack.translate(0, 0.5, 0);
-		    matrixStack.scale(scale, scale, scale);
-		    matrixStack.mulPose(MathUtils.rotVectorQuaternionRad(-animationRadians, MathUtils.YP));
-		    // matrixStack.mulPose(new Quaternion(new Vector3f(0, 1, 0), -animationRadians,
-		    // false));
-		    matrixStack.scale(1.25f, 1.25f, 1.25f);
-		    RenderingUtils.renderModel(modelDisk, RenderType.translucent(), matrixStack, bufferIn,
-			    packedLightIn, packedLightIn);
-		    matrixStack.popPose();
-
-		    matrixStack.pushPose();
-		    matrixStack.scale(scale, scale, scale);
-		    RenderingUtils.renderStar(matrixStack, bufferIn, entityIn.tickCount + partialTicks, 60, 1, 1, 1,
-			    0.3f, true);
-		    matrixStack.popPose();
-		});
+	event.register(SubtypeBlast.darkmatter, (entityIn, entityYaw, partialTicks, matrixStack, bufferIn,
+		packedLightIn) -> renderBlackHole(entityIn, partialTicks, matrixStack, bufferIn, packedLightIn));
 
 	event.register(SubtypeBlast.emp, (entityIn, entityYaw, partialTicks, matrixStack, bufferIn, packedLightIn) -> {
 

@@ -11,29 +11,29 @@ import net.minecraft.world.phys.Vec3;
  * The cloud of an antimatter blast, which drifts and rises downwind of the
  * origin and thins out over time.
  */
-final class AntimatterCloudPhase extends BlastPhase {
+public class AntimatterCloudPhase extends BlastPhase {
 
     private static final int START_TICK = 18;
     private static final int INTERVAL = 5;
 
-    AntimatterCloudPhase(BlastScene scene) {
+    public AntimatterCloudPhase(BlastScene scene) {
 	super(scene);
     }
 
     @Override
-    void tick(int age) {
+    public void tick(int age) {
 	if (age >= START_TICK && age <= endTick() && age % INTERVAL == 0)
 	    emitCloud(age);
     }
 
     @Override
-    int endTick() {
+    public int endTick() {
 	return timeline.aftermathTicks();
     }
 
     /** Where the cloud is centred, or null once the cloud has dissipated. */
     @Nullable
-    Vec3 centreWhileActive(int age) {
+    public Vec3 centreWhileActive(int age) {
 	return age <= endTick() ? centre(age) : null;
     }
 

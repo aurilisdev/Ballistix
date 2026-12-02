@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
  * by the particle engine, so that blast particles can be depth sorted together
  * and exceed the engine's particle cap.
  */
-public final class BlastParticle extends TextureSheetParticle {
+public class BlastParticle extends TextureSheetParticle {
 
     /**
      * Fraction of the haze sprite's size that sits below the floor-following
@@ -111,7 +111,7 @@ public final class BlastParticle extends TextureSheetParticle {
 	    oRoll = roll;
 	    roll += ROLL_PER_TICK;
 	}
-	if (((age + lifetime) & LIGHT_REFRESH_MASK) == 0)
+	if ((age + lifetime & LIGHT_REFRESH_MASK) == 0)
 	    updateLight();
     }
 

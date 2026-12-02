@@ -21,6 +21,7 @@ import ballistix.common.block.subtype.SubtypeBlast;
 import ballistix.common.settings.BallistixConfig;
 import ballistix.registers.BallistixSounds;
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
 import modularforcefields.common.world.FortronFieldData;
 import modularforcefields.common.world.FortronProtectionRegion;
 import net.minecraft.core.BlockPos;
@@ -46,6 +47,13 @@ import net.minecraft.world.phys.Vec3;
 import voltaic.prefab.utilities.WorldUtils;
 
 public class BlastDarkmatter extends Blast implements IMovingBlast {
+
+    /**
+     * Strength of the sideways pull, in the same units as the inward pull's base of
+     * 0.2, and how long it lasts.
+     */
+    private static final double SWIRL_PUSH = 0.15;
+    private static final int SWIRL_TICKS = 400;
 
     public BlastDarkmatter(Level world, BlockPos position, @Nullable Entity owner, @Nullable Entity blastEntity) {
 	super(world, position, owner, blastEntity);
@@ -74,6 +82,53 @@ public class BlastDarkmatter extends Blast implements IMovingBlast {
     public boolean canceled = false;
 
     private Iterator<BlockPos> cachedIterator;
+    /**
+     * The next block of the shape, outward from the centre, that is not inside the
+     * ball yet.
+     */
+    private BlockPos pendingOffset;
+    /**
+     * Offsets inside the current ball that are still to be destroyed. Blocks are
+     * picked from it at random.
+     */
+    private final LongArrayList ball = new LongArrayList();
+    private float radiusFraction;
+
+    /**
+     * How far the ball has grown, 0 to 1, as a fraction of the full radius. The
+     * ball grows so that its volume (and so the number of blocks it holds)
+     * increases steadily until the blast duration has passed.
+     */
+    public float radiusFraction() {
+	return radiusFraction;
+    }
+
+    /**
+     * Moves every block of the shape that lies inside the current ball into the
+     * pool.
+     */
+    private void pullIntoBall(int fullRadius) {
+	double radius = radiusFraction * fullRadius;
+	double limit = radius * radius;
+	boolean everything = radiusFraction >= 1;
+	while (pendingOffset != null || cachedIterator.hasNext()) {
+	    if (pendingOffset == null) {
+		pendingOffset = cachedIterator.next();
+	    }
+	    long x = pendingOffset.getX(), y = pendingOffset.getY(), z = pendingOffset.getZ();
+	    if (!everything && x * x + y * y + z * z > limit) {
+		return;
+	    }
+	    ball.add(pendingOffset.asLong());
+	    pendingOffset = null;
+	}
+    }
+
+    private long takeRandomFromBall() {
+	int index = world.random.nextInt(ball.size());
+	long last = ball.removeLong(ball.size() - 1);
+	return index == ball.size() ? last : ball.set(index, last);
+    }
 
     @Override
     public boolean doExplode(int callCount) {
@@ -97,13 +152,16 @@ public class BlastDarkmatter extends Blast implements IMovingBlast {
 		callAtStart = callCount;
 	    }
 
+	    double duration = isRepeating ? BallistixConfig.INSTANCE.EXPLOSIVE_DARKMATTER_REPEATDURATION.get()
+		    : BallistixConfig.INSTANCE.EXPLOSIVE_DARKMATTER_DURATION.get();
 	    if (pertick == -1) {
-		pertick = (int) (thread.results.size()
-			/ (isRepeating ? BallistixConfig.INSTANCE.EXPLOSIVE_DARKMATTER_REPEATDURATION.get()
-				: BallistixConfig.INSTANCE.EXPLOSIVE_DARKMATTER_DURATION.get()));
+		pertick = (int) (thread.results.size() / duration);
 
 		cachedIterator = thread.results.iterator();
 	    }
+	    int fullRadius = (int) BallistixConfig.INSTANCE.EXPLOSIVE_DARKMATTER_RADIUS.getAsDouble();
+	    radiusFraction = duration <= 0 ? 1
+		    : (float) Math.cbrt(Math.min(1.0, (callCount - callAtStart + 1) / duration));
 
 	    /*
 	     * Dark matter needs current field data every tick. Once a field dies,
@@ -203,15 +261,17 @@ public class BlastDarkmatter extends Blast implements IMovingBlast {
 	    }
 
 	    /*
-	     * Process new dark matter blocks. Protected blocks are stored instead of
-	     * discarded so they can be destroyed after the field dies.
+	     * Process new dark matter blocks, picked at random from inside the ball.
+	     * Protected blocks are stored instead of discarded so they can be destroyed
+	     * after the field dies.
 	     */
-	    while (cachedIterator.hasNext()) {
+	    pullIntoBall(fullRadius);
+	    while (!ball.isEmpty()) {
 		if (finished-- < 0) {
 		    break;
 		}
 
-		BlockPos offset = cachedIterator.next();
+		BlockPos offset = BlockPos.of(takeRandomFromBall());
 		BlockPos p = offset.offset(position);
 
 		FortronProtectionRegion blockingRegion = null;
@@ -257,7 +317,8 @@ public class BlastDarkmatter extends Blast implements IMovingBlast {
 	     * may still be chewing through a forcefield or catching up on blocks that the
 	     * forcefield protected earlier.
 	     */
-	    if (!cachedIterator.hasNext() && retryFortronBlocks.isEmpty() && blockedFortronBlocks.isEmpty()) {
+	    if (!cachedIterator.hasNext() && pendingOffset == null && ball.isEmpty() && retryFortronBlocks.isEmpty()
+		    && blockedFortronBlocks.isEmpty()) {
 		WorldUtils.clearChunkCache();
 		return true;
 	    }
@@ -298,15 +359,27 @@ public class BlastDarkmatter extends Blast implements IMovingBlast {
 	    deltaY = deltaY / deltaDistance;
 	    deltaZ = deltaZ / deltaDistance;
 
-	    double d11 = (-0.2 - (callCount - callAtStart) / 150.0) / deltaDistance;
+	    long elapsed = callCount - callAtStart;
+	    double d11 = (-0.2 - elapsed / 150.0) / deltaDistance;
+	    double pushX = deltaX * d11, pushY = deltaY * d11, pushZ = deltaZ * d11;
 
-	    entity.push(deltaX * d11, deltaY * d11, deltaZ * d11);
+	    // A sideways pull around the vertical axis, strongest early on, so entities are
+	    // swept around the hole
+	    // for a while before the inward pull takes over.
+	    double horizontal = Math.sqrt(deltaX * deltaX + deltaZ * deltaZ);
+	    if (horizontal > 1.0E-4) {
+		double swirl = SWIRL_PUSH * Math.max(0.0, 1.0 - elapsed / (double) SWIRL_TICKS) / deltaDistance;
+		pushX += -deltaZ / horizontal * swirl;
+		pushZ += deltaX / horizontal * swirl;
+	    }
+
+	    entity.push(pushX, pushY, pushZ);
 
 	    if (entity instanceof ServerPlayer serverplayerentity) {
 		if (!serverplayerentity.isCreative()) {
 		    serverplayerentity.connection.send(new ClientboundExplodePacket(x, y, z, size, new ArrayList<>(),
-			    new Vec3(deltaX * d11, deltaY * d11, deltaZ * d11), Explosion.BlockInteraction.DESTROY,
-			    ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER, SoundEvents.GENERIC_EXPLODE));
+			    new Vec3(pushX, pushY, pushZ), Explosion.BlockInteraction.DESTROY, ParticleTypes.EXPLOSION,
+			    ParticleTypes.EXPLOSION_EMITTER, SoundEvents.GENERIC_EXPLODE));
 		}
 	    } else if (entity instanceof FallingBlockEntity) {
 		entity.remove(RemovalReason.DISCARDED);

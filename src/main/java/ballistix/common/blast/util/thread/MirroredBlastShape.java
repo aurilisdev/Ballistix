@@ -12,13 +12,13 @@ import net.minecraft.core.BlockPos;
  * One index per accepted (signed X, unsigned Y/Z) group, bucketed into
  * outward-moving shells.
  */
-final class MirroredBlastShape extends AbstractSet<BlockPos> {
+public class MirroredBlastShape extends AbstractSet<BlockPos> {
     private final IntArrayList[] shells;
     private final int radius;
     private final int width;
     private final int count;
 
-    MirroredBlastShape(int radius, double strictness, Random random) {
+    public MirroredBlastShape(int radius, double strictness, Random random) {
 	this.radius = radius;
 	width = radius + 1;
 	shells = new IntArrayList[width];
@@ -74,7 +74,7 @@ final class MirroredBlastShape extends AbstractSet<BlockPos> {
 		int signs = reflection;
 		do {
 		    reflection++;
-		} while (reflection < 4 && ((y == 0 && (reflection & 1) != 0) || (z == 0 && (reflection & 2) != 0)));
+		} while (reflection < 4 && (y == 0 && (reflection & 1) != 0 || z == 0 && (reflection & 2) != 0));
 		if (reflection == 4) {
 		    reflection = 0;
 		    index++;

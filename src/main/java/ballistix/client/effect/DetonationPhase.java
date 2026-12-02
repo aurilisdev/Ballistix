@@ -12,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
  * The first moments of a blast: the flash, the expanding fireball and the
  * debris thrown out of it.
  */
-final class DetonationPhase extends BlastPhase {
+public class DetonationPhase extends BlastPhase {
 
     private static final int WHITE = 0xFFFFF4E4;
     private static final int FIREBALL_START_TICK = 2;
@@ -42,7 +42,7 @@ final class DetonationPhase extends BlastPhase {
     }
 
     @Override
-    void tick(int age) {
+    public void tick(int age) {
 	if (age == 0)
 	    emitFlash();
 	if (isFireballTick(age))
@@ -52,7 +52,7 @@ final class DetonationPhase extends BlastPhase {
     }
 
     @Override
-    int endTick() {
+    public int endTick() {
 	return Math.max(timeline.fireballTicks(), EJECTA_TICKS);
     }
 

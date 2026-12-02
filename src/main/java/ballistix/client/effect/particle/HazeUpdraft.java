@@ -12,22 +12,22 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Pulls a haze particle towards a rising column while it follows the ground and
  * stays below a ceiling.
  */
-final class HazeUpdraft {
+public class HazeUpdraft {
 
     private static final double PULL_SPEED_SCALE = 0.5;
     private static final int FLOOR_STEP_DEPTH = 4;
 
-    final Vec3 centre;
-    final double liftRadius;
-    final double pullSpeed;
-    final double riseSpeed;
-    final double top;
+    public final Vec3 centre;
+    public final double liftRadius;
+    public final double pullSpeed;
+    public final double riseSpeed;
+    public final double top;
     private final BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
     private double floor;
     private float lift;
     private float previousLift;
 
-    HazeUpdraft(Vec3 centre, double liftRadius, double floor, double top, double x, double z, int lifetime) {
+    public HazeUpdraft(Vec3 centre, double liftRadius, double floor, double top, double x, double z, int lifetime) {
 	this.centre = centre;
 	this.liftRadius = liftRadius;
 	this.floor = floor;
@@ -38,19 +38,19 @@ final class HazeUpdraft {
 	riseSpeed = liftRadius / (lifetime * 0.14);
     }
 
-    double groundHeight(float size) {
+    public double groundHeight(float size) {
 	return floor + size * BlastParticle.GROUND_HAZE_OFFSET;
     }
 
-    float lift() {
+    public float lift() {
 	return lift;
     }
 
-    float lift(float partialTick) {
+    public float lift(float partialTick) {
 	return Mth.lerp(partialTick, previousLift, lift);
     }
 
-    void easeLiftTowards(float target) {
+    public void easeLiftTowards(float target) {
 	previousLift = lift;
 	lift = Mth.lerp(0.1f, lift, target);
     }
@@ -59,7 +59,7 @@ final class HazeUpdraft {
      * Moves the tracked floor to the block column the haze is entering. Returns
      * false if it cannot enter it.
      */
-    boolean followFloor(ClientLevel level, int x, int z, float size) {
+    public boolean followFloor(ClientLevel level, int x, int z, float size) {
 	if (!level.hasChunk(x >> 4, z >> 4))
 	    return false;
 

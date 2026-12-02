@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 import ballistix.Ballistix;
 import ballistix.api.blast.IBlast;
 import ballistix.api.blast.IHasCustomRender;
+import ballistix.common.blast.tier3.BlastDarkmatter;
 import ballistix.common.blast.util.Blast;
 import ballistix.common.blast.util.BlastLasting;
 import ballistix.common.block.subtype.SubtypeBlast;
@@ -56,6 +57,8 @@ public class EntityBlast extends Entity implements TraceableEntity {
 
     private static final EntityDataAccessor<Boolean> MOVING = SynchedEntityData.defineId(EntityBlast.class,
 	    EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Float> RADIUS_FRACTION = SynchedEntityData.defineId(EntityBlast.class,
+	    EntityDataSerializers.FLOAT);
 
     private Blast blast;
     public ResourceLocation blastId;
@@ -71,6 +74,11 @@ public class EntityBlast extends Entity implements TraceableEntity {
     private int ticksMoving = 0;
     public boolean hasMatured = false; // has the blast completed its initial explosion
     public int ticksAtMaturity = 0; // keeps track of ticks at maturity for rendering purposes if needed
+    /**
+     * How far the blast's growing ball has reached, 0 to 1. Only blasts that grow
+     * as a ball report it.
+     */
+    public float radiusFraction = 0;
     private boolean moving = false;
     @Nullable
     private UUID ownerUUID;
@@ -158,6 +166,7 @@ public class EntityBlast extends Entity implements TraceableEntity {
 	builder.define(MOVEMENT_TICKS, 0);
 	builder.define(MOVING, false);
 	builder.define(TICKS_MOVING, 0);
+	builder.define(RADIUS_FRACTION, 0f);
     }
 
     @Override
@@ -185,6 +194,8 @@ public class EntityBlast extends Entity implements TraceableEntity {
 	    entityData.set(MOVEMENT_TICKS, movementTicks);
 	    entityData.set(MOVING, moving);
 	    entityData.set(TICKS_MOVING, ticksMoving);
+	    entityData.set(RADIUS_FRACTION,
+		    hasMatured ? 1f : blast instanceof BlastDarkmatter dark ? dark.radiusFraction() : 0f);
 	} else {
 	    String str = entityData.get(TYPE);
 	    if (!str.isEmpty()) {
@@ -207,6 +218,7 @@ public class EntityBlast extends Entity implements TraceableEntity {
 	    movementTicks = entityData.get(MOVEMENT_TICKS);
 	    moving = entityData.get(MOVING);
 	    ticksMoving = entityData.get(TICKS_MOVING);
+	    radiusFraction = entityData.get(RADIUS_FRACTION);
 	    if (blast instanceof BlastLasting lasting) {
 		lasting.ticksSinceBlastStart = tickCount - ticksWhenCustomRender;
 	    }

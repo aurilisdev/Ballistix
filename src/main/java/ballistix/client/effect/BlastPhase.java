@@ -10,21 +10,21 @@ import net.minecraft.world.phys.Vec3;
  * Base for the phases: exposes the shared scene's values and particle spawning
  * under short names.
  */
-abstract class BlastPhase {
+public abstract class BlastPhase {
 
-    final BlastScene scene;
-    final ClientLevel level;
-    final Vec3 origin;
-    final BlastStyle style;
-    final BlastStyle.Palette palette;
-    final BlastScene.Timeline timeline;
-    final RandomSource random;
-    final Vec3 wind;
-    final float scale;
-    final float core;
-    final float detail;
+    public final BlastScene scene;
+    public final ClientLevel level;
+    public final Vec3 origin;
+    public final BlastStyle style;
+    public final BlastStyle.Palette palette;
+    public final BlastScene.Timeline timeline;
+    public final RandomSource random;
+    public final Vec3 wind;
+    public final float scale;
+    public final float core;
+    public final float detail;
 
-    BlastPhase(BlastScene scene) {
+    public BlastPhase(BlastScene scene) {
 	this.scene = scene;
 	level = scene.level;
 	origin = scene.origin;
@@ -42,28 +42,28 @@ abstract class BlastPhase {
      * Emits whatever this phase wants to show at the given age of the blast, in
      * ticks.
      */
-    abstract void tick(int age);
+    public abstract void tick(int age);
 
     /**
      * The last age at which the phase may still emit. The sequence ends once every
      * phase is past it.
      */
-    abstract int endTick();
+    public abstract int endTick();
 
-    final BlastParticle puff(ParticleKind kind, Vec3 pos, Vec3 velocity, float size, int life, int hotColor,
+    public BlastParticle puff(ParticleKind kind, Vec3 pos, Vec3 velocity, float size, int life, int hotColor,
 	    int coolColor) {
 	return scene.puff(kind, pos, velocity, size, life, hotColor, coolColor);
     }
 
-    final int count(int fullCount) {
+    public int count(int fullCount) {
 	return scene.count(fullCount);
     }
 
-    final int lifetime(int ticks) {
+    public int lifetime(int ticks) {
 	return scene.lifetime(ticks);
     }
 
-    final boolean hasFineDetail() {
+    public boolean hasFineDetail() {
 	return scene.hasFineDetail();
     }
 }

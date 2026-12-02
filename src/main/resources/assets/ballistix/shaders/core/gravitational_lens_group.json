@@ -1,0 +1,11 @@
+{
+  "vertex": "ballistix:gravitational_lens",
+  "fragment": "ballistix:gravitational_lens_group",
+  "attributes": ["Position"],
+  "samplers": [{ "name": "Scene" }, { "name": "SceneDepth" }, { "name": "LensData" }],
+  "uniforms": [
+    { "name": "LensCount", "type": "int", "count": 1, "values": [0] },
+    { "name": "Aspect", "type": "float", "count": 1, "values": [1.0] },
+    { "name": "GameTime", "type": "float", "count": 1, "values": [0.0] }
+  ]
+}

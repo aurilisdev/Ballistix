@@ -37,7 +37,7 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage;
  * depth-sorted batch.
  */
 @EventBusSubscriber(modid = Ballistix.ID, value = Dist.CLIENT)
-public final class BlastParticleRenderer {
+public class BlastParticleRenderer {
 
     private static final int MAX_PARTICLES = 16_384;
     private static final Deque<BlastParticle> PARTICLES = new ArrayDeque<>();

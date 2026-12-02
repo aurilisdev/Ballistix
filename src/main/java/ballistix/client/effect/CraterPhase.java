@@ -13,19 +13,19 @@ import net.minecraft.world.phys.Vec3;
  * Emits over the crater floor while the blast lingers. This class picks where
  * to emit and how much; subclasses decide what each spot produces.
  */
-abstract class CraterPhase extends BlastPhase {
+public abstract class CraterPhase extends BlastPhase {
 
     static final int MIN_BLOCK_LIGHT = 7;
     private static final int START_TICK = 20;
     private static final int INTERVAL = 5;
     private static final float DENSITY_DECAY = 0.8f;
 
-    final CraterGround ground;
-    final boolean serverReported;
-    final Vec3 windDrift;
-    int currentAge;
+    public final CraterGround ground;
+    public final boolean serverReported;
+    public final Vec3 windDrift;
+    public int currentAge;
 
-    CraterPhase(BlastScene scene, CraterGround ground) {
+    public CraterPhase(BlastScene scene, CraterGround ground) {
 	super(scene);
 	this.ground = ground;
 	serverReported = ground.isServerReported();
@@ -33,7 +33,7 @@ abstract class CraterPhase extends BlastPhase {
     }
 
     @Override
-    final void tick(int age) {
+    public void tick(int age) {
 	if (age < START_TICK || age > ground.endTick() || age % INTERVAL != 0)
 	    return;
 	if (serverReported && ground.hasNoFloors())
@@ -58,12 +58,12 @@ abstract class CraterPhase extends BlastPhase {
     }
 
     @Override
-    int endTick() {
+    public int endTick() {
 	return ground.endTick();
     }
 
     /** Called once per emission tick before any spot is sampled. */
-    void prepare() {
+    public void prepare() {
     }
 
     /**
@@ -75,13 +75,13 @@ abstract class CraterPhase extends BlastPhase {
     abstract void emit(CraterSpot spot, float density);
 
     /** How strongly to emit this tick, fading from 1 as the crater settles. */
-    float density() {
+    public float density() {
 	float progress = serverReported ? 1 - (ground.endTick() - currentAge) / (float) ground.lingerTicks()
 		: (currentAge - START_TICK) / (float) (ground.lingerTicks() - START_TICK);
 	return 1 - DENSITY_DECAY * (serverReported ? progress * progress : progress);
     }
 
-    final void emitEmber(CraterSpot spot, float density) {
+    public void emitEmber(CraterSpot spot, float density) {
 	if (hasFineDetail() && random.nextFloat() < 0.25f * density) {
 	    int life = (serverReported ? 40 : 24) + random.nextInt(34);
 	    puff(ParticleKind.GLOW, spot.pos().add(0, 0.1, 0), windDrift.add(0, 0.032, 0), spot.size() * 0.16f, life,
@@ -128,7 +128,7 @@ abstract class CraterPhase extends BlastPhase {
      * Dust and smoke drifting over the crater, tinted by the ground and lifted
      * towards an antimatter cloud above it.
      */
-    static final class Dust extends CraterPhase {
+    static class Dust extends CraterPhase {
 
 	private static final int LIFT_LAYERS = 2;
 
@@ -137,18 +137,18 @@ abstract class CraterPhase extends BlastPhase {
 	@Nullable
 	private Vec3 cloudCentre;
 
-	Dust(BlastScene scene, CraterGround ground, @Nullable AntimatterCloudPhase cloud) {
+	public Dust(BlastScene scene, CraterGround ground, @Nullable AntimatterCloudPhase cloud) {
 	    super(scene, ground);
 	    this.cloud = cloud;
 	}
 
 	@Override
-	void prepare() {
+	public void prepare() {
 	    cloudCentre = cloud == null ? null : cloud.centreWhileActive(currentAge);
 	}
 
 	@Override
-	double topOf(double floorY) {
+	public double topOf(double floorY) {
 	    Vec3 cloudCentre2 = cloudCentre;
 	    if (cloudCentre2 != null) {
 		return Math.max(floorY, cloudCentre2.y);
@@ -157,7 +157,7 @@ abstract class CraterPhase extends BlastPhase {
 	}
 
 	@Override
-	void emit(CraterSpot spot, float density) {
+	public void emit(CraterSpot spot, float density) {
 	    boolean smoke = random.nextInt(4) == 0;
 	    double rise = smoke ? 0.045 + random.nextDouble() * 0.035 : 0.018;
 	    rise = Math.min(rise, Math.max(0, spot.ceiling() - spot.pos().y - spot.size() * 1.9) * 0.02);

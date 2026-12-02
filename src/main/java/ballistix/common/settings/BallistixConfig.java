@@ -13,6 +13,7 @@ public class BallistixConfig {
     public ModConfigSpec.BooleanValue SHOULD_MULTITHREAD_RAYTRACING;
     public ModConfigSpec.DoubleValue BLAST_SCREEN_FLASH_STRENGTH;
     public ModConfigSpec.DoubleValue BLAST_CAMERA_SHAKE_STRENGTH;
+    public ModConfigSpec.BooleanValue BLAST_LEGACY_BLACK_HOLE;
     public ModConfigSpec.DoubleValue BLAST_PARTICLE_DENSITY;
 
     // Tier 1
@@ -167,7 +168,8 @@ public class BallistixConfig {
 
 	// Explosives (global + subsections)
 	builder.push("explosives");
-	SHOULD_CACHE_EXPLOSIONS = builder.comment("Preload and reuse explosion shapes. Disable to calculate each blast on demand and reduce retained memory.")
+	SHOULD_CACHE_EXPLOSIONS = builder.comment(
+		"Preload and reuse explosion shapes. Disable to calculate each blast on demand and reduce retained memory.")
 		.define("should_cache_explosions", true);
 	SHOULD_MULTITHREAD_RAYTRACING = builder.comment(
 		"NB! This is ONLY useful for very slow pc's. Like very slow. It is very BAD for slow - mediocre - good pc's and will make raytracing SLOWER for these!!!")
@@ -178,6 +180,9 @@ public class BallistixConfig {
 	BLAST_CAMERA_SHAKE_STRENGTH = builder.comment(
 		"Client side. Multiplier on how hard the camera shakes when a blast's shockwave arrives; 0 disables it.")
 		.defineInRange("blast_camera_shake_strength", 1.0, 0, 5.0);
+	BLAST_LEGACY_BLACK_HOLE = builder.comment(
+		"Client side. Draw the dark matter black hole as the old spinning cube with an accretion disk instead of the gravitational lens. The lens is also only used with Fancy or Fabulous graphics, so Fast graphics always draws the old black hole.")
+		.define("blast_legacy_black_hole", false);
 	BLAST_PARTICLE_DENSITY = builder.comment(
 		"Client side. Multiplier on how many particles blast effects spawn, on top of the particle setting.")
 		.defineInRange("blast_particle_density", 1.0, 0.1, 2.0);

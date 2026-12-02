@@ -13,14 +13,14 @@ import net.minecraft.world.phys.Vec3;
  * One running blast: its phases advancing together from the moment of
  * detonation.
  */
-final class BlastSequence {
+public class BlastSequence {
 
     private final BlastScene scene;
     private final CraterGround craterGround;
     private final List<BlastPhase> phases = new ArrayList<>();
     private int age;
 
-    BlastSequence(BlastScene scene, boolean serverReportsCraterFloors) {
+    public BlastSequence(BlastScene scene, boolean serverReportsCraterFloors) {
 	this.scene = scene;
 	craterGround = new CraterGround(scene, serverReportsCraterFloors && scene.style.hasAftermath());
 
@@ -39,27 +39,27 @@ final class BlastSequence {
 	}
     }
 
-    BlastScene scene() {
+    public BlastScene scene() {
 	return scene;
     }
 
-    int age() {
+    public int age() {
 	return age;
     }
 
-    boolean isIn(@Nullable ClientLevel level) {
+    public boolean isIn(@Nullable ClientLevel level) {
 	return scene.level == level;
     }
 
-    boolean matches(ClientLevel level, Vec3 origin, BlastStyle style) {
+    public boolean matches(ClientLevel level, Vec3 origin, BlastStyle style) {
 	return isIn(level) && scene.origin.equals(origin) && scene.style == style;
     }
 
-    boolean acceptsCraterFloors() {
+    public boolean acceptsCraterFloors() {
 	return craterGround.isServerReported();
     }
 
-    void reportCraterFloors(List<BlockPos> floors) {
+    public void reportCraterFloors(List<BlockPos> floors) {
 	craterGround.report(floors, age);
     }
 
@@ -67,7 +67,7 @@ final class BlastSequence {
      * Advances every phase by one tick and returns whether the sequence has
      * finished.
      */
-    boolean tick() {
+    public boolean tick() {
 	for (BlastPhase phase : phases)
 	    phase.tick(age);
 	return ++age > lastTick();

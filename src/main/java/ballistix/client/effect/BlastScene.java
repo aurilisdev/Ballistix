@@ -14,35 +14,35 @@ import net.minecraft.world.phys.Vec3;
  * What every phase of one blast shares: its place, size and wind, its random
  * streams and particle spawning.
  */
-final class BlastScene {
+public class BlastScene {
 
     private static final float MIN_SCALE = 0.55f;
     private static final float MAX_SCALE = 2.25f;
     private static final float FINE_DETAIL_THRESHOLD = 0.25f;
 
-    final ClientLevel level;
-    final Vec3 origin;
-    final BlastStyle style;
-    final double radius;
-    final Timeline timeline;
+    public final ClientLevel level;
+    public final Vec3 origin;
+    public final BlastStyle style;
+    public final double radius;
+    public final Timeline timeline;
     /** Size of the whole effect relative to the style's reference radius. */
-    final float scale;
+    public final float scale;
     /** Radius in blocks of the fireball core. */
-    final float core;
-    final Vec3 wind;
-    final RandomSource random;
+    public final float core;
+    public final Vec3 wind;
+    public final RandomSource random;
     /**
      * Separate stream for the ground haze so its pattern does not depend on how
      * many other puffs were spawned.
      */
-    final RandomSource hazeRandom;
+    public final RandomSource hazeRandom;
     /**
      * Fraction of the full particle count to spawn, from the player's particle
      * setting.
      */
-    final float detail;
+    public final float detail;
 
-    BlastScene(ClientLevel level, Vec3 origin, BlastStyle style, double radius, ParticleStatus particles) {
+    public BlastScene(ClientLevel level, Vec3 origin, BlastStyle style, double radius, ParticleStatus particles) {
 	this.level = level;
 	this.origin = origin;
 	this.style = style;
@@ -58,7 +58,7 @@ final class BlastScene {
 		* BallistixConfig.INSTANCE.BLAST_PARTICLE_DENSITY.get().floatValue();
     }
 
-    static Vec3 direction(double azimuth, double elevation) {
+    public static Vec3 direction(double azimuth, double elevation) {
 	double horizontal = Math.cos(elevation);
 	return new Vec3(Math.cos(azimuth) * horizontal, Math.sin(elevation), Math.sin(azimuth) * horizontal);
     }
@@ -71,21 +71,22 @@ final class BlastScene {
 	};
     }
 
-    int count(int fullCount) {
+    public int count(int fullCount) {
 	return Math.max(1, Math.round(fullCount * detail));
     }
 
     /** Scales a base lifetime by the style, so the big blasts' clouds linger. */
-    int lifetime(int ticks) {
+    public int lifetime(int ticks) {
 	return Math.round(ticks * style.timing.lifetimeScale());
     }
 
     /** Sparks, chips and embers are dropped at the lowest particle settings. */
-    boolean hasFineDetail() {
+    public boolean hasFineDetail() {
 	return detail > FINE_DETAIL_THRESHOLD;
     }
 
-    BlastParticle puff(ParticleKind kind, Vec3 pos, Vec3 velocity, float size, int life, int hotColor, int coolColor) {
+    public BlastParticle puff(ParticleKind kind, Vec3 pos, Vec3 velocity, float size, int life, int hotColor,
+	    int coolColor) {
 	BlastParticle particle = new BlastParticle(level, kind, pos, velocity, size, life, hotColor, coolColor);
 	BlastParticleRenderer.add(particle);
 	return particle;

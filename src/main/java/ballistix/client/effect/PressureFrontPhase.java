@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
  * The shock front sweeping outwards: it kicks up dust along the ground and
  * shakes the camera when it reaches it.
  */
-final class PressureFrontPhase extends BlastPhase {
+public class PressureFrontPhase extends BlastPhase {
 
     private static final int DUST_INTERVAL = 2;
     private static final int BLOCK_CHIP_MAX_AGE = 18;
@@ -34,7 +34,7 @@ final class PressureFrontPhase extends BlastPhase {
     }
 
     @Override
-    void tick(int age) {
+    public void tick(int age) {
 	if (age > endTick())
 	    return;
 	double progress = age / (double) endTick();
@@ -45,7 +45,7 @@ final class PressureFrontPhase extends BlastPhase {
     }
 
     @Override
-    int endTick() {
+    public int endTick() {
 	return timeline.pressureFrontTicks();
     }
 

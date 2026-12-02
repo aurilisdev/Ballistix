@@ -12,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
  * The mushroom cloud of a nuclear blast: a stem rising from the ground under
  * the blast, and a rolling cap on top.
  */
-final class MushroomCloudPhase extends BlastPhase {
+public class MushroomCloudPhase extends BlastPhase {
 
     private static final int PUFF_MAX_LIFETIME = 240;
     private static final int START_TICK = 6;
@@ -26,20 +26,20 @@ final class MushroomCloudPhase extends BlastPhase {
 
     private final CraterGround ground;
 
-    MushroomCloudPhase(BlastScene scene, CraterGround ground) {
+    public MushroomCloudPhase(BlastScene scene, CraterGround ground) {
 	super(scene);
 	this.ground = ground;
     }
 
     @Override
-    void tick(int age) {
+    public void tick(int age) {
 	int interval = age < LATE_STAGE_TICK ? EARLY_INTERVAL : LATE_INTERVAL;
 	if (age >= START_TICK && age <= endTick() && age % interval == 0)
 	    emitCloud(age);
     }
 
     @Override
-    int endTick() {
+    public int endTick() {
 	return timeline.aftermathTicks();
     }
 
@@ -147,12 +147,12 @@ final class MushroomCloudPhase extends BlastPhase {
 	}
 
 	@Override
-	void prepare() {
+	public void prepare() {
 	    stemBase = currentAge <= timeline.aftermathTicks() ? ground.stemBase() : null;
 	}
 
 	@Override
-	double topOf(double floorY) {
+	public double topOf(double floorY) {
 	    Vec3 lStemBase = stemBase;
 	    if (lStemBase != null) {
 		return Math.max(floorY, lStemBase.y) + core * 1.25;
@@ -161,14 +161,14 @@ final class MushroomCloudPhase extends BlastPhase {
 	}
 
 	@Override
-	float density() {
+	public float density() {
 	    float cloudAge = currentAge - timeline.aftermathTicks();
 	    float cloudFade = Mth.clamp(cloudAge / PUFF_MAX_LIFETIME, 0, 1);
 	    return super.density() * Mth.lerp(cloudFade, 1f, LATE_DENSITY);
 	}
 
 	@Override
-	void emit(CraterSpot spot, float density) {
+	public void emit(CraterSpot spot, float density) {
 	    emitGroundHaze(spot);
 	    emitEmber(spot, density);
 	}

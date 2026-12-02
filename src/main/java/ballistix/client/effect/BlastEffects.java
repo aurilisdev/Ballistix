@@ -31,13 +31,10 @@ import net.neoforged.neoforge.network.registration.NetworkRegistry;
  * the strongest active {@link BlastStyle.ScreenFlash} in the current level.
  */
 @EventBusSubscriber(modid = Ballistix.ID, value = Dist.CLIENT)
-public final class BlastEffects {
+public class BlastEffects {
 
-    private static final int MAX_SEQUENCES = 6;
     private static final List<BlastSequence> RUNNING = new ArrayList<>();
-
-    private BlastEffects() {
-    }
+    private static final int MAX_SEQUENCES = 6;
 
     /**
      * Plays the effects locally, for a server that does not announce detonations

@@ -26,13 +26,13 @@ public enum ParticleKind {
 	    .mapToObj(variant -> Ballistix.rl("blastsmoke_" + variant)).toList();
 
     /** Size multiplier reached at the end of the particle's life. */
-    final float growth;
-    final float opacity;
+    public final float growth;
+    public final float opacity;
     /** Fraction of the lifetime after which the particle starts fading out. */
-    final float fadeStart;
-    final float drag;
-    final float gravity;
-    final boolean selfLit;
+    public final float fadeStart;
+    public final float drag;
+    public final float gravity;
+    public final boolean selfLit;
 
     ParticleKind(float growth, float opacity, float fadeStart, float drag, float gravity, boolean selfLit) {
 	this.growth = growth;
@@ -43,11 +43,11 @@ public enum ParticleKind {
 	this.selfLit = selfLit;
     }
 
-    boolean tumbles() {
+    public boolean tumbles() {
 	return this == SMOKE || this == FIRE || this == DUST;
     }
 
-    ResourceLocation pickSprite(RandomSource random) {
+    public ResourceLocation pickSprite(RandomSource random) {
 	return switch (this) {
 	case GLOW, SPARK -> GLOW_SPRITE;
 	case RING -> RING_SPRITE;

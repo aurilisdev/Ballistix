@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "tag": "minecraft:anvil"
-    },
-    "C": {
-      "item": "ballistix:condensive"
-    }
+    "A": "#minecraft:anvil",
+    "C": "ballistix:condensive"
   },
   "pattern": [
     "CCC",

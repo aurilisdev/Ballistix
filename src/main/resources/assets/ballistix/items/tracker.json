@@ -1,0 +1,42 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "ballistix:tracker_angle",
+    "entries": [
+      { "threshold": 0.000000, "model": { "type": "minecraft:model", "model": "ballistix:item/tracker" } },
+      { "threshold": 0.015625, "model": { "type": "minecraft:model", "model": "ballistix:item/tracker_17" } },
+      { "threshold": 0.046875, "model": { "type": "minecraft:model", "model": "ballistix:item/tracker_18" } },
+      { "threshold": 0.078125, "model": { "type": "minecraft:model", "model": "ballistix:item/tracker_19" } },
+      { "threshold": 0.109375, "model": { "type": "minecraft:model", "model": "ballistix:item/tracker_20" } },
+      { "threshold": 0.140625, "model": { "type": "minecraft:model", "model": "ballistix:item/tracker_21" } },
+      { "threshold": 0.171875, "model": { "type": "minecraft:model", "model": "ballistix:item/tracker_22" } },
+      { "threshold": 0.203125, "model": { "type": "minecraft:model", "model": "ballistix:item/tracker_23" } },
+      { "threshold": 0.234375, "model": { "type": "minecraft:model", "model": "ballistix:item/tracker_24" } },
+      { "threshold": 0.265625, "model": { "type": "minecraft:model", "model": "ballistix:item/tracker_25" } },
+      { "threshold": 0.296875, "model": { "type": "minecraft:model", "model": "ballistix:item/tracker_26" } },
+      { "threshold": 0.328125, "model": { "type": "minecraft:model", "model": "ballistix:item/tracker_27" } },
+      { "threshold": 0.359375, "model": { "type": "minecraft:model", "model": "ballistix:item/tracker_28" } },
+      { "threshold": 0.390625, "model": { "type": "minecraft:model", "model": "ballistix:item/tracker_29" } },
+      { "threshold": 0.421875, "model": { "type": "minecraft:model", "model": "ballistix:item/tracker_30" } },
+      { "threshold": 0.453125, "model": { "type": "minecraft:model", "model": "ballistix:item/tracker_31" } },
+      { "threshold": 0.484375, "model": { "type": "minecraft:model", "model": "ballistix:item/tracker_00" } },
+      { "threshold": 0.515625, "model": { "type": "minecraft:model", "model": "ballistix:item/tracker_01" } },
+      { "threshold": 0.546875, "model": { "type": "minecraft:model", "model": "ballistix:item/tracker_02" } },
+      { "threshold": 0.578125, "model": { "type": "minecraft:model", "model": "ballistix:item/tracker_03" } },
+      { "threshold": 0.609375, "model": { "type": "minecraft:model", "model": "ballistix:item/tracker_04" } },
+      { "threshold": 0.640625, "model": { "type": "minecraft:model", "model": "ballistix:item/tracker_05" } },
+      { "threshold": 0.671875, "model": { "type": "minecraft:model", "model": "ballistix:item/tracker_06" } },
+      { "threshold": 0.703125, "model": { "type": "minecraft:model", "model": "ballistix:item/tracker_07" } },
+      { "threshold": 0.734375, "model": { "type": "minecraft:model", "model": "ballistix:item/tracker_08" } },
+      { "threshold": 0.765625, "model": { "type": "minecraft:model", "model": "ballistix:item/tracker_09" } },
+      { "threshold": 0.796875, "model": { "type": "minecraft:model", "model": "ballistix:item/tracker_10" } },
+      { "threshold": 0.828125, "model": { "type": "minecraft:model", "model": "ballistix:item/tracker_11" } },
+      { "threshold": 0.859375, "model": { "type": "minecraft:model", "model": "ballistix:item/tracker_12" } },
+      { "threshold": 0.890625, "model": { "type": "minecraft:model", "model": "ballistix:item/tracker_13" } },
+      { "threshold": 0.921875, "model": { "type": "minecraft:model", "model": "ballistix:item/tracker_14" } },
+      { "threshold": 0.953125, "model": { "type": "minecraft:model", "model": "ballistix:item/tracker_15" } },
+      { "threshold": 0.984375, "model": { "type": "minecraft:model", "model": "ballistix:item/tracker" } }
+    ],
+    "fallback": { "type": "minecraft:model", "model": "ballistix:item/tracker" }
+  }
+}

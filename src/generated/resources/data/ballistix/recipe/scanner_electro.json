@@ -8,15 +8,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "electrodynamics:battery"
-    },
-    "S": {
-      "tag": "c:gems/amethyst"
-    },
-    "T": {
-      "item": "ballistix:tracker"
-    }
+    "B": "electrodynamics:battery",
+    "S": "#c:gems/amethyst",
+    "T": "ballistix:tracker"
   },
   "pattern": [
     " S ",

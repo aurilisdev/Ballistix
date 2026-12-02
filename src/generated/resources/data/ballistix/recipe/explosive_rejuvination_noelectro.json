@@ -11,12 +11,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "D": {
-      "tag": "c:nether_stars"
-    },
-    "E": {
-      "item": "ballistix:condensive"
-    }
+    "D": "#c:nether_stars",
+    "E": "ballistix:condensive"
   },
   "pattern": [
     "DDD",

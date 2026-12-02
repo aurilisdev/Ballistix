@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "ballistix:condensive"
-    },
-    "M": {
-      "item": "ballistix:missiletier3"
-    }
+    "B": "ballistix:condensive",
+    "M": "ballistix:missiletier3"
   },
   "pattern": [
     " M ",

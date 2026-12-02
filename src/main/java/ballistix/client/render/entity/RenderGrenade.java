@@ -9,15 +9,25 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.minecraft.client.renderer.entity.ItemEntityRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.ItemEntityRenderState;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
 
-public class RenderGrenade extends EntityRenderer<EntityGrenade> {
+public class RenderGrenade extends EntityRenderer<EntityGrenade, RenderGrenade.RenderGrenadeState> {
     private ItemEntity itemEntity;
     private final ItemEntityRenderer itemRenderer;
+
+    /**
+     * 1.21.4 render states are reused per renderer, so holding the entity here
+     * retains at most one entity per renderer instance and is refreshed on every
+     * extraction.
+     */
+    public static class RenderGrenadeState extends EntityRenderState {
+	public EntityGrenade entity;
+	public float entityYaw;
+    }
 
     public RenderGrenade(Context renderManagerIn) {
 	super(renderManagerIn);
@@ -27,8 +37,24 @@ public class RenderGrenade extends EntityRenderer<EntityGrenade> {
     }
 
     @Override
-    public void render(EntityGrenade entityIn, float entityYaw, float partialTicks, PoseStack matrixStackIn,
-	    MultiBufferSource bufferIn, int packedLightIn) {
+    public RenderGrenadeState createRenderState() {
+	return new RenderGrenadeState();
+    }
+
+    @Override
+    public void extractRenderState(EntityGrenade entity, RenderGrenadeState state, float partialTick) {
+	super.extractRenderState(entity, state, partialTick);
+	state.entity = entity;
+	state.partialTick = partialTick;
+	// what the 1.21.1 dispatcher used to hand in as the entityYaw argument
+	state.entityYaw = net.minecraft.util.Mth.rotLerp(partialTick, entity.yRotO, entity.getYRot());
+    }
+
+    @Override
+    public void render(RenderGrenadeState state, PoseStack matrixStackIn, MultiBufferSource bufferIn,
+	    int packedLightIn) {
+	EntityGrenade entityIn = state.entity;
+	float partialTicks = state.partialTick;
 	IBlast blast = entityIn.getExplosiveType();
 	if (blast != null) {
 	    matrixStackIn.pushPose();
@@ -38,14 +64,14 @@ public class RenderGrenade extends EntityRenderer<EntityGrenade> {
 	    itemEntity.setPos(entityIn.getX(), entityIn.getY(), entityIn.getZ());
 	    itemEntity.setItem(new ItemStack(Blast.BLAST_TO_GRENADE_MAP.get(blast)));
 	    matrixStackIn.translate(0, -0.5 / 16.0, 0);
-	    itemRenderer.render(itemEntity, entityYaw, partialTicks, matrixStackIn, bufferIn, packedLightIn);
+	    // 1.21.4: ItemEntityRenderer.render now takes an extracted item render state
+	    ItemEntityRenderState itemState = itemRenderer.createRenderState(itemEntity, partialTicks);
+	    itemRenderer.render(itemState, matrixStackIn, bufferIn, packedLightIn);
 	    matrixStackIn.popPose();
 	}
-	super.render(entityIn, entityYaw, partialTicks, matrixStackIn, bufferIn, packedLightIn);
+	super.render(state, matrixStackIn, bufferIn, packedLightIn);
     }
 
-    @Override
-    public ResourceLocation getTextureLocation(EntityGrenade entity) {
-	return InventoryMenu.BLOCK_ATLAS;
-    }
+    // 1.21.4: EntityRenderer.getTextureLocation is gone. The grenade draws through
+    // ItemEntityRenderer, which resolves its own texture from the item stack.
 }

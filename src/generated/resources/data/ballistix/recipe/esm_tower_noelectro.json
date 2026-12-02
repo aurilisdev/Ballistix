@@ -11,21 +11,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "tag": "c:gems/diamond"
-    },
-    "C": {
-      "tag": "c:storage_blocks/iron"
-    },
-    "P": {
-      "item": "minecraft:iron_bars"
-    },
-    "R": {
-      "item": "ballistix:radar"
-    },
-    "W": {
-      "tag": "c:ingots/gold"
-    }
+    "A": "#c:gems/diamond",
+    "C": "#c:storage_blocks/iron",
+    "P": "minecraft:iron_bars",
+    "R": "ballistix:radar",
+    "W": "#c:ingots/gold"
   },
   "pattern": [
     "AAA",

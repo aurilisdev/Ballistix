@@ -51,25 +51,25 @@ public class RenderLauncherPlatform<T extends GenericTile & ILauncherPlatform> e
 
 	    if (missile.missile.ordinal() == 0) {
 
-		model = Minecraft.getInstance().getModelManager().getModel(BallistixClientRegister.MODEL_MISSILETIER1);
+		model = Minecraft.getInstance().getModelManager()
+			.getStandaloneModel(BallistixClientRegister.MODEL_MISSILETIER1);
 		matrixStackIn.translate(0.5f, 0.87, 0.5f);
 		matrixStackIn.scale(1f, 0.75f, 1f);
 
 	    } else if (missile.missile.ordinal() == 1) {
 
-		model = Minecraft.getInstance().getModelManager().getModel(BallistixClientRegister.MODEL_MISSILETIER2);
+		model = Minecraft.getInstance().getModelManager()
+			.getStandaloneModel(BallistixClientRegister.MODEL_MISSILETIER2);
 		matrixStackIn.translate(0.5f, 1.1f, 0.5f);
 		matrixStackIn.scale(1f, 1f, 1f);
 
 	    } else {
 		if (missile.missile.ordinal() == 2) {
 
-		    model = Minecraft.getInstance().getModelManager()
-			    .getModel(BallistixClientRegister.MODEL_MISSILETIER3);
+		    model = BallistixClientRegister.standaloneModel(BallistixClientRegister.MODEL_MISSILETIER3);
 
 		} else {
-		    model = Minecraft.getInstance().getModelManager()
-			    .getModel(BallistixClientRegister.MODEL_MISSILECLUSTER);
+		    model = BallistixClientRegister.standaloneModel(BallistixClientRegister.MODEL_MISSILECLUSTER);
 		}
 		matrixStackIn.translate(0.5f, 1.1f, 0.5f);
 		matrixStackIn.scale(1f, 1.25f, 1f);
@@ -85,8 +85,7 @@ public class RenderLauncherPlatform<T extends GenericTile & ILauncherPlatform> e
 
 	    matrixStackIn.pushPose();
 
-	    BakedModel model = Minecraft.getInstance().getModelManager()
-		    .getModel(BallistixClientRegister.MODEL_AAMISSILE_MK2);
+	    BakedModel model = BallistixClientRegister.standaloneModel(BallistixClientRegister.MODEL_AAMISSILE_MK2);
 
 	    matrixStackIn.translate(0.5f, 1F, 0.5f);
 	    // matrixStackIn.scale(1.5f, 2.5f, 1.5f);

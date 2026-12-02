@@ -1,6 +1,10 @@
 {
   "loader": "neoforge:obj",
   "model": "ballistix:models/entity/darkmatterdisk.obj",
+  "textures": {
+    "surface": "ballistix:block/model/darkmatterdisk",
+    "particle": "#surface"
+  },
   "automatic_culling": false,
   "shade_quads": false,
   "flip_v": true,

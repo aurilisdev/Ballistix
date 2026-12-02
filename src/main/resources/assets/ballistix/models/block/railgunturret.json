@@ -6,6 +6,7 @@
     64
   ],
   "textures": {
+    "all": "ballistix:block/model/railgunturret",
     "0": "ballistix:block/model/railgunturret",
     "particle": "voltaic:block/steelcasing"
   },

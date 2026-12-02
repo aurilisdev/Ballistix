@@ -6,6 +6,7 @@
     64
   ],
   "textures": {
+    "all": "ballistix:block/model/firecontrolradar",
     "0": "ballistix:block/model/firecontrolradar",
     "particle": "voltaic:block/steelcasing"
   },

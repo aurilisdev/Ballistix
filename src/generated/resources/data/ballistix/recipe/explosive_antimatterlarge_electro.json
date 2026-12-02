@@ -8,12 +8,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "item": "ballistix:antimatter"
-    },
-    "C": {
-      "tag": "c:cells/anti_matter_very_large"
-    }
+    "A": "ballistix:antimatter",
+    "C": "#c:cells/anti_matter_very_large"
   },
   "pattern": [
     " C ",

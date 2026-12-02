@@ -11,12 +11,24 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.util.Mth;
 
-public class RenderBlast extends EntityRenderer<EntityBlast> {
+public class RenderBlast extends EntityRenderer<EntityBlast, RenderBlast.RenderBlastState> {
 
     public static final HashMap<ResourceLocation, RegisterBlastRenderersEvent.BlastRenderer> RENDERERS = new HashMap<>();
+
+    /**
+     * 1.21.4 hands render() a reused state instead of the entity, but Ballistix's
+     * blast renderer API is public and still takes the entity, so the state carries
+     * it across. The state is reused per renderer, so this retains at most one
+     * entity per renderer instance.
+     */
+    public static class RenderBlastState extends EntityRenderState {
+	public EntityBlast entity;
+	public float entityYaw;
+    }
 
     public RenderBlast(Context renderManagerIn) {
 	super(renderManagerIn);
@@ -24,20 +36,36 @@ public class RenderBlast extends EntityRenderer<EntityBlast> {
     }
 
     @Override
-    public void render(EntityBlast entityIn, float entityYaw, float partialTicks, PoseStack matrixStack,
-	    MultiBufferSource bufferIn, int packedLightIn) {
+    public RenderBlastState createRenderState() {
+	return new RenderBlastState();
+    }
+
+    @Override
+    public void extractRenderState(EntityBlast entity, RenderBlastState state, float partialTick) {
+	super.extractRenderState(entity, state, partialTick);
+	state.entity = entity;
+	state.partialTick = partialTick;
+	// what the 1.21.1 dispatcher used to hand in as the entityYaw argument
+	state.entityYaw = Mth.rotLerp(partialTick, entity.yRotO, entity.getYRot());
+    }
+
+    @Override
+    public void render(RenderBlastState state, PoseStack matrixStack, MultiBufferSource bufferIn, int packedLightIn) {
+	EntityBlast entityIn = state.entity;
+	float entityYaw = state.entityYaw;
+	float partialTicks = state.partialTick;
 
 	IBlast blast = entityIn.getIBlastType();
 
 	if (blast == null) {
-	    super.render(entityIn, entityYaw, partialTicks, matrixStack, bufferIn, packedLightIn);
+	    super.render(state, matrixStack, bufferIn, packedLightIn);
 	    return;
 	}
 
 	RegisterBlastRenderersEvent.BlastRenderer renderer = RENDERERS.get(blast.id());
 
 	if (renderer == null) {
-	    super.render(entityIn, entityYaw, partialTicks, matrixStack, bufferIn, packedLightIn);
+	    super.render(state, matrixStack, bufferIn, packedLightIn);
 	    return;
 	}
 
@@ -47,7 +75,7 @@ public class RenderBlast extends EntityRenderer<EntityBlast> {
 
 	matrixStack.popPose();
 
-	super.render(entityIn, entityYaw, partialTicks, matrixStack, bufferIn, packedLightIn);
+	super.render(state, matrixStack, bufferIn, packedLightIn);
     }
 
     @Override
@@ -55,8 +83,8 @@ public class RenderBlast extends EntityRenderer<EntityBlast> {
 	return true;
     }
 
-    @Override
-    public ResourceLocation getTextureLocation(EntityBlast entity) {
-	return InventoryMenu.BLOCK_ATLAS;
-    }
+    // 1.21.4: EntityRenderer.getTextureLocation is gone. This renderer only
+    // dispatches to the
+    // registered blast renderers, none of which used the block atlas it used to
+    // report.
 }

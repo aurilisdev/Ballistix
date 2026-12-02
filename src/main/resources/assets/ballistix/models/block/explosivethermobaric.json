@@ -3,6 +3,7 @@
 	"parent": "block/cube_all",
 	"texture_size": [128, 128],
 	"textures": {
+		"all": "ballistix:block/explosive/thermobaric",
 		"0": "ballistix:block/explosive/thermobaric",
 		"particle": "ballistix:block/explosive/thermobaric"
 	},

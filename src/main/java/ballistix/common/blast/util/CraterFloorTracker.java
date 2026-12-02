@@ -55,7 +55,7 @@ final class CraterFloorTracker {
 
 	int surface = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
 	int floorY = surface <= removed.getY() ? surface - 1 : findCoveredFloor(removed);
-	if (floorY < level.getMinBuildHeight())
+	if (floorY < level.getMinY())
 	    return;
 
 	long column = ChunkPos.asLong(x, z);
@@ -70,7 +70,7 @@ final class CraterFloorTracker {
      * surface above an intact roof.
      */
     private int findCoveredFloor(BlockPos removed) {
-	int minY = Math.max(level.getMinBuildHeight(), removed.getY() - COVERED_FLOOR_SEARCH_DEPTH);
+	int minY = Math.max(level.getMinY(), removed.getY() - COVERED_FLOOR_SEARCH_DEPTH);
 	for (int y = removed.getY() - 1; y >= minY; y--) {
 	    probe.set(removed.getX(), y, removed.getZ());
 	    BlockState state = level.getBlockState(probe);
@@ -79,7 +79,7 @@ final class CraterFloorTracker {
 	    if (state.blocksMotion())
 		return y;
 	}
-	return level.getMinBuildHeight() - 1;
+	return level.getMinY() - 1;
     }
 
     void flush() {

@@ -12,6 +12,7 @@ import ballistix.registers.BallistixItems;
 import electrodynamics.common.block.subtype.SubtypeMachine;
 import electrodynamics.common.block.subtype.SubtypeWire;
 import electrodynamics.registers.ElectrodynamicsItems;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
@@ -33,10 +34,11 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
     private static final NotCondition ELECTRO_NOT_LOADED = new NotCondition(ELECTRO_LOADED);
 
     @Override
-    public void addRecipes(RecipeOutput output) {
+    public void addRecipes(RecipeOutput output, HolderLookup.Provider registries) {
 
 	ShapedCraftingRecipeBuilder
-		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.launcherplatformtier1), 1)
+		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.launcherplatformtier1), 1,
+			registries)
 		//
 		.addPattern("S S")
 		//
@@ -53,7 +55,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(Ballistix.ID, "launcherplatformtier1_electro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.launcherplatformtier1), 1)
+		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.launcherplatformtier1), 1,
+			registries)
 		//
 		.addPattern("S S")
 		//
@@ -70,7 +73,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(Ballistix.ID, "launcherplatformtier1_noelectro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.launcherplatformtier2), 1)
+		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.launcherplatformtier2), 1,
+			registries)
 		//
 		.addPattern("S S")
 		//
@@ -90,7 +94,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(Ballistix.ID, "launcherplatformtier2_electro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.launcherplatformtier2), 1)
+		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.launcherplatformtier2), 1,
+			registries)
 		//
 		.addPattern("S S")
 		//
@@ -110,7 +115,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(Ballistix.ID, "launcherplatformtier2_noelectro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.launcherplatformtier3), 1)
+		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.launcherplatformtier3), 1,
+			registries)
 		//
 		.addPattern("S S")
 		//
@@ -130,7 +136,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(Ballistix.ID, "launcherplatformtier3_electro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.launcherplatformtier3), 1)
+		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.launcherplatformtier3), 1,
+			registries)
 		//
 		.addPattern("S S")
 		//
@@ -151,7 +158,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 
 	ShapedCraftingRecipeBuilder
 		.start(BallistixItems.ITEMS_BALLISTIXMACHINE
-			.getValue(SubtypeBallistixMachine.launchersupportframetier1), 1)
+			.getValue(SubtypeBallistixMachine.launchersupportframetier1), 1, registries)
 		//
 		.addPattern("S S")
 		//
@@ -167,7 +174,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 
 	ShapedCraftingRecipeBuilder
 		.start(BallistixItems.ITEMS_BALLISTIXMACHINE
-			.getValue(SubtypeBallistixMachine.launchersupportframetier1), 1)
+			.getValue(SubtypeBallistixMachine.launchersupportframetier1), 1, registries)
 		//
 		.addPattern("S S")
 		//
@@ -183,7 +190,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 
 	ShapedCraftingRecipeBuilder
 		.start(BallistixItems.ITEMS_BALLISTIXMACHINE
-			.getValue(SubtypeBallistixMachine.launchersupportframetier2), 1)
+			.getValue(SubtypeBallistixMachine.launchersupportframetier2), 1, registries)
 		//
 		.addPattern("S S")
 		//
@@ -203,7 +210,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 
 	ShapedCraftingRecipeBuilder
 		.start(BallistixItems.ITEMS_BALLISTIXMACHINE
-			.getValue(SubtypeBallistixMachine.launchersupportframetier2), 1)
+			.getValue(SubtypeBallistixMachine.launchersupportframetier2), 1, registries)
 		//
 		.addPattern("S S")
 		//
@@ -223,7 +230,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 
 	ShapedCraftingRecipeBuilder
 		.start(BallistixItems.ITEMS_BALLISTIXMACHINE
-			.getValue(SubtypeBallistixMachine.launchersupportframetier3), 1)
+			.getValue(SubtypeBallistixMachine.launchersupportframetier3), 1, registries)
 		//
 		.addPattern("S S")
 		//
@@ -243,7 +250,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 
 	ShapedCraftingRecipeBuilder
 		.start(BallistixItems.ITEMS_BALLISTIXMACHINE
-			.getValue(SubtypeBallistixMachine.launchersupportframetier3), 1)
+			.getValue(SubtypeBallistixMachine.launchersupportframetier3), 1, registries)
 		//
 		.addPattern("S S")
 		//
@@ -263,7 +270,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 
 	ShapedCraftingRecipeBuilder
 		.start(BallistixItems.ITEMS_BALLISTIXMACHINE
-			.getValue(SubtypeBallistixMachine.launchercontrolpaneltier1), 1)
+			.getValue(SubtypeBallistixMachine.launchercontrolpaneltier1), 1, registries)
 		//
 		.addPattern("SGS")
 		//
@@ -285,7 +292,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 
 	ShapedCraftingRecipeBuilder
 		.start(BallistixItems.ITEMS_BALLISTIXMACHINE
-			.getValue(SubtypeBallistixMachine.launchercontrolpaneltier1), 1)
+			.getValue(SubtypeBallistixMachine.launchercontrolpaneltier1), 1, registries)
 		//
 		.addPattern("SGS")
 		//
@@ -307,7 +314,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 
 	ShapedCraftingRecipeBuilder
 		.start(BallistixItems.ITEMS_BALLISTIXMACHINE
-			.getValue(SubtypeBallistixMachine.launchercontrolpaneltier2), 1)
+			.getValue(SubtypeBallistixMachine.launchercontrolpaneltier2), 1, registries)
 		//
 		.addPattern("SWS")
 		//
@@ -327,7 +334,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 
 	ShapedCraftingRecipeBuilder
 		.start(BallistixItems.ITEMS_BALLISTIXMACHINE
-			.getValue(SubtypeBallistixMachine.launchercontrolpaneltier2), 1)
+			.getValue(SubtypeBallistixMachine.launchercontrolpaneltier2), 1, registries)
 		//
 		.addPattern("SWS")
 		//
@@ -347,7 +354,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 
 	ShapedCraftingRecipeBuilder
 		.start(BallistixItems.ITEMS_BALLISTIXMACHINE
-			.getValue(SubtypeBallistixMachine.launchercontrolpaneltier3), 1)
+			.getValue(SubtypeBallistixMachine.launchercontrolpaneltier3), 1, registries)
 		//
 		.addPattern("SWS")
 		//
@@ -367,7 +374,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 
 	ShapedCraftingRecipeBuilder
 		.start(BallistixItems.ITEMS_BALLISTIXMACHINE
-			.getValue(SubtypeBallistixMachine.launchercontrolpaneltier3), 1)
+			.getValue(SubtypeBallistixMachine.launchercontrolpaneltier3), 1, registries)
 		//
 		.addPattern("SWS")
 		//
@@ -386,7 +393,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(Ballistix.ID, "launchercontrolpaneltier3_noelectro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.vls), 1)
+		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.vls), 1, registries)
 		//
 		.addPattern("SFS")
 		//
@@ -414,7 +421,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(Ballistix.ID, "verticallaunchsilo_electro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.vls), 1)
+		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.vls), 1, registries)
 		//
 		//
 		.addPattern("SFS")
@@ -443,7 +450,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(Ballistix.ID, "verticallaunchsilo_noelectro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.radar), 1)
+		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.radar), 1, registries)
 		//
 		.addPattern("WRW")
 		//
@@ -466,7 +473,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(Ballistix.ID, "radar_electro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.radar), 1)
+		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.radar), 1, registries)
 		//
 		.addPattern("WRW")
 		//
@@ -489,7 +496,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(Ballistix.ID, "radar_noelectro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.firecontrolradar), 1)
+		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.firecontrolradar), 1,
+			registries)
 		//
 		.addPattern(" G ")
 		//
@@ -512,7 +520,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(Ballistix.ID, "fire_control_radar_electro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.firecontrolradar), 1)
+		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.firecontrolradar), 1,
+			registries)
 		//
 		.addPattern(" G ")
 		//
@@ -535,7 +544,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(Ballistix.ID, "fire_control_radar_noelectro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.esmtower), 1)
+		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.esmtower), 1, registries)
 		//
 		.addPattern("AAA")
 		//
@@ -558,7 +567,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(Ballistix.ID, "esm_tower_electro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.esmtower), 1)
+		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.esmtower), 1, registries)
 		//
 		.addPattern("AAA")
 		//
@@ -581,7 +590,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(Ballistix.ID, "esm_tower_noelectro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.samturret), 1)
+		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.samturret), 1, registries)
 		//
 		.addPattern(" S ")
 		//
@@ -604,7 +613,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(Ballistix.ID, "turret_sam_electro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.samturret), 1)
+		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.samturret), 1, registries)
 		//
 		.addPattern(" S ")
 		//
@@ -627,7 +636,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(Ballistix.ID, "turret_sam_noelectro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.ciwsturret), 1)
+		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.ciwsturret), 1,
+			registries)
 		//
 		.addPattern("PPC")
 		//
@@ -648,7 +658,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(Ballistix.ID, "turret_ciws_electro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.ciwsturret), 1)
+		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.ciwsturret), 1,
+			registries)
 		//
 		.addPattern("PPC")
 		//
@@ -669,7 +680,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(Ballistix.ID, "turret_ciws_noelectro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.laserturret), 1)
+		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.laserturret), 1,
+			registries)
 		//
 		.addPattern("GDG")
 		//
@@ -692,7 +704,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(Ballistix.ID, "turret_laser_electro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.laserturret), 1)
+		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.laserturret), 1,
+			registries)
 		//
 		.addPattern("GDG")
 		//
@@ -715,7 +728,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(Ballistix.ID, "turret_laser_noelectro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.railgunturret), 1)
+		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.railgunturret), 1,
+			registries)
 		//
 		.addPattern("OOH")
 		//
@@ -740,7 +754,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(Ballistix.ID, "turret_railgun_electro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.railgunturret), 1)
+		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.railgunturret), 1,
+			registries)
 		//
 		.addPattern("OOH")
 		//
@@ -765,7 +780,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(Ballistix.ID, "turret_railgun_noelectro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.airraidsiren), 1)
+		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.airraidsiren), 1,
+			registries)
 		//
 		.addPattern("PPP")
 		//
@@ -784,7 +800,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(Ballistix.ID, "airraidsiren_electro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.airraidsiren), 1)
+		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.airraidsiren), 1,
+			registries)
 		//
 		.addPattern("III")
 		//
@@ -803,7 +820,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(Ballistix.ID, "airraidsiren_noelectro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.proximitydetector), 1)
+		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.proximitydetector), 1,
+			registries)
 		//
 		.addPattern("PPP")
 		//
@@ -822,7 +840,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(Ballistix.ID, "proximitydetector_electro", output);
 
 	ShapedCraftingRecipeBuilder
-		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.proximitydetector), 1)
+		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.proximitydetector), 1,
+			registries)
 		//
 		.addPattern("III")
 		//
@@ -840,7 +859,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "observer_noelectro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_MISSILE.getValue(SubtypeMissile.tier1), 1)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_MISSILE.getValue(SubtypeMissile.tier1), 1, registries)
 		//
 		.addPattern(" P ")
 		//
@@ -860,7 +879,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "missile_tier1_electro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_MISSILE.getValue(SubtypeMissile.tier1), 1)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_MISSILE.getValue(SubtypeMissile.tier1), 1, registries)
 		//
 		.addPattern(" P ")
 		//
@@ -880,7 +899,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "missile_tier1_noelectro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_MISSILE.getValue(SubtypeMissile.tier2), 1)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_MISSILE.getValue(SubtypeMissile.tier2), 1, registries)
 		//
 		.addPattern(" C ")
 		//
@@ -900,7 +919,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "missile_tier2_electro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_MISSILE.getValue(SubtypeMissile.tier2), 1)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_MISSILE.getValue(SubtypeMissile.tier2), 1, registries)
 		//
 		.addPattern(" C ")
 		//
@@ -920,7 +939,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "missile_tier2_noelectro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_MISSILE.getValue(SubtypeMissile.tier3), 1)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_MISSILE.getValue(SubtypeMissile.tier3), 1, registries)
 		//
 		.addPattern(" C ")
 		//
@@ -940,7 +959,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "missile_tier3_electro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_MISSILE.getValue(SubtypeMissile.tier3), 1)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_MISSILE.getValue(SubtypeMissile.tier3), 1, registries)
 		//
 		.addPattern(" C ")
 		//
@@ -960,7 +979,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "missile_tier3_noelectro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_MISSILE.getValue(SubtypeMissile.cluster), 1)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_MISSILE.getValue(SubtypeMissile.cluster), 1, registries)
 		//
 		.addPattern(" M ")
 		//
@@ -974,7 +993,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "missile_cluster", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_AAMISSILE.get(), 1)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_AAMISSILE.get(), 1, registries)
 		//
 		.addPattern(" C ")
 		//
@@ -992,7 +1011,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "sam_mark_1_electro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_AAMISSILE.get(), 1)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_AAMISSILE.get(), 1, registries)
 		//
 		.addPattern(" C ")
 		//
@@ -1010,7 +1029,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "sam_mark_1_noelectro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_AAMISSILEMK2.get(), 1)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_AAMISSILEMK2.get(), 1, registries)
 		//
 		.addPattern(" C ")
 		//
@@ -1030,7 +1049,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "sam_mark_2_electro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_AAMISSILEMK2.get(), 1)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_AAMISSILEMK2.get(), 1, registries)
 		//
 		.addPattern(" C ")
 		//
@@ -1050,7 +1069,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "sam_mark_2_noelectro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_BULLET.get(), 4)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_BULLET.get(), 4, registries)
 		//
 		.addPattern(" P ")
 		//
@@ -1066,7 +1085,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "bullet_electro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_BULLET.get(), 4)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_BULLET.get(), 4, registries)
 		//
 		.addPattern(" P ")
 		//
@@ -1082,7 +1101,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "bullet_noelectro", output);
 
-	ShapelessCraftingRecipeBuilder.start(BallistixItems.ITEM_DUSTPOISON.get(), 2)
+	ShapelessCraftingRecipeBuilder.start(BallistixItems.ITEM_DUSTPOISON.get(), 2, registries)
 		//
 		.addIngredient(new ItemStack(Items.ROTTEN_FLESH))
 		//
@@ -1090,13 +1109,14 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "poison_powder_noelectro", output);
 
-	addExplosives(output);
-	addGear(output);
+	addExplosives(output, registries);
+	addGear(output, registries);
 
     }
 
-    private static void addExplosives(RecipeOutput output) {
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.antimatter), 1)
+    private static void addExplosives(RecipeOutput output, HolderLookup.Provider registries) {
+	ShapedCraftingRecipeBuilder
+		.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.antimatter), 1, registries)
 		//
 		.addPattern("CCC")
 		//
@@ -1112,7 +1132,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "explosive_antimatter_electro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.antimatter), 1)
+	ShapedCraftingRecipeBuilder
+		.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.antimatter), 1, registries)
 		//
 		.addPattern("CCC")
 		//
@@ -1128,7 +1149,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "explosive_antimatter_noelectro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.largeantimatter), 1)
+	ShapedCraftingRecipeBuilder
+		.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.largeantimatter), 1, registries)
 		//
 		.addPattern(" C ")
 		//
@@ -1144,7 +1166,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "explosive_antimatterlarge_electro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.largeantimatter), 1)
+	ShapedCraftingRecipeBuilder
+		.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.largeantimatter), 1, registries)
 		//
 		.addPattern(" C ")
 		//
@@ -1160,7 +1183,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "explosive_antimatterlarge_noelectro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.attractive), 1)
+	ShapedCraftingRecipeBuilder
+		.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.attractive), 1, registries)
 		//
 		.addPattern("CDC")
 		//
@@ -1170,7 +1194,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "explosive_attractive", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.antigravity), 1)
+	ShapedCraftingRecipeBuilder
+		.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.antigravity), 1, registries)
 		//
 		.addPattern("EEE")
 		//
@@ -1184,7 +1209,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "explosive_antigravity", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.anvil), 10)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.anvil), 10, registries)
 		//
 		.addPattern("CCC")
 		//
@@ -1198,7 +1223,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "explosive_anvil", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.breaching), 1)
+	ShapedCraftingRecipeBuilder
+		.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.breaching), 1, registries)
 		//
 		.addPattern("GCG")
 		//
@@ -1212,7 +1238,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "explosive_breaching", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.chemical), 1)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.chemical), 1, registries)
 		//
 		.addPattern("PPP")
 		//
@@ -1226,7 +1252,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "explosive_chemical", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.condensive), 3)
+	ShapedCraftingRecipeBuilder
+		.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.condensive), 3, registries)
 		//
 		.addPattern("TRT")
 		//
@@ -1236,7 +1263,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "explosive_condensive", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.contagious), 1)
+	ShapedCraftingRecipeBuilder
+		.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.contagious), 1, registries)
 		//
 		.addPattern(" C ")
 		//
@@ -1250,7 +1278,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "explosive_contagious", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.darkmatter), 1)
+	ShapedCraftingRecipeBuilder
+		.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.darkmatter), 1, registries)
 		//
 		.addPattern("DDD")
 		//
@@ -1266,7 +1295,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "explosive_darkmatter_electro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.darkmatter), 1)
+	ShapedCraftingRecipeBuilder
+		.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.darkmatter), 1, registries)
 		//
 		.addPattern("DDD")
 		//
@@ -1282,7 +1312,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "explosive_darkmatter_noelectro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.debilitation), 1)
+	ShapedCraftingRecipeBuilder
+		.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.debilitation), 1, registries)
 		//
 		.addPattern("DDD")
 		//
@@ -1300,7 +1331,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "explosive_debilitation_electro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.debilitation), 1)
+	ShapedCraftingRecipeBuilder
+		.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.debilitation), 1, registries)
 		//
 		.addPattern("DDD")
 		//
@@ -1321,7 +1353,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 	ItemStack fullBattery = new ItemStack(ElectrodynamicsItems.ITEM_BATTERY.get());
 	ItemElectric battery = (ItemElectric) fullBattery.getItem();
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.emp), 1)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.emp), 1, registries)
 		//
 		.addPattern("DBD")
 		//
@@ -1343,7 +1375,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "explosive_emp_electro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.emp), 1)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.emp), 1, registries)
 		//
 		.addPattern("DBD")
 		//
@@ -1361,7 +1393,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "explosive_emp_noelectro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.ender), 1)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.ender), 1, registries)
 		//
 		.addPattern("SPS")
 		//
@@ -1377,7 +1409,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "explosive_ender", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.endothermic), 1)
+	ShapedCraftingRecipeBuilder
+		.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.endothermic), 1, registries)
 		//
 		.addPattern("ISI")
 		//
@@ -1393,7 +1426,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "explosive_endothermic", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.exothermic), 1)
+	ShapedCraftingRecipeBuilder
+		.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.exothermic), 1, registries)
 		//
 		.addPattern("III")
 		//
@@ -1407,7 +1441,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "explosive_exothermic", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.fragmentation), 1)
+	ShapedCraftingRecipeBuilder
+		.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.fragmentation), 1, registries)
 		//
 		.addPattern(" S ")
 		//
@@ -1421,7 +1456,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "explosive_fragmentation", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.incendiary), 1)
+	ShapedCraftingRecipeBuilder
+		.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.incendiary), 1, registries)
 		//
 		.addPattern("SSS")
 		//
@@ -1439,7 +1475,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "explosive_incendiary_electro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.incendiary), 1)
+	ShapedCraftingRecipeBuilder
+		.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.incendiary), 1, registries)
 		//
 		.addPattern("SSS")
 		//
@@ -1457,7 +1494,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "explosive_incendiary_noelectro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.infestive), 8)
+	ShapedCraftingRecipeBuilder
+		.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.infestive), 8, registries)
 		//
 		.addPattern("SSS")
 		//
@@ -1471,7 +1509,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "explosive_infestive", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.nuclear), 1)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.nuclear), 1, registries)
 		//
 		.addPattern("CTC")
 		//
@@ -1489,7 +1527,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "explosive_nuclear_electro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.nuclear), 1)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.nuclear), 1, registries)
 		//
 		.addPattern("CTC")
 		//
@@ -1507,7 +1545,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "explosive_nuclear_noelectro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.obsidian), 1)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.obsidian), 1, registries)
 		//
 		.addPattern("OOO")
 		//
@@ -1523,7 +1561,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "explosive_obsidian", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.repulsive), 1)
+	ShapedCraftingRecipeBuilder
+		.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.repulsive), 1, registries)
 		//
 		.addPattern("CGC")
 		//
@@ -1533,7 +1572,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "explosive_repulsive", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.rejuvination), 1)
+	ShapedCraftingRecipeBuilder
+		.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.rejuvination), 1, registries)
 		//
 		.addPattern("DDD")
 		//
@@ -1549,7 +1589,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "explosive_rejuvination_electro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.rejuvination), 1)
+	ShapedCraftingRecipeBuilder
+		.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.rejuvination), 1, registries)
 		//
 		.addPattern("DDD")
 		//
@@ -1565,7 +1606,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "explosive_rejuvination_noelectro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.shrapnel), 1)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.shrapnel), 1, registries)
 		//
 		.addPattern("AAA")
 		//
@@ -1579,7 +1620,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "explosive_shrapnel", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.sonic), 2)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.sonic), 2, registries)
 		//
 		.addPattern("CNC")
 		//
@@ -1595,7 +1636,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "explosive_sonic", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.hypersonic), 1)
+	ShapedCraftingRecipeBuilder
+		.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.hypersonic), 1, registries)
 		//
 		.addPattern(" S ")
 		//
@@ -1607,7 +1649,8 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "explosive_hypersonic", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.thermobaric), 1)
+	ShapedCraftingRecipeBuilder
+		.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.thermobaric), 1, registries)
 		//
 		.addPattern("CIC")
 		//
@@ -1625,7 +1668,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "explosive_thermobaric", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.landmine), 1)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.landmine), 1, registries)
 		//
 		.addPattern("P")
 		//
@@ -1642,7 +1685,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		.complete(Ballistix.ID, "landmine", output);
 
 	for (SubtypeMinecart minecart : SubtypeMinecart.values()) {
-	    ShapelessCraftingRecipeBuilder.start(BallistixItems.ITEMS_MINECART.getValue(minecart), 1)
+	    ShapelessCraftingRecipeBuilder.start(BallistixItems.ITEMS_MINECART.getValue(minecart), 1, registries)
 		    //
 		    .addIngredient(Items.MINECART)
 		    //
@@ -1653,7 +1696,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 
 	for (SubtypeGrenade grenade : SubtypeGrenade.values()) {
 
-	    ShapelessCraftingRecipeBuilder.start(BallistixItems.ITEMS_GRENADE.getValue(grenade), 1)
+	    ShapelessCraftingRecipeBuilder.start(BallistixItems.ITEMS_GRENADE.getValue(grenade), 1, registries)
 		    //
 		    .addIngredient(BallistixItems.ITEMS_EXPLOSIVE.getValue(grenade.explosiveType))
 		    //
@@ -1675,9 +1718,9 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 	 */
     }
 
-    private static void addGear(RecipeOutput output) {
+    private static void addGear(RecipeOutput output, HolderLookup.Provider registries) {
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_DEFUSER.get(), 1)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_DEFUSER.get(), 1, registries)
 		//
 		.addPattern("W  ")
 		//
@@ -1697,7 +1740,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "defuser_electro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_DEFUSER.get(), 1)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_DEFUSER.get(), 1, registries)
 		//
 		.addPattern("W  ")
 		//
@@ -1717,7 +1760,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "defuser_noelectro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_LASERDESIGNATOR.get(), 1)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_LASERDESIGNATOR.get(), 1, registries)
 		//
 		.addPattern("G  ")
 		//
@@ -1735,7 +1778,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "laserdesignator_electro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_LASERDESIGNATOR.get(), 1)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_LASERDESIGNATOR.get(), 1, registries)
 		//
 		.addPattern("G  ")
 		//
@@ -1753,7 +1796,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "laserdesignator_noelectro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_RADARGUN.get(), 1)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_RADARGUN.get(), 1, registries)
 		//
 		.addPattern("GCS")
 		//
@@ -1775,7 +1818,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "radargun_electro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_RADARGUN.get(), 1)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_RADARGUN.get(), 1, registries)
 		//
 		.addPattern("GCS")
 		//
@@ -1797,7 +1840,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "radargun_noelectro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_ROCKETLAUNCHER.get(), 1)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_ROCKETLAUNCHER.get(), 1, registries)
 		//
 		.addPattern("  G")
 		//
@@ -1817,7 +1860,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "rocketlauncher_electro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_ROCKETLAUNCHER.get(), 1)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_ROCKETLAUNCHER.get(), 1, registries)
 		//
 		.addPattern("  G")
 		//
@@ -1837,7 +1880,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "rocketlauncher_noelectro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_SCANNER.get(), 1)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_SCANNER.get(), 1, registries)
 		//
 		.addPattern(" S ")
 		//
@@ -1855,7 +1898,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "scanner_electro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_SCANNER.get(), 1)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_SCANNER.get(), 1, registries)
 		//
 		.addPattern(" S ")
 		//
@@ -1873,7 +1916,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "scanner_noelectro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_TRACKER.get(), 1)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_TRACKER.get(), 1, registries)
 		//
 		.addPattern(" C ")
 		//
@@ -1893,7 +1936,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.complete(Ballistix.ID, "tracker_electro", output);
 
-	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_TRACKER.get(), 1)
+	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_TRACKER.get(), 1, registries)
 		//
 		.addPattern(" C ")
 		//

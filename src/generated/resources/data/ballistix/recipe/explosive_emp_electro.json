@@ -9,22 +9,16 @@
   "category": "misc",
   "key": {
     "B": {
-      "type": "ballistix:chargeditemingredient",
+      "neoforge:ingredient_type": "ballistix:chargeditemingredient",
       "charge": {
         "joules": 1666666.0,
         "voltage": 120.0
       },
-      "ingredient": {
-        "item": "electrodynamics:battery"
-      },
+      "ingredient": "electrodynamics:battery",
       "isStrict": false
     },
-    "D": {
-      "tag": "c:dusts/redstone"
-    },
-    "T": {
-      "item": "minecraft:tnt"
-    }
+    "D": "#c:dusts/redstone",
+    "T": "minecraft:tnt"
   },
   "pattern": [
     "DBD",

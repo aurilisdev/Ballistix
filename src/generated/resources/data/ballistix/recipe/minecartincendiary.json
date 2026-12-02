@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "minecraft:minecart"
-    },
-    {
-      "item": "ballistix:incendiary"
-    }
+    "minecraft:minecart",
+    "ballistix:incendiary"
   ],
   "result": {
     "count": 1,

@@ -11,12 +11,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": {
-      "tag": "c:nether_stars"
-    },
-    "N": {
-      "item": "ballistix:nuclear"
-    }
+    "C": "#c:nether_stars",
+    "N": "ballistix:nuclear"
   },
   "pattern": [
     "CCC",

@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "O": {
-      "tag": "c:obsidians"
-    },
-    "R": {
-      "tag": "c:dusts/redstone"
-    },
-    "T": {
-      "item": "minecraft:tnt"
-    }
+    "O": "#c:obsidians",
+    "R": "#c:dusts/redstone",
+    "T": "minecraft:tnt"
   },
   "pattern": [
     "OOO",

@@ -5,12 +5,12 @@ import java.util.List;
 import ballistix.common.settings.BallistixConfig;
 import ballistix.registers.BallistixDamageTypes;
 import ballistix.registers.BallistixEffects;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import voltaic.prefab.utilities.math.Color;
 
@@ -27,9 +27,7 @@ public class EffectVirus extends MobEffect {
     }
 
     @Override
-    public boolean applyEffectTick(LivingEntity livingEntity, int amplifier) {
-
-	Level level = livingEntity.level();
+    public boolean applyEffectTick(ServerLevel level, LivingEntity livingEntity, int amplifier) {
 
 	if (level.random.nextFloat() < 0.5F) {
 

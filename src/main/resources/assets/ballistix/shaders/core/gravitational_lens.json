@@ -1,7 +1,6 @@
 {
-  "vertex": "ballistix:gravitational_lens",
-  "fragment": "ballistix:gravitational_lens",
-  "attributes": ["Position"],
+  "vertex": "ballistix:core/gravitational_lens",
+  "fragment": "ballistix:core/gravitational_lens",
   "samplers": [
     { "name": "Scene" },
     { "name": "SceneDepth" }

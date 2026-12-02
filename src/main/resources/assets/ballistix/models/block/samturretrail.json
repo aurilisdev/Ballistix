@@ -6,6 +6,7 @@
     64
   ],
   "textures": {
+    "all": "ballistix:block/model/samturret",
     "0": "ballistix:block/model/samturret",
     "particle": "voltaic:block/steelcasing"
   },

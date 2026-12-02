@@ -3,6 +3,9 @@ package ballistix.common.item;
 import ballistix.Ballistix;
 import ballistix.api.entity.IDefusable;
 import ballistix.registers.BallistixCreativeTabs;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Entity.RemovalReason;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -23,11 +26,11 @@ public class ItemDefuser extends ItemElectric {
 
     public static final double USAGE = 150;
 
-    public ItemDefuser() {
+    public ItemDefuser(ResourceLocation id) {
 	super((ElectricItemProperties) new ElectricItemProperties().capacity(1666666.66667)
 		.receive(TransferPack.joulesVoltage(1666666.66667 / (120.0 * 20.0), 120))
-		.extract(TransferPack.joulesVoltage(1666666.66667 / (120.0 * 20.0), 120)).stacksTo(1),
-		BallistixCreativeTabs.MAIN, item -> Items.AIR);
+		.extract(TransferPack.joulesVoltage(1666666.66667 / (120.0 * 20.0), 120)).stacksTo(1)
+		.setId(ResourceKey.create(Registries.ITEM, id)), BallistixCreativeTabs.MAIN, item -> Items.AIR);
     }
 
     @SubscribeEvent

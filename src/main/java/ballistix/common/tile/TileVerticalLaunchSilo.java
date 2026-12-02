@@ -27,7 +27,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -276,12 +275,12 @@ public class TileVerticalLaunchSilo extends GenericTile
     }
 
     @Override
-    public ItemInteractionResult useWithItem(Level level, ItemStack used, Player player, InteractionHand hand,
+    public InteractionResult useWithItem(Level level, ItemStack used, Player player, InteractionHand hand,
 	    BlockHitResult hit) {
 	ItemStack handStack = player.getItemInHand(hand);
 	if (handStack.getItem() == BallistixItems.ITEM_RADARGUN.get()
 		|| handStack.getItem() == BallistixItems.ITEM_LASERDESIGNATOR.get()) {
-	    return ItemInteractionResult.FAIL;
+	    return InteractionResult.FAIL;
 	}
 	return super.useWithItem(level, used, player, hand, hit);
     }
@@ -428,7 +427,7 @@ public class TileVerticalLaunchSilo extends GenericTile
     }
 
     @Override
-    public ItemInteractionResult onSubnodeUseWithItem(Level level, ItemStack used, Player player, InteractionHand hand,
+    public InteractionResult onSubnodeUseWithItem(Level level, ItemStack used, Player player, InteractionHand hand,
 	    BlockHitResult hit, TileMultiSubnode subnode) {
 	return useWithItem(level, used, player, hand, hit);
     }

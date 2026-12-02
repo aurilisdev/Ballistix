@@ -8,13 +8,13 @@ import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.DamageTypeTagsProvider;
 import net.minecraft.tags.DamageTypeTags;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 public class BallistixDamageTagsProvider extends DamageTypeTagsProvider {
 
-    public BallistixDamageTagsProvider(PackOutput output, CompletableFuture<Provider> lookupProvider,
-	    ExistingFileHelper existingFileHelper) {
-	super(output, lookupProvider, Ballistix.ID, existingFileHelper);
+    // 1.21.4: trailing ExistingFileHelper constructor argument is gone along with
+    // the helper.
+    public BallistixDamageTagsProvider(PackOutput output, CompletableFuture<Provider> lookupProvider) {
+	super(output, lookupProvider, Ballistix.ID);
     }
 
     @Override

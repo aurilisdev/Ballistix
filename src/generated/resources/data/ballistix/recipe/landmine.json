@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "F": {
-      "item": "ballistix:fragmentation"
-    },
-    "P": {
-      "item": "minecraft:stone_pressure_plate"
-    },
-    "R": {
-      "tag": "c:dusts/redstone"
-    }
+    "F": "ballistix:fragmentation",
+    "P": "minecraft:stone_pressure_plate",
+    "R": "#c:dusts/redstone"
   },
   "pattern": [
     "P",

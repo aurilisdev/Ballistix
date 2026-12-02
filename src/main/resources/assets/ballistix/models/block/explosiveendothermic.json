@@ -3,6 +3,7 @@
 	"parent": "block/cube_all",
 	"texture_size": [128, 128],
 	"textures": {
+		"all": "ballistix:block/explosive/endothermic",
 		"0": "ballistix:block/explosive/endothermic",
 		"particle": "ballistix:block/explosive/endothermic"
 	},

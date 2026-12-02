@@ -6,6 +6,7 @@ import ballistix.common.settings.BallistixConfig;
 import ballistix.prefab.utils.BallistixTextUtils;
 import ballistix.registers.BallistixItems;
 import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import voltaic.api.electricity.formatting.ChatFormatter;
 import voltaic.api.electricity.formatting.DisplayUnits;
@@ -44,30 +45,32 @@ public class ChapterMissileDefense extends Chapter {
 
 	// Fire Control Radar
 
-	pageData.add(new TextWrapperObject(
-		BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.firecontrolradar)
-			.getDescription().copy().withStyle(ChatFormatting.BOLD))
-		.setCentered().setNewPage());
+	pageData.add(
+		new TextWrapperObject(Component
+			.translatable(BallistixItems.ITEMS_BALLISTIXMACHINE
+				.getValue(SubtypeBallistixMachine.firecontrolradar).getDescriptionId())
+			.copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.firecontrolradar)));
 	pageData.add(new TextWrapperObject(BallistixTextUtils.guidebook("chapter.missiledefense.l2",
 		//
-		BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.firecontrolradar)
-			.getDescription().copy(),
+		Component.translatable(BallistixItems.ITEMS_BALLISTIXMACHINE
+			.getValue(SubtypeBallistixMachine.firecontrolradar).getDescriptionId()).copy(),
 		//
 		BallistixConfig.INSTANCE.FIRE_CONTROL_RADAR_RANGE.get()
 	//
 	)).setSeparateStart().setIndentions(1));
 	pageData.add(new TextWrapperObject(BallistixTextUtils.guidebook("chapter.missiledefense.l3.1",
 		//
-		BallistixItems.ITEM_RADARGUN.get().getDescription().copy().withStyle(ChatFormatting.BOLD)
+		Component.translatable(BallistixItems.ITEM_RADARGUN.get().getDescriptionId()).copy()
+			.withStyle(ChatFormatting.BOLD)
 	//
 	)).setSeparateStart().setIndentions(1));
 	pageData.add(new ImageWrapperObject(0, 0, 0, 0, 150, 150, 150, 150,
 		Ballistix.rl("textures/screen/guidebook/turretbind1.png")));
 	pageData.add(new TextWrapperObject(BallistixTextUtils.guidebook("chapter.missiledefense.l3.2",
 		//
-		BallistixItems.ITEM_RADARGUN.get().getDescription()
+		Component.translatable(BallistixItems.ITEM_RADARGUN.get().getDescriptionId())
 	//
 	)).setSeparateStart());
 	pageData.add(new ImageWrapperObject(0, 0, 0, 0, 150, 150, 150, 150,
@@ -80,8 +83,12 @@ public class ChapterMissileDefense extends Chapter {
 
 	// SAM Turret
 	pageData.add(
-		new TextWrapperObject(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.samturret)
-			.getDescription().copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
+		new TextWrapperObject(
+			Component
+				.translatable(BallistixItems.ITEMS_BALLISTIXMACHINE
+					.getValue(SubtypeBallistixMachine.samturret).getDescriptionId())
+				.copy().withStyle(ChatFormatting.BOLD))
+			.setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.samturret)));
 
@@ -90,7 +97,7 @@ public class ChapterMissileDefense extends Chapter {
 	pageData.add(new TextWrapperObject(BallistixTextUtils.guidebook("chapter.missiledefense.turretmaxrange",
 		BallistixConfig.INSTANCE.SAM_TURRET_BASE_RANGE.get())).setSeparateStart());
 	pageData.add(new TextWrapperObject(BallistixTextUtils.guidebook("chapter.missiledefense.turretammo",
-		BallistixItems.ITEM_AAMISSILE.get().getDescription())).setSeparateStart());
+		Component.translatable(BallistixItems.ITEM_AAMISSILE.get().getDescriptionId()))).setSeparateStart());
 	pageData.add(new TextWrapperObject(BallistixTextUtils.guidebook("chapter.missiledefense.turretelevation", 90))
 		.setSeparateStart());
 	pageData.add(new TextWrapperObject(BallistixTextUtils.guidebook("chapter.missiledefense.turretdepression", 45))
@@ -98,7 +105,7 @@ public class ChapterMissileDefense extends Chapter {
 	blankLine();
 	pageData.add(new TextWrapperObject(BallistixTextUtils.guidebook("chapter.missiledefense.samturret1",
 		//
-		BallistixItems.ITEM_AAMISSILE.get().getDescription(),
+		Component.translatable(BallistixItems.ITEM_AAMISSILE.get().getDescriptionId()),
 		//
 		ChatFormatter.getChatDisplayShort(BallistixConfig.INSTANCE.SAM_CHANCE_TO_DESTROY.get() * 100,
 			DisplayUnits.PERCENTAGE),
@@ -109,8 +116,12 @@ public class ChapterMissileDefense extends Chapter {
 
 	// CIWS Turret
 	pageData.add(
-		new TextWrapperObject(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.ciwsturret)
-			.getDescription().copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
+		new TextWrapperObject(
+			Component
+				.translatable(BallistixItems.ITEMS_BALLISTIXMACHINE
+					.getValue(SubtypeBallistixMachine.ciwsturret).getDescriptionId())
+				.copy().withStyle(ChatFormatting.BOLD))
+			.setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.ciwsturret)));
 
@@ -119,7 +130,7 @@ public class ChapterMissileDefense extends Chapter {
 	pageData.add(new TextWrapperObject(BallistixTextUtils.guidebook("chapter.missiledefense.turretmaxrange",
 		BallistixConfig.INSTANCE.CIWS_TURRET_BASE_RANGE.get())).setSeparateStart());
 	pageData.add(new TextWrapperObject(BallistixTextUtils.guidebook("chapter.missiledefense.turretammo",
-		BallistixItems.ITEM_BULLET.get().getDescription())).setSeparateStart());
+		Component.translatable(BallistixItems.ITEM_BULLET.get().getDescriptionId()))).setSeparateStart());
 	pageData.add(new TextWrapperObject(BallistixTextUtils.guidebook("chapter.missiledefense.turretelevation", 90))
 		.setSeparateStart());
 	pageData.add(new TextWrapperObject(BallistixTextUtils.guidebook("chapter.missiledefense.turretdepression", 45))
@@ -127,16 +138,18 @@ public class ChapterMissileDefense extends Chapter {
 	blankLine();
 	pageData.add(new TextWrapperObject(BallistixTextUtils.guidebook("chapter.missiledefense.ciwsturret1",
 		//
-		BallistixItems.ITEM_BULLET.get().getDescription(),
+		Component.translatable(BallistixItems.ITEM_BULLET.get().getDescriptionId()),
 		//
 		BallistixConfig.INSTANCE.MISSILE_HEALTH.get()
 	//
 	)).setSeparateStart());
 
 	// Laser Turret
-	pageData.add(new TextWrapperObject(BallistixItems.ITEMS_BALLISTIXMACHINE
-		.getValue(SubtypeBallistixMachine.laserturret).getDescription().copy().withStyle(ChatFormatting.BOLD))
-		.setCentered().setNewPage());
+	pageData.add(
+		new TextWrapperObject(Component
+			.translatable(BallistixItems.ITEMS_BALLISTIXMACHINE
+				.getValue(SubtypeBallistixMachine.laserturret).getDescriptionId())
+			.copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.laserturret)));
 
@@ -155,9 +168,11 @@ public class ChapterMissileDefense extends Chapter {
 		.setSeparateStart());
 
 	// Railgun Turret
-	pageData.add(new TextWrapperObject(BallistixItems.ITEMS_BALLISTIXMACHINE
-		.getValue(SubtypeBallistixMachine.railgunturret).getDescription().copy().withStyle(ChatFormatting.BOLD))
-		.setCentered().setNewPage());
+	pageData.add(
+		new TextWrapperObject(Component
+			.translatable(BallistixItems.ITEMS_BALLISTIXMACHINE
+				.getValue(SubtypeBallistixMachine.railgunturret).getDescriptionId())
+			.copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.railgunturret)));
 
@@ -193,14 +208,14 @@ public class ChapterMissileDefense extends Chapter {
 		new TextWrapperObject(BallistixTextUtils.guidebook("chapter.missiledefense.l5.3")).setSeparateStart());
 
 	// Anti-Ballistic Missile
-	pageData.add(new TextWrapperObject(
-		BallistixItems.ITEM_AAMISSILEMK2.get().getDescription().copy().withStyle(ChatFormatting.BOLD))
-		.setCentered().setNewPage());
+	pageData.add(
+		new TextWrapperObject(Component.translatable(BallistixItems.ITEM_AAMISSILEMK2.get().getDescriptionId())
+			.copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEM_AAMISSILEMK2.get()));
 	pageData.add(new TextWrapperObject(BallistixTextUtils.guidebook("chapter.missiledefense.antiballisticmissile1",
 		//
-		BallistixItems.ITEM_AAMISSILEMK2.get().getDescription(),
+		Component.translatable(BallistixItems.ITEM_AAMISSILEMK2.get().getDescriptionId()),
 		//
 		ChatFormatter.getChatDisplayShort(
 			BallistixConfig.INSTANCE.ANTIBALLISTICMISSILE_CHANCE_TO_DESTROY.get() * 100,
@@ -221,8 +236,12 @@ public class ChapterMissileDefense extends Chapter {
 
 	// ESM Tower
 	pageData.add(
-		new TextWrapperObject(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.esmtower)
-			.getDescription().copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
+		new TextWrapperObject(
+			Component
+				.translatable(BallistixItems.ITEMS_BALLISTIXMACHINE
+					.getValue(SubtypeBallistixMachine.esmtower).getDescriptionId())
+				.copy().withStyle(ChatFormatting.BOLD))
+			.setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.esmtower)));
 	pageData.add(new TextWrapperObject(BallistixTextUtils.guidebook("chapter.missiledefense.esmtower1",
@@ -234,8 +253,13 @@ public class ChapterMissileDefense extends Chapter {
 		.setIndentions(1));
 
 	// Search Radar
-	pageData.add(new TextWrapperObject(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.radar)
-		.getDescription().copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
+	pageData.add(
+		new TextWrapperObject(
+			Component
+				.translatable(BallistixItems.ITEMS_BALLISTIXMACHINE
+					.getValue(SubtypeBallistixMachine.radar).getDescriptionId())
+				.copy().withStyle(ChatFormatting.BOLD))
+			.setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.radar)));
 	pageData.add(new TextWrapperObject(BallistixTextUtils.guidebook("chapter.missiledefense.searchradar1",

@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "minecraft:minecart"
-    },
-    {
-      "item": "ballistix:antimatter"
-    }
+    "minecraft:minecart",
+    "ballistix:antimatter"
   ],
   "result": {
     "count": 1,

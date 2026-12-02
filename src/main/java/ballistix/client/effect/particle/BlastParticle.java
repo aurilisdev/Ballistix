@@ -7,6 +7,7 @@ import org.joml.Vector3f;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
+import ballistix.prefab.utils.BallistixColors;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleRenderType;
@@ -14,7 +15,6 @@ import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FastColor.ARGB32;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -197,10 +197,10 @@ public class BlastParticle extends TextureSheetParticle {
 	float fade = 1 - Mth.clamp((progress - kind.fadeStart) / (1 - kind.fadeStart), 0, 1);
 	float cooling = kind == ParticleKind.FIRE ? smoothstep(heatProgress(partialTick) * 1.7f)
 		: Math.min(1, progress * 1.15f);
-	int color = ARGB32.lerp(cooling, hotColor, coolColor);
-	rCol = ARGB32.red(color) * brightness / 255;
-	gCol = ARGB32.green(color) * brightness / 255;
-	bCol = ARGB32.blue(color) * brightness / 255;
+	int color = BallistixColors.lerp(cooling, hotColor, coolColor);
+	rCol = BallistixColors.red(color) * brightness / 255;
+	gCol = BallistixColors.green(color) * brightness / 255;
+	bCol = BallistixColors.blue(color) * brightness / 255;
 	alpha = kind.opacity * fade;
 	float growth = 1 - (1 - progress) * (1 - progress);
 	quadSize = size * Mth.lerp(growth, 1, kind.growth);

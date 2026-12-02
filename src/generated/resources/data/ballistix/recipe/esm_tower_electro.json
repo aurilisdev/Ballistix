@@ -8,21 +8,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "tag": "c:plates/aluminum"
-    },
-    "C": {
-      "tag": "c:circuits/elite"
-    },
-    "P": {
-      "tag": "c:plates/steel"
-    },
-    "R": {
-      "item": "ballistix:radar"
-    },
-    "W": {
-      "item": "electrodynamics:wiregold"
-    }
+    "A": "#c:plates/aluminum",
+    "C": "#c:circuits/elite",
+    "P": "#c:plates/steel",
+    "R": "ballistix:radar",
+    "W": "electrodynamics:wiregold"
   },
   "pattern": [
     "AAA",

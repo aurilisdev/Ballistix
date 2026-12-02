@@ -8,21 +8,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": {
-      "tag": "c:circuits/advanced"
-    },
-    "G": {
-      "item": "ballistix:radargun"
-    },
-    "M": {
-      "item": "electrodynamics:motor"
-    },
-    "P": {
-      "tag": "c:plates/steel"
-    },
-    "R": {
-      "item": "ballistix:radar"
-    }
+    "C": "#c:circuits/advanced",
+    "G": "ballistix:radargun",
+    "M": "electrodynamics:motor",
+    "P": "#c:plates/steel",
+    "R": "ballistix:radar"
   },
   "pattern": [
     " G ",

@@ -4,16 +4,18 @@ import ballistix.api.blast.IBlast;
 import ballistix.common.block.subtype.SubtypeBlast;
 import ballistix.common.entity.EntityGrenade;
 import ballistix.registers.BallistixCreativeTabs;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 import voltaic.api.ISubtype;
 import voltaic.common.item.ItemVoltaic;
@@ -22,14 +24,15 @@ public class ItemGrenade extends ItemVoltaic {
 
     private final IBlast grenade;
 
-    public ItemGrenade(IBlast grenade) {
-	super(new Item.Properties().stacksTo(16), BallistixCreativeTabs.MAIN);
+    public ItemGrenade(IBlast grenade, ResourceLocation id) {
+	super(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(16),
+		BallistixCreativeTabs.MAIN);
 	this.grenade = grenade;
     }
 
     @Override
-    public UseAnim getUseAnimation(ItemStack stack) {
-	return UseAnim.BOW;
+    public ItemUseAnimation getUseAnimation(ItemStack stack) {
+	return ItemUseAnimation.BOW;
     }
 
     @Override
@@ -38,16 +41,15 @@ public class ItemGrenade extends ItemVoltaic {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level worldIn, Player playerIn, InteractionHand handIn) {
-	ItemStack itemstack = playerIn.getItemInHand(handIn);
+    public InteractionResult use(Level worldIn, Player playerIn, InteractionHand handIn) {
 	playerIn.startUsingItem(handIn);
-	return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemstack);
+	return InteractionResult.SUCCESS;
     }
 
     @Override
-    public void releaseUsing(ItemStack itemStack, Level world, LivingEntity entityLiving, int timeLeft) {
+    public boolean releaseUsing(ItemStack itemStack, Level world, LivingEntity entityLiving, int timeLeft) {
 	if (world.isClientSide) {
-	    return;
+	    return false;
 	}
 	world.playSound(null, entityLiving.getX(), entityLiving.getY(), entityLiving.getZ(), SoundEvents.TNT_PRIMED,
 		SoundSource.BLOCKS, 0.5F, 0.4F / (world.random.nextFloat() * 0.4F + 0.8F));
@@ -65,6 +67,11 @@ public class ItemGrenade extends ItemVoltaic {
 	if (entityLiving instanceof Player pl && !pl.isCreative() || !(entityLiving instanceof Player)) {
 	    itemStack.shrink(1);
 	}
+	// 1.21.4 made Item.releaseUsing return boolean; false keeps the 1.21.1
+	// behaviour of
+	// skipping ItemStack.applyAfterUseComponentSideEffects, which did not exist
+	// back then.
+	return false;
     }
 
     public enum SubtypeGrenade implements ISubtype {

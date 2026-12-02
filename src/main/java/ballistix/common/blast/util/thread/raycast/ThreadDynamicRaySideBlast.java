@@ -35,7 +35,7 @@ public class ThreadDynamicRaySideBlast extends Thread {
 	BlockPos position = mainBlast.position;
 
 	int iMin = -explosionRadius, iMax = explosionRadius, jMax = explosionRadius, jMin = -explosionRadius;
-	Vec3i orientation = direction.getNormal();
+	Vec3i orientation = direction.getUnitVec3i();
 	float explosionEnergy = mainBlast.explosionEnergy;
 
 	boolean xNotZero = orientation.getX() != 0;

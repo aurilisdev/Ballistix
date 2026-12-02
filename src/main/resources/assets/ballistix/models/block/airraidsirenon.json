@@ -6,6 +6,7 @@
     64
   ],
   "textures": {
+    "all": "ballistix:block/model/airraidsirenon",
     "0": "ballistix:block/model/airraidsirenon",
     "particle": "voltaic:block/steelcasing"
   },

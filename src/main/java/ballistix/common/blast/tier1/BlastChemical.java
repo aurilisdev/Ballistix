@@ -4,8 +4,6 @@ import java.util.List;
 
 import javax.annotation.Nullable;
 
-import org.joml.Vector3f;
-
 import ballistix.common.blast.util.Blast;
 import ballistix.common.block.subtype.SubtypeBlast;
 import ballistix.common.settings.BallistixConfig;
@@ -58,9 +56,8 @@ public class BlastChemical extends Blast {
 			boolean add = canSpawnParticle(new BlockPos((int) xPos, (int) yPos, (int) zPos));
 			if (add && x * x + y * y + z * z < radius * radius && world.random.nextDouble() < 1 / 10.0) {
 
-			    Minecraft.getInstance().particleEngine.createParticle(
-				    new DustParticleOptions(new Vector3f(0.7f, 0.8f, 0), 5), xPos, yPos, zPos, 0.0D,
-				    0.0D, 0.0D);
+			    Minecraft.getInstance().particleEngine.createParticle(new DustParticleOptions(0xB3CC00, 5),
+				    xPos, yPos, zPos, 0.0D, 0.0D, 0.0D);
 			}
 		    }
 		}

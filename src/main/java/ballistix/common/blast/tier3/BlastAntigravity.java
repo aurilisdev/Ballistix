@@ -57,9 +57,9 @@ public class BlastAntigravity extends BlastLasting {
 
 	Vec3 center = Vec3.atCenterOf(position);
 
-	double minY = Math.max(world.getMinBuildHeight(), center.y - radius);
+	double minY = Math.max(world.getMinY(), center.y - radius);
 
-	double maxY = Math.min(world.getMaxBuildHeight(), center.y + Math.max(radius, 100));
+	double maxY = Math.min(world.getMaxY(), center.y + Math.max(radius, 100));
 
 	AABB bounds = new AABB(center.x - radius, minY, center.z - radius, center.x + radius, maxY, center.z + radius);
 	for (Entity entity : world.getEntitiesOfClass(Entity.class, bounds)) {

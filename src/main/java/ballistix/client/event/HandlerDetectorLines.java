@@ -14,6 +14,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
@@ -45,7 +46,7 @@ public class HandlerDetectorLines extends AbstractLevelStageHandler {
 
 	for (Map.Entry<BlockPos, AABB> en : outlines.entrySet()) {
 	    AABB box = en.getValue().deflate(0.001);
-	    LevelRenderer.renderLineBox(poseStack, builder, box, 1.0F, 1.0F, 1.0F, 1.0F);
+	    ShapeRenderer.renderLineBox(poseStack, builder, box, 1.0F, 1.0F, 1.0F, 1.0F);
 	}
 
 	buffer.endBatch(RenderType.LINES);

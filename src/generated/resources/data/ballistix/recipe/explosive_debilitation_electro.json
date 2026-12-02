@@ -8,15 +8,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "D": {
-      "tag": "c:dusts/sulfur"
-    },
-    "R": {
-      "item": "ballistix:repulsive"
-    },
-    "W": {
-      "item": "minecraft:water_bucket"
-    }
+    "D": "#c:dusts/sulfur",
+    "R": "ballistix:repulsive",
+    "W": "minecraft:water_bucket"
   },
   "pattern": [
     "DDD",

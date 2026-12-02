@@ -6,7 +6,10 @@ import ballistix.common.block.subtype.SubtypeMissile;
 import ballistix.prefab.utils.BallistixTextUtils;
 import ballistix.registers.BallistixCreativeTabs;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -17,8 +20,8 @@ public class ItemMissile extends ItemVoltaic {
 
     public final SubtypeMissile missile;
 
-    public ItemMissile(SubtypeMissile missile) {
-	super(new Item.Properties(), BallistixCreativeTabs.MAIN);
+    public ItemMissile(SubtypeMissile missile, ResourceLocation id) {
+	super(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)), BallistixCreativeTabs.MAIN);
 	this.missile = missile;
     }
 

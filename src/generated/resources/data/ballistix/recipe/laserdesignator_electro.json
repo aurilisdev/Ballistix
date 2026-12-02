@@ -8,15 +8,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "electrodynamics:battery"
-    },
-    "C": {
-      "tag": "c:circuits/elite"
-    },
-    "G": {
-      "item": "ballistix:radargun"
-    }
+    "B": "electrodynamics:battery",
+    "C": "#c:circuits/elite",
+    "G": "ballistix:radargun"
   },
   "pattern": [
     "G  ",

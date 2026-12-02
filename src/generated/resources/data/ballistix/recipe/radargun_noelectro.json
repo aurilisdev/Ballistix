@@ -11,21 +11,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "tag": "c:gems/diamond"
-    },
-    "B": {
-      "item": "minecraft:stone_button"
-    },
-    "C": {
-      "tag": "c:dusts/redstone"
-    },
-    "G": {
-      "tag": "c:glass_blocks"
-    },
-    "S": {
-      "tag": "c:ingots/iron"
-    }
+    "A": "#c:gems/diamond",
+    "B": "minecraft:stone_button",
+    "C": "#c:dusts/redstone",
+    "G": "#c:glass_blocks",
+    "S": "#c:ingots/iron"
   },
   "pattern": [
     "GCS",

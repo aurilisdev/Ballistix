@@ -8,15 +8,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": {
-      "tag": "c:circuits/elite"
-    },
-    "S": {
-      "tag": "c:ingots/steel"
-    },
-    "W": {
-      "tag": "c:wires/insulated_gold"
-    }
+    "C": "#c:circuits/elite",
+    "S": "#c:ingots/steel",
+    "W": "#c:wires/insulated_gold"
   },
   "pattern": [
     "SWS",

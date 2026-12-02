@@ -4,6 +4,7 @@
 	"parent": "block/cube_all",
 	"ambientocclusion": "false",
 	"textures": {
+		"all": "ballistix:block/model/supportframetier2",
 		"2": "ballistix:block/model/supportframetier2",
 		"particle": "ballistix:block/model/supportframetier2"
 	},

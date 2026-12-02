@@ -11,21 +11,44 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import voltaic.prefab.utilities.math.Color;
 import voltaic.prefab.utilities.math.MathUtils;
 
-public class RenderShrapnel extends EntityRenderer<EntityShrapnel> {
+public class RenderShrapnel extends EntityRenderer<EntityShrapnel, RenderShrapnel.RenderShrapnelState> {
+
+    /**
+     * 1.21.4 render states are reused per renderer, so holding the entity here
+     * retains at most one entity per renderer instance and is refreshed on every
+     * extraction.
+     */
+    public static class RenderShrapnelState extends EntityRenderState {
+	public EntityShrapnel entity;
+    }
+
     public RenderShrapnel(Context renderManagerIn) {
 	super(renderManagerIn);
 	shadowRadius = 0.1F;
     }
 
     @Override
-    public void render(EntityShrapnel entityShrapnel, float yaw, float partialticks, PoseStack stack,
-	    MultiBufferSource buffer, int light) {
+    public RenderShrapnelState createRenderState() {
+	return new RenderShrapnelState();
+    }
+
+    @Override
+    public void extractRenderState(EntityShrapnel entity, RenderShrapnelState state, float partialTick) {
+	super.extractRenderState(entity, state, partialTick);
+	state.entity = entity;
+	state.partialTick = partialTick;
+    }
+
+    @Override
+    public void render(RenderShrapnelState state, PoseStack stack, MultiBufferSource buffer, int light) {
+	EntityShrapnel entityShrapnel = state.entity;
+	float partialticks = state.partialTick;
 	stack.pushPose();
 	stack.mulPose(MathUtils.rotVectorQuaternionDeg(
 		Mth.lerp(partialticks, entityShrapnel.yRotO, entityShrapnel.getYRot()) - 90.0F, MathUtils.YP));
@@ -39,7 +62,8 @@ public class RenderShrapnel extends EntityRenderer<EntityShrapnel> {
 	// stack.mulPose(Vector3f.XP.rotationDegrees(45.0F));
 	stack.scale(0.05625F, 0.05625F, 0.05625F);
 	stack.translate(-4.0D, 0.0D, 0.0D);
-	VertexConsumer vertexconsumer = buffer.getBuffer(RenderType.entityCutout(getTextureLocation(entityShrapnel)));
+	VertexConsumer vertexconsumer = buffer
+		.getBuffer(RenderType.entityCutout(BallistixClientRegister.TEXTURE_SHRAPNEL));
 	PoseStack.Pose pose = stack.last();
 	Matrix4f matrix4f = pose.pose();
 	vertex(matrix4f, pose, vertexconsumer, -7, -2, -2, 0.0F, 0.15625F, -1, 0, 0, light);
@@ -60,18 +84,16 @@ public class RenderShrapnel extends EntityRenderer<EntityShrapnel> {
 	}
 
 	stack.popPose();
-	super.render(entityShrapnel, yaw, partialticks, stack, buffer, light);
+	super.render(state, stack, buffer, light);
     }
 
+    // 1.21.4: EntityRenderer.getTextureLocation is gone; the shrapnel sprite is now
+    // referenced
+    // directly where the render type is built.
     public void vertex(Matrix4f matrix, PoseStack.Pose pose, VertexConsumer consumer, int pOffsetX, int pOffsetY,
 	    int pOffsetZ, float pTextureX, float pTextureY, int pNormalX, int ny, int nx, int pPackedLight) {
 	consumer.addVertex(matrix, pOffsetX, pOffsetY, pOffsetZ).setColor(Color.WHITE.color())
 		.setUv(pTextureX, pTextureY).setOverlay(OverlayTexture.NO_OVERLAY).setLight(pPackedLight)
 		.setNormal(pose, pNormalX, nx, ny);
-    }
-
-    @Override
-    public ResourceLocation getTextureLocation(EntityShrapnel entity) {
-	return BallistixClientRegister.TEXTURE_SHRAPNEL;
     }
 }

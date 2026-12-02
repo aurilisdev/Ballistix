@@ -32,7 +32,8 @@ public class RenderFireControlRadar extends AbstractTileRenderer<TileFireControl
 	if (level == null)
 	    return;
 
-	BakedModel radardish = getModel(BallistixClientRegister.MODEL_FIRECONTROLRADARDISH);
+	BakedModel radardish = BallistixClientRegister
+		.standaloneModel(BallistixClientRegister.MODEL_FIRECONTROLRADARDISH);
 
 	float partial = (float) (partialTicks * tileEntityIn.clientRotationSpeed);
 

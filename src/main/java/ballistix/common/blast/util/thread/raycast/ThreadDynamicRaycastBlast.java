@@ -12,13 +12,14 @@ import ballistix.common.blast.util.thread.ThreadBlast;
 import ballistix.common.settings.BallistixConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Explosion.BlockInteraction;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerExplosion;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import voltaic.prefab.block.HashDistanceBlockPos;
 
 /**
@@ -57,9 +58,9 @@ public class ThreadDynamicRaycastBlast extends ThreadBlast {
 
     public ThreadDynamicRaycastBlast(Level world, BlockPos position, int range, float energy, @Nullable Entity source) {
 	this(world, position, range, energy, source,
-		new IResistanceCallbackImp(new Explosion(world, source, null, null, position.getX(), position.getY(),
-			position.getZ(), range, false, BlockInteraction.DESTROY, ParticleTypes.EXPLOSION,
-			ParticleTypes.EXPLOSION_EMITTER, SoundEvents.GENERIC_EXPLODE)));
+		new IResistanceCallbackImp(new ServerExplosion((ServerLevel) world, source, null, null,
+			new Vec3(position.getX(), position.getY(), position.getZ()), range, false,
+			BlockInteraction.DESTROY)));
 
     }
 

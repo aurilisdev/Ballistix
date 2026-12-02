@@ -6,26 +6,35 @@ import ballistix.Ballistix;
 import ballistix.common.block.subtype.SubtypeBallistixMachine;
 import ballistix.common.block.subtype.SubtypeBlast;
 import ballistix.registers.BallistixBlocks;
-import electrodynamics.datagen.client.ElectrodynamicsItemModelsProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
-import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
-import net.neoforged.neoforge.client.model.generators.ItemModelBuilder;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import voltaic.Voltaic;
 import voltaic.datagen.utils.client.BaseBlockstateProvider;
+import voltaic.datagen.utils.client.model.ModelFile;
 
 public class BallistixBlockStateProvider extends BaseBlockstateProvider {
 
-    public BallistixBlockStateProvider(PackOutput output, ExistingFileHelper exFileHelper) {
-	super(output, exFileHelper, Ballistix.ID);
-	exFileHelper.trackGenerated(Voltaic.rl("block/steelcasing"), ElectrodynamicsItemModelsProvider.TEXTURE);
+    // 1.21.4: the ExistingFileHelper constructor parameter is gone along with the
+    // helper,
+    // and with it Volt's trackGenerated() cross-mod texture tracking - Voltaic's
+    // ModelWriter documents that generated-model tracking and texture-existence
+    // assertions are deliberately dropped rather than faked. The registration hook
+    // was
+    // renamed from registerStatesAndModels() to registerModels(), and
+    // BaseModelProvider
+    // declares getName() abstract so every provider supplies one.
+    public BallistixBlockStateProvider(PackOutput output) {
+	super(output, Ballistix.ID);
     }
 
     @Override
-    protected void registerStatesAndModels() {
+    public String getName() {
+	return "Block States: " + modID;
+    }
+
+    @Override
+    protected void registerModels() {
 
 	// simpleExplosive(BallistixBlocks.BLOCKS_EXPLOSIVE.getValue(SubtypeBlast.attractive),
 	// ExplosiveParent.EXPLOSIVE_MODEL_ONE, true);
@@ -186,8 +195,7 @@ public class BallistixBlockStateProvider extends BaseBlockstateProvider {
 	horrRotatedBlock(BallistixBlocks.BLOCKS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.railgunturret),
 		existingBlock(BallistixBlocks.BLOCKS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.railgunturret)),
 		false);
-	ItemModelBuilder block = simpleBlock(
-		BallistixBlocks.BLOCKS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.vls),
+	ModelFile block = simpleBlock(BallistixBlocks.BLOCKS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.vls),
 		existingBlock(BallistixBlocks.BLOCKS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.vls)), true);
 	if (block != null) {
 	    block.transforms().transform(ItemDisplayContext.GUI).rotation(30, 225, 0).translation(0, -2.8F, 0)
@@ -197,10 +205,18 @@ public class BallistixBlockStateProvider extends BaseBlockstateProvider {
 		existingBlock(BallistixBlocks.BLOCKS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.airraidsiren)),
 		existingBlock(blockLoc("airraidsirenon")), 90, 0, true);
 	simpleBlock(BallistixBlocks.BLOCKS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.proximitydetector), //
-		models().cube(SubtypeBallistixMachine.proximitydetector.tag(), blockLoc("proximitydetector_bottom"),
-			blockLoc("proximitydetector_top"), blockLoc("proximitydetector_side"),
-			blockLoc("proximitydetector_side"), blockLoc("proximitydetector_side"),
-			blockLoc("proximitydetector_side")).texture("particle", Voltaic.rl("block/steelcasing")),
+		// 1.21.4: NeoForge's models().cube(...) DSL is gone. Voltaic's ModelWriter
+		// keeps the
+		// same vanilla parent/texture contract, so this reproduces the committed output
+		// (parent minecraft:block/cube with down/up/north/south/west/east) exactly.
+		models.withExistingParent(SubtypeBallistixMachine.proximitydetector.tag(), "block/cube")
+			.texture("down", blockLoc("proximitydetector_bottom"))
+			.texture("up", blockLoc("proximitydetector_top"))
+			.texture("north", blockLoc("proximitydetector_side"))
+			.texture("south", blockLoc("proximitydetector_side"))
+			.texture("west", blockLoc("proximitydetector_side"))
+			.texture("east", blockLoc("proximitydetector_side"))
+			.texture("particle", Voltaic.rl("block/steelcasing")),
 		//
 		true);
 
@@ -208,9 +224,15 @@ public class BallistixBlockStateProvider extends BaseBlockstateProvider {
 
     @SuppressWarnings("unused")
     private void simpleExplosive(Block block, ExplosiveParent parent, boolean registerItem) {
-	BlockModelBuilder builder = models().withExistingParent(name(block), blockLoc(parent.toString()))
+	// 1.21.4: the variant builder
+	// (getVariantBuilder().partialState().setModels(...)) is gone
+	// with NeoForge's model DSL. Voltaic's simpleBlock points a property-less
+	// blockstate at a
+	// model file, which is exactly what that chain did for a block with no
+	// properties.
+	ModelFile builder = models.withExistingParent(name(block), blockLoc(parent.toString()))
 		.texture("3", blockLoc(name(block) + "base")).texture("particle", "#3");
-	getVariantBuilder(block).partialState().setModels(new ConfiguredModel(builder));
+	simpleBlock(block, builder);
 	if (registerItem) {
 	    simpleBlockItem(block, builder);
 	}

@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "minecraft:minecart"
-    },
-    {
-      "item": "ballistix:antigravity"
-    }
+    "minecraft:minecart",
+    "ballistix:antigravity"
   ],
   "result": {
     "count": 1,

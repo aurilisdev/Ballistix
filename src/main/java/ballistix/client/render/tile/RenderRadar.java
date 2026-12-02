@@ -30,7 +30,7 @@ public class RenderRadar extends AbstractTileRenderer<TileSearchRadar> {
 	if (level == null)
 	    return;
 
-	BakedModel radardish = getModel(BallistixClientRegister.MODEL_RADARDISH);
+	BakedModel radardish = BallistixClientRegister.standaloneModel(BallistixClientRegister.MODEL_RADARDISH);
 
 	float partial = (float) (partialTicks * tileEntityIn.clientRotationSpeed);
 

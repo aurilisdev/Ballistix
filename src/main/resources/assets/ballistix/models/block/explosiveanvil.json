@@ -6,6 +6,7 @@
     128
   ],
   "textures": {
+    "all": "ballistix:block/explosive/anvil",
     "0": "ballistix:block/explosive/anvil",
     "particle": "ballistix:block/explosive/anvil"
   },

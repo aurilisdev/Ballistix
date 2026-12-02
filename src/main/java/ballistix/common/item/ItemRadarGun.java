@@ -7,10 +7,12 @@ import ballistix.common.tile.turret.antimissile.util.TileTurretAntimissile;
 import ballistix.prefab.utils.BallistixTextUtils;
 import ballistix.registers.BallistixCreativeTabs;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -31,11 +33,11 @@ public class ItemRadarGun extends ItemElectric {
 
     public static final double USAGE = 150.0;
 
-    public ItemRadarGun() {
+    public ItemRadarGun(ResourceLocation id) {
 	super((ElectricItemProperties) new ElectricItemProperties().capacity(1666666.66667)
 		.receive(TransferPack.joulesVoltage(1666666.66667 / (120.0 * 20.0), 120))
-		.extract(TransferPack.joulesVoltage(1666666.66667 / (120.0 * 20.0), 120)).stacksTo(1),
-		BallistixCreativeTabs.MAIN, item -> Items.AIR);
+		.extract(TransferPack.joulesVoltage(1666666.66667 / (120.0 * 20.0), 120)).stacksTo(1)
+		.setId(ResourceKey.create(Registries.ITEM, id)), BallistixCreativeTabs.MAIN, item -> Items.AIR);
     }
 
     @Override
@@ -72,7 +74,7 @@ public class ItemRadarGun extends ItemElectric {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level worldIn, Player playerIn, InteractionHand handIn) {
+    public InteractionResult use(Level worldIn, Player playerIn, InteractionHand handIn) {
 
 	if (worldIn.isClientSide) {
 	    return super.use(worldIn, playerIn, handIn);

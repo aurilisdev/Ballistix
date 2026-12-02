@@ -1,7 +1,6 @@
 {
-  "vertex": "ballistix:gravitational_lens",
-  "fragment": "ballistix:gravitational_lens_group",
-  "attributes": ["Position"],
+  "vertex": "ballistix:core/gravitational_lens",
+  "fragment": "ballistix:core/gravitational_lens_group",
   "samplers": [{ "name": "Scene" }, { "name": "SceneDepth" }, { "name": "LensData" }],
   "uniforms": [
     { "name": "LensCount", "type": "int", "count": 1, "values": [0] },

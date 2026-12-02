@@ -8,21 +8,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "tag": "c:circuits/advanced"
-    },
-    "C": {
-      "item": "ballistix:launchercontrolpaneltier1"
-    },
-    "F": {
-      "item": "ballistix:launchersupportframetier1"
-    },
-    "L": {
-      "item": "ballistix:launcherplatformtier1"
-    },
-    "S": {
-      "tag": "c:plates/steel"
-    }
+    "A": "#c:circuits/advanced",
+    "C": "ballistix:launchercontrolpaneltier1",
+    "F": "ballistix:launchersupportframetier1",
+    "L": "ballistix:launcherplatformtier1",
+    "S": "#c:plates/steel"
   },
   "pattern": [
     "SFS",

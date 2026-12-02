@@ -11,16 +11,18 @@ import ballistix.registers.BallistixCreativeTabs;
 import ballistix.registers.BallistixItems;
 import ballistix.registers.BallistixSounds;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import voltaic.common.item.ItemVoltaic;
@@ -29,13 +31,14 @@ import voltaic.registers.VoltaicDataComponentTypes;
 public class ItemRocketLauncher extends ItemVoltaic {
     public static final float ROCKET_LAUNCHER_SPEED = 2.5F;
 
-    public ItemRocketLauncher() {
-	super(new Item.Properties().stacksTo(1), BallistixCreativeTabs.MAIN);
+    public ItemRocketLauncher(ResourceLocation id) {
+	super(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1),
+		BallistixCreativeTabs.MAIN);
     }
 
     @Override
-    public UseAnim getUseAnimation(ItemStack stack) {
-	return UseAnim.NONE;
+    public ItemUseAnimation getUseAnimation(ItemStack stack) {
+	return ItemUseAnimation.NONE;
     }
 
     @Override
@@ -44,10 +47,9 @@ public class ItemRocketLauncher extends ItemVoltaic {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level worldIn, Player playerIn, InteractionHand handIn) {
-	ItemStack itemstack = playerIn.getItemInHand(handIn);
+    public InteractionResult use(Level worldIn, Player playerIn, InteractionHand handIn) {
 	playerIn.startUsingItem(handIn);
-	return new InteractionResultHolder<>(InteractionResult.PASS, itemstack);
+	return InteractionResult.PASS;
     }
 
     @Override
@@ -69,10 +71,10 @@ public class ItemRocketLauncher extends ItemVoltaic {
     }
 
     @Override
-    public void releaseUsing(ItemStack usingStack, Level world, LivingEntity entityLiving, int timeLeft) {
+    public boolean releaseUsing(ItemStack usingStack, Level world, LivingEntity entityLiving, int timeLeft) {
 	if (world.isClientSide || !(entityLiving instanceof Player player)
 		|| usingStack.getOrDefault(VoltaicDataComponentTypes.TIMER, 0) > 0) {
-	    return;
+	    return false;
 	}
 
 	if (!player.isCreative())
@@ -121,5 +123,10 @@ public class ItemRocketLauncher extends ItemVoltaic {
 		    SoundSource.BLOCKS, 1.0F, 1.0F);
 	}
 
+	// 1.21.4 made Item.releaseUsing return boolean; false keeps the 1.21.1
+	// behaviour of
+	// skipping ItemStack.applyAfterUseComponentSideEffects, which did not exist
+	// back then.
+	return false;
     }
 }

@@ -8,15 +8,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "M": {
-      "item": "electrodynamics:motor"
-    },
-    "N": {
-      "item": "minecraft:note_block"
-    },
-    "P": {
-      "tag": "c:plates/steel"
-    }
+    "M": "electrodynamics:motor",
+    "N": "minecraft:note_block",
+    "P": "#c:plates/steel"
   },
   "pattern": [
     "PPP",

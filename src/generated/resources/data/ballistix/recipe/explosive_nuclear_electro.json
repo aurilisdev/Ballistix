@@ -8,15 +8,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": {
-      "tag": "c:circuits/basic"
-    },
-    "R": {
-      "tag": "c:fuel_rods/heuo2"
-    },
-    "T": {
-      "item": "ballistix:thermobaric"
-    }
+    "C": "#c:circuits/basic",
+    "R": "#c:fuel_rods/heuo2",
+    "T": "ballistix:thermobaric"
   },
   "pattern": [
     "CTC",

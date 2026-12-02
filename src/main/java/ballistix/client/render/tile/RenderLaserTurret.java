@@ -37,7 +37,7 @@ public class RenderLaserTurret extends AbstractTileRenderer<TileTurretLaser> {
 	if (level == null)
 	    return;
 
-	BakedModel model = getModel(BallistixClientRegister.MODEL_LASERTURRET_BALLJOINT);
+	BakedModel model = BallistixClientRegister.standaloneModel(BallistixClientRegister.MODEL_LASERTURRET_BALLJOINT);
 
 	Vec3 rotVec = tileEntityIn.turretRotation.getValue();
 
@@ -67,7 +67,7 @@ public class RenderLaserTurret extends AbstractTileRenderer<TileTurretLaser> {
 	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg(0, (float) -yRot, elevRot));
 	matrixStackIn.translate(-0.5, -0.8125, -0.5);
 
-	model = getModel(BallistixClientRegister.MODEL_LASERTURRET_HEAD);
+	model = BallistixClientRegister.standaloneModel(BallistixClientRegister.MODEL_LASERTURRET_HEAD);
 
 	Minecraft.getInstance().getBlockRenderer().getModelRenderer().tesselateBlock(level, model,
 		tileEntityIn.getBlockState(), tileEntityIn.getBlockPos(), matrixStackIn,

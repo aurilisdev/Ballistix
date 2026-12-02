@@ -2,19 +2,29 @@ package ballistix.datagen.client;
 
 import ballistix.Ballistix;
 import ballistix.common.block.subtype.SubtypeBallistixMachine;
+import ballistix.common.block.subtype.SubtypeMissile;
 import ballistix.common.item.ItemGrenade.SubtypeGrenade;
 import ballistix.common.item.ItemMinecart.SubtypeMinecart;
 import ballistix.registers.BallistixBlocks;
 import ballistix.registers.BallistixItems;
 import net.minecraft.data.PackOutput;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import voltaic.datagen.utils.client.BaseItemModelsProvider;
 
 public class BallistixItemModelsProvider extends BaseItemModelsProvider {
 
-    public BallistixItemModelsProvider(PackOutput output, ExistingFileHelper existingFileHelper) {
-	super(output, existingFileHelper, Ballistix.ID);
+    // 1.21.4: the ExistingFileHelper constructor parameter is gone along with the
+    // helper,
+    // and BaseModelProvider declares getName() abstract so every provider supplies
+    // one.
+    public BallistixItemModelsProvider(PackOutput output) {
+	super(output, Ballistix.ID);
+    }
+
+    @Override
+    public String getName() {
+	return "Item Models: " + modID;
     }
 
     @Override
@@ -135,6 +145,30 @@ public class BallistixItemModelsProvider extends BaseItemModelsProvider {
 	// layeredBuilder(name(BallistixItems.ITEM_RANGEUPGRADE), Parent.GENERATED,
 	// itemLoc("upgrade/" +
 	// SubtypeItemUpgrade.range.tag())).transforms().transform(ItemDisplayContext.GUI).scale(0.8F).end();
+
+	// 1.21.4: an item only gets a baked model when a client item definition exists
+	// for it, and
+	// the datagen helpers above only emit one for models they generate themselves.
+	// These items
+	// keep their hand-written models under models/item/, so point definitions at
+	// them here.
+	specialItem(BallistixItems.ITEM_AAMISSILE.get());
+	specialItem(BallistixItems.ITEM_AAMISSILEMK2.get());
+	specialItem(BallistixItems.ITEM_ROCKETLAUNCHER.get());
+	for (SubtypeMissile missile : SubtypeMissile.values()) {
+	    specialItem(BallistixItems.ITEMS_MISSILE.getValue(missile));
+	}
+    }
+
+    /**
+     * Registers the 1.21.4 client item definition of an item whose model JSON is
+     * committed by hand under {@code models/item/}. 1.21.4 no longer resolves an
+     * item's model from a file named after it, so without this definition the item
+     * renders as nothing.
+     */
+    private void specialItem(Item item) {
+	String itemName = name(item);
+	models.clientItem(itemName, models.getExistingFile(Ballistix.rl("item/" + itemName)));
     }
 
 }

@@ -9,6 +9,7 @@ import ballistix.common.settings.BallistixConfig;
 import ballistix.prefab.utils.BallistixTextUtils;
 import ballistix.registers.BallistixItems;
 import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import voltaic.api.electricity.formatting.ChatFormatter;
 import voltaic.api.electricity.formatting.DisplayUnits;
@@ -42,7 +43,8 @@ public class ChapterItems extends Chapter {
 
 	// Rocket Launcher
 	pageData.add(new TextWrapperObject(
-		BallistixItems.ITEM_ROCKETLAUNCHER.get().getDescription().copy().withStyle(ChatFormatting.BOLD))
+		Component.translatable(BallistixItems.ITEM_ROCKETLAUNCHER.get().getDescriptionId()).copy()
+			.withStyle(ChatFormatting.BOLD))
 		.setCentered().setSeparateStart());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEM_ROCKETLAUNCHER.get()));
@@ -50,9 +52,8 @@ public class ChapterItems extends Chapter {
 		.setSeparateStart().setIndentions(1));
 
 	// Radar Gun
-	pageData.add(new TextWrapperObject(
-		BallistixItems.ITEM_RADARGUN.get().getDescription().copy().withStyle(ChatFormatting.BOLD)).setCentered()
-		.setNewPage());
+	pageData.add(new TextWrapperObject(Component.translatable(BallistixItems.ITEM_RADARGUN.get().getDescriptionId())
+		.copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEM_RADARGUN.get()));
 	pageData.add(new TextWrapperObject(BallistixTextUtils.guidebook("chapter.items.radargun1",
@@ -61,7 +62,8 @@ public class ChapterItems extends Chapter {
 
 	// Laser Designator
 	pageData.add(new TextWrapperObject(
-		BallistixItems.ITEM_LASERDESIGNATOR.get().getDescription().copy().withStyle(ChatFormatting.BOLD))
+		Component.translatable(BallistixItems.ITEM_LASERDESIGNATOR.get().getDescriptionId()).copy()
+			.withStyle(ChatFormatting.BOLD))
 		.setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEM_LASERDESIGNATOR.get()));
@@ -72,9 +74,8 @@ public class ChapterItems extends Chapter {
 		.setIndentions(1));
 
 	// Defuser
-	pageData.add(new TextWrapperObject(
-		BallistixItems.ITEM_DEFUSER.get().getDescription().copy().withStyle(ChatFormatting.BOLD)).setCentered()
-		.setNewPage());
+	pageData.add(new TextWrapperObject(Component.translatable(BallistixItems.ITEM_DEFUSER.get().getDescriptionId())
+		.copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEM_DEFUSER.get()));
 	pageData.add(new TextWrapperObject(BallistixTextUtils.guidebook("chapter.items.defuser1",
@@ -82,9 +83,8 @@ public class ChapterItems extends Chapter {
 		.setIndentions(1));
 
 	// Tracker
-	pageData.add(new TextWrapperObject(
-		BallistixItems.ITEM_TRACKER.get().getDescription().copy().withStyle(ChatFormatting.BOLD)).setCentered()
-		.setNewPage());
+	pageData.add(new TextWrapperObject(Component.translatable(BallistixItems.ITEM_TRACKER.get().getDescriptionId())
+		.copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEM_TRACKER.get()));
 	pageData.add(new TextWrapperObject(BallistixTextUtils.guidebook("chapter.items.tracker1",
@@ -95,9 +95,8 @@ public class ChapterItems extends Chapter {
 		.setIndentions(1));
 
 	// Scanner
-	pageData.add(new TextWrapperObject(
-		BallistixItems.ITEM_SCANNER.get().getDescription().copy().withStyle(ChatFormatting.BOLD)).setCentered()
-		.setNewPage());
+	pageData.add(new TextWrapperObject(Component.translatable(BallistixItems.ITEM_SCANNER.get().getDescriptionId())
+		.copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEM_SCANNER.get()));
 	pageData.add(new TextWrapperObject(BallistixTextUtils.guidebook("chapter.items.scanner1",

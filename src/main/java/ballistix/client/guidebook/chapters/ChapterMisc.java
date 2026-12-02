@@ -6,6 +6,7 @@ import ballistix.common.block.subtype.SubtypeMissile;
 import ballistix.prefab.utils.BallistixTextUtils;
 import ballistix.registers.BallistixItems;
 import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import voltaic.client.guidebook.ScreenGuidebook;
 import voltaic.client.guidebook.utils.components.Chapter;
@@ -39,8 +40,10 @@ public class ChapterMisc extends Chapter {
 
 	// Cluster Missile
 
-	pageData.add(new TextWrapperObject(BallistixItems.ITEMS_MISSILE.getValue(SubtypeMissile.cluster)
-		.getDescription().copy().withStyle(ChatFormatting.BOLD)).setCentered());
+	pageData.add(new TextWrapperObject(
+		Component.translatable(BallistixItems.ITEMS_MISSILE.getValue(SubtypeMissile.cluster).getDescriptionId())
+			.copy().withStyle(ChatFormatting.BOLD))
+		.setCentered());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_MISSILE.getValue(SubtypeMissile.cluster)));
 	pageData.add(
@@ -48,9 +51,11 @@ public class ChapterMisc extends Chapter {
 
 	// Air Raid Siren
 
-	pageData.add(new TextWrapperObject(BallistixItems.ITEMS_BALLISTIXMACHINE
-		.getValue(SubtypeBallistixMachine.airraidsiren).getDescription().copy().withStyle(ChatFormatting.BOLD))
-		.setCentered().setNewPage());
+	pageData.add(
+		new TextWrapperObject(Component
+			.translatable(BallistixItems.ITEMS_BALLISTIXMACHINE
+				.getValue(SubtypeBallistixMachine.airraidsiren).getDescriptionId())
+			.copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.airraidsiren)));
 	pageData.add(
@@ -58,10 +63,11 @@ public class ChapterMisc extends Chapter {
 
 	// Proximity Detector
 
-	pageData.add(new TextWrapperObject(
-		BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.proximitydetector)
-			.getDescription().copy().withStyle(ChatFormatting.BOLD))
-		.setCentered().setNewPage());
+	pageData.add(
+		new TextWrapperObject(Component
+			.translatable(BallistixItems.ITEMS_BALLISTIXMACHINE
+				.getValue(SubtypeBallistixMachine.proximitydetector).getDescriptionId())
+			.copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.proximitydetector)));
 	pageData.add(new TextWrapperObject(BallistixTextUtils.guidebook("chapter.misc.proximitydetector1"))

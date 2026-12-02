@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "minecraft:minecart"
-    },
-    {
-      "item": "ballistix:debilitation"
-    }
+    "minecraft:minecart",
+    "ballistix:debilitation"
   ],
   "result": {
     "count": 1,

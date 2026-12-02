@@ -11,21 +11,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": {
-      "tag": "c:ingots/gold"
-    },
-    "G": {
-      "item": "ballistix:radargun"
-    },
-    "M": {
-      "tag": "c:storage_blocks/redstone"
-    },
-    "P": {
-      "tag": "c:ingots/iron"
-    },
-    "R": {
-      "item": "ballistix:radar"
-    }
+    "C": "#c:ingots/gold",
+    "G": "ballistix:radargun",
+    "M": "#c:storage_blocks/redstone",
+    "P": "#c:ingots/iron",
+    "R": "ballistix:radar"
   },
   "pattern": [
     " G ",

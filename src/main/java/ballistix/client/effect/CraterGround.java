@@ -150,7 +150,7 @@ public class CraterGround {
 
 	int surface = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
 	double reach = radius + SAMPLE_REACH_MARGIN;
-	if (surface <= level.getMinBuildHeight() || origin.distanceToSqr(x + 0.5, surface, z + 0.5) > reach * reach)
+	if (surface <= level.getMinY() || origin.distanceToSqr(x + 0.5, surface, z + 0.5) > reach * reach)
 	    return null;
 	return new BlockPos(x, surface - 1, z);
     }
@@ -179,7 +179,7 @@ public class CraterGround {
 	int z = Mth.floor(origin.z);
 	if (level.hasChunk(x >> 4, z >> 4)) {
 	    int surface = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-	    if (surface > level.getMinBuildHeight() && origin.y - surface <= radius + SAMPLE_REACH_MARGIN
+	    if (surface > level.getMinY() && origin.y - surface <= radius + SAMPLE_REACH_MARGIN
 		    && surface <= origin.y + core * 0.15)
 		return new Vec3(origin.x, surface + 1, origin.z);
 	}

@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "minecraft:minecart"
-    },
-    {
-      "item": "ballistix:infestive"
-    }
+    "minecraft:minecart",
+    "ballistix:infestive"
   ],
   "result": {
     "count": 1,

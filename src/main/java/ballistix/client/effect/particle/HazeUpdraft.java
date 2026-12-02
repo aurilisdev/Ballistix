@@ -64,8 +64,8 @@ public class HazeUpdraft {
 	    return false;
 
 	int floorBlock = Mth.ceil(floor) - 1;
-	int bottom = Math.max(level.getMinBuildHeight(), floorBlock - FLOOR_STEP_DEPTH);
-	for (int y = Math.min(level.getMaxBuildHeight() - 2, floorBlock + 1); y >= bottom; y--) {
+	int bottom = Math.max(level.getMinY(), floorBlock - FLOOR_STEP_DEPTH);
+	for (int y = Math.min(level.getMaxY() - 2, floorBlock + 1); y >= bottom; y--) {
 	    probe.set(x, y, z);
 	    BlockState state = level.getBlockState(probe);
 	    if (!state.getFluidState().isEmpty())

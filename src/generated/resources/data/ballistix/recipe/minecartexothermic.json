@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "minecraft:minecart"
-    },
-    {
-      "item": "ballistix:exothermic"
-    }
+    "minecraft:minecart",
+    "ballistix:exothermic"
   ],
   "result": {
     "count": 1,

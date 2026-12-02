@@ -1,6 +1,10 @@
 {
   "loader": "neoforge:obj",
   "model": "ballistix:models/entity/explosionsphere.obj",
+  "textures": {
+    "surface": "ballistix:block/model/fireball",
+    "particle": "#surface"
+  },
   "automatic_culling": false,
   "shade_quads": false,
   "flip_v": true,

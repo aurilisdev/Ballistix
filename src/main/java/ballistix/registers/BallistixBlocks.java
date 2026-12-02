@@ -16,8 +16,8 @@ public class BallistixBlocks {
 
     public static final BulkDeferredHolder<Block, BlockMachine, SubtypeBallistixMachine> BLOCKS_BALLISTIXMACHINE = new BulkDeferredHolder<>(
 	    SubtypeBallistixMachine.values(),
-	    subtype -> BLOCKS.register(subtype.tag(), () -> new BlockMachine(subtype)));
+	    subtype -> BLOCKS.register(subtype.tag(), id -> new BlockMachine(subtype, id)));
     public static final BulkDeferredHolder<Block, BlockExplosive, SubtypeBlast> BLOCKS_EXPLOSIVE = new BulkDeferredHolder<>(
-	    SubtypeBlast.values(), subtype -> BLOCKS.register(subtype.tag(), () -> new BlockExplosive(subtype)));
+	    SubtypeBlast.values(), subtype -> BLOCKS.register(subtype.tag(), id -> new BlockExplosive(subtype, id)));
 
 }

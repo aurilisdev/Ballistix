@@ -11,24 +11,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": {
-      "tag": "c:gems/diamond"
-    },
-    "H": {
-      "tag": "c:chests"
-    },
-    "M": {
-      "tag": "c:storage_blocks/redstone"
-    },
-    "O": {
-      "tag": "c:ingots/copper"
-    },
-    "P": {
-      "tag": "c:ingots/iron"
-    },
-    "T": {
-      "tag": "c:storage_blocks/copper"
-    }
+    "C": "#c:gems/diamond",
+    "H": "#c:chests",
+    "M": "#c:storage_blocks/redstone",
+    "O": "#c:ingots/copper",
+    "P": "#c:ingots/iron",
+    "T": "#c:storage_blocks/copper"
   },
   "pattern": [
     "OOH",

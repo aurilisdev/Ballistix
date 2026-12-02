@@ -12,15 +12,24 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import voltaic.prefab.utilities.math.MathUtils;
 
-public class RenderMissile extends EntityRenderer<EntityMissile> {
+public class RenderMissile extends EntityRenderer<EntityMissile, RenderMissile.RenderMissileState> {
+
+    /**
+     * 1.21.4 render states are reused per renderer, so holding the entity here
+     * retains at most one entity per renderer instance and is refreshed on every
+     * extraction.
+     */
+    public static class RenderMissileState extends EntityRenderState {
+	public EntityMissile entity;
+	public float entityYaw;
+    }
 
     public RenderMissile(Context renderManagerIn) {
 	super(renderManagerIn);
@@ -29,8 +38,25 @@ public class RenderMissile extends EntityRenderer<EntityMissile> {
     }
 
     @Override
-    public void render(EntityMissile entity, float entityYaw, float partialTicks, PoseStack matrixStackIn,
-	    MultiBufferSource bufferIn, int packedLightIn) {
+    public RenderMissileState createRenderState() {
+	return new RenderMissileState();
+    }
+
+    @Override
+    public void extractRenderState(EntityMissile entity, RenderMissileState state, float partialTick) {
+	super.extractRenderState(entity, state, partialTick);
+	state.entity = entity;
+	state.partialTick = partialTick;
+	// what the 1.21.1 dispatcher used to hand in as the entityYaw argument
+	state.entityYaw = Mth.rotLerp(partialTick, entity.yRotO, entity.getYRot());
+    }
+
+    @Override
+    public void render(RenderMissileState state, PoseStack matrixStackIn, MultiBufferSource bufferIn,
+	    int packedLightIn) {
+	EntityMissile entity = state.entity;
+	float entityYaw = state.entityYaw;
+	float partialTicks = state.partialTick;
 
 	int type = entity.missileType;
 	Level world = entity.level();
@@ -55,31 +81,34 @@ public class RenderMissile extends EntityRenderer<EntityMissile> {
 	BakedModel model = null;
 	if (type == 1) {
 
-	    model = Minecraft.getInstance().getModelManager().getModel(BallistixClientRegister.MODEL_MISSILETIER1);
+	    model = Minecraft.getInstance().getModelManager()
+		    .getStandaloneModel(BallistixClientRegister.MODEL_MISSILETIER1);
 	    matrixStackIn.translate(0, 0.82, 0);
 	    matrixStackIn.scale(1f, 0.75f, 1f);
 
 	} else if (type == 2) {
 
-	    model = Minecraft.getInstance().getModelManager().getModel(BallistixClientRegister.MODEL_MISSILETIER2);
+	    model = Minecraft.getInstance().getModelManager()
+		    .getStandaloneModel(BallistixClientRegister.MODEL_MISSILETIER2);
 	    matrixStackIn.translate(0, 1.05f, 0);
 	    matrixStackIn.scale(1f, 1f, 1f);
 
 	} else if (type == 3) {
 
-	    model = Minecraft.getInstance().getModelManager().getModel(BallistixClientRegister.MODEL_MISSILETIER3);
+	    model = Minecraft.getInstance().getModelManager()
+		    .getStandaloneModel(BallistixClientRegister.MODEL_MISSILETIER3);
 	    matrixStackIn.translate(0, 1.05f, 0);
 	    matrixStackIn.scale(1f, 1.25f, 1f);
 
 	} else if (type == 4) {
 
-	    model = Minecraft.getInstance().getModelManager().getModel(BallistixClientRegister.MODEL_MISSILECLUSTER);
+	    model = Minecraft.getInstance().getModelManager()
+		    .getStandaloneModel(BallistixClientRegister.MODEL_MISSILECLUSTER);
 	    matrixStackIn.translate(0, 1.05f, 0);
 	    matrixStackIn.scale(1f, 1.25f, 1f);
 
 	} else if (type == 5) {
-	    model = Minecraft.getInstance().getModelManager()
-		    .getModel(BallistixClientRegister.MODEL_MISSILECLUSTERSHARD);
+	    model = BallistixClientRegister.standaloneModel(BallistixClientRegister.MODEL_MISSILECLUSTERSHARD);
 	    matrixStackIn.translate(0, 0.82, 0);
 	    matrixStackIn.scale(1f, 0.75f, 1f);
 	}
@@ -98,8 +127,7 @@ public class RenderMissile extends EntityRenderer<EntityMissile> {
 	return true;
     }
 
-    @Override
-    public ResourceLocation getTextureLocation(EntityMissile entity) {
-	return InventoryMenu.BLOCK_ATLAS;
-    }
+    // 1.21.4: EntityRenderer.getTextureLocation is gone; missile models are
+    // tesselated directly
+    // from the model manager and bind no atlas texture of their own.
 }

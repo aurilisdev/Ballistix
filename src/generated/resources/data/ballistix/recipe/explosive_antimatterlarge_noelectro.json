@@ -11,12 +11,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "item": "ballistix:antimatter"
-    },
-    "C": {
-      "tag": "c:nether_stars"
-    }
+    "A": "ballistix:antimatter",
+    "C": "#c:nether_stars"
   },
   "pattern": [
     " C ",

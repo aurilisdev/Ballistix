@@ -11,21 +11,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "tag": "c:dusts/redstone"
-    },
-    "C": {
-      "item": "ballistix:launchercontrolpaneltier1"
-    },
-    "F": {
-      "item": "ballistix:launchersupportframetier1"
-    },
-    "L": {
-      "item": "ballistix:launcherplatformtier1"
-    },
-    "S": {
-      "tag": "c:ingots/iron"
-    }
+    "A": "#c:dusts/redstone",
+    "C": "ballistix:launchercontrolpaneltier1",
+    "F": "ballistix:launchersupportframetier1",
+    "L": "ballistix:launcherplatformtier1",
+    "S": "#c:ingots/iron"
   },
   "pattern": [
     "SFS",

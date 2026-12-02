@@ -190,13 +190,11 @@ public class EntityBallistixFallingBlock extends ThrowableProjectile implements 
 	report.setDetail("Immitating BlockState", blockState.toString());
     }
 
+    // 1.21.4 removed Entity.onlyOpCanSetNbt(); the flag now lives on
+    // EntityType.Builder - see BallistixEntities for the falling block.
+
     public BlockState getBlockState() {
 	return blockState;
-    }
-
-    @Override
-    public boolean onlyOpCanSetNbt() {
-	return true;
     }
 
     @Override

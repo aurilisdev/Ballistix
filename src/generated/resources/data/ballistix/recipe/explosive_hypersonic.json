@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "S": {
-      "item": "ballistix:sonic"
-    }
+    "S": "ballistix:sonic"
   },
   "pattern": [
     " S ",

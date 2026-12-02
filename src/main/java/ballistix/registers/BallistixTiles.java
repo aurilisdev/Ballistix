@@ -38,101 +38,70 @@ public class BallistixTiles {
 	    .register("launchercontrolpaneltier1",
 		    () -> new BlockEntityType<>(TileLauncherControlPanelT1::new,
 			    Sets.newHashSet(BallistixBlocks.BLOCKS_BALLISTIXMACHINE
-				    .getValue(SubtypeBallistixMachine.launchercontrolpaneltier1)),
-			    null));
+				    .getValue(SubtypeBallistixMachine.launchercontrolpaneltier1))));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileLauncherControlPanelT2>> TILE_LAUNCHER_CONTROL_PANEL_TIER2 = BLOCK_ENTITY_TYPES
 	    .register("launchercontrolpaneltier2",
 		    () -> new BlockEntityType<>(TileLauncherControlPanelT2::new,
 			    Sets.newHashSet(BallistixBlocks.BLOCKS_BALLISTIXMACHINE
-				    .getValue(SubtypeBallistixMachine.launchercontrolpaneltier2)),
-			    null));
+				    .getValue(SubtypeBallistixMachine.launchercontrolpaneltier2))));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileLauncherControlPanelT3>> TILE_LAUNCHER_CONTROL_PANEL_TIER3 = BLOCK_ENTITY_TYPES
 	    .register("launchercontrolpaneltier3",
 		    () -> new BlockEntityType<>(TileLauncherControlPanelT3::new,
 			    Sets.newHashSet(BallistixBlocks.BLOCKS_BALLISTIXMACHINE
-				    .getValue(SubtypeBallistixMachine.launchercontrolpaneltier3)),
-			    null));
+				    .getValue(SubtypeBallistixMachine.launchercontrolpaneltier3))));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileLauncherSupportFrameT1>> TILE_LAUNCHER_SUPPORT_FRAME_TIER1 = BLOCK_ENTITY_TYPES
 	    .register("launchersupportframetier1",
 		    () -> new BlockEntityType<>(TileLauncherSupportFrameT1::new,
 			    Sets.newHashSet(BallistixBlocks.BLOCKS_BALLISTIXMACHINE
-				    .getValue(SubtypeBallistixMachine.launchersupportframetier1)),
-			    null));
+				    .getValue(SubtypeBallistixMachine.launchersupportframetier1))));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileLauncherSupportFrameT2>> TILE_LAUNCHER_SUPPORT_FRAME_TIER2 = BLOCK_ENTITY_TYPES
 	    .register("launchersupportframetier2",
 		    () -> new BlockEntityType<>(TileLauncherSupportFrameT2::new,
 			    Sets.newHashSet(BallistixBlocks.BLOCKS_BALLISTIXMACHINE
-				    .getValue(SubtypeBallistixMachine.launchersupportframetier2)),
-			    null));
+				    .getValue(SubtypeBallistixMachine.launchersupportframetier2))));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileLauncherSupportFrameT3>> TILE_LAUNCHER_SUPPORT_FRAME_TIER3 = BLOCK_ENTITY_TYPES
 	    .register("launchersupportframetier3",
 		    () -> new BlockEntityType<>(TileLauncherSupportFrameT3::new,
 			    Sets.newHashSet(BallistixBlocks.BLOCKS_BALLISTIXMACHINE
-				    .getValue(SubtypeBallistixMachine.launchersupportframetier3)),
-			    null));
+				    .getValue(SubtypeBallistixMachine.launchersupportframetier3))));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileLauncherPlatformT1>> TILE_LAUNCHER_PLATFORM_TIER1 = BLOCK_ENTITY_TYPES
 	    .register("launcherplatformtier1", () -> new BlockEntityType<>(TileLauncherPlatformT1::new, Sets.newHashSet(
-		    BallistixBlocks.BLOCKS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.launcherplatformtier1)),
-		    null));
+		    BallistixBlocks.BLOCKS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.launcherplatformtier1))));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileLauncherPlatformT2>> TILE_LAUNCHER_PLATFORM_TIER2 = BLOCK_ENTITY_TYPES
 	    .register("launcherplatformtier2", () -> new BlockEntityType<>(TileLauncherPlatformT2::new, Sets.newHashSet(
-		    BallistixBlocks.BLOCKS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.launcherplatformtier2)),
-		    null));
+		    BallistixBlocks.BLOCKS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.launcherplatformtier2))));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileLauncherPlatformT3>> TILE_LAUNCHER_PLATFORM_TIER3 = BLOCK_ENTITY_TYPES
 	    .register("launcherplatformtier3", () -> new BlockEntityType<>(TileLauncherPlatformT3::new, Sets.newHashSet(
-		    BallistixBlocks.BLOCKS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.launcherplatformtier3)),
-		    null));
+		    BallistixBlocks.BLOCKS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.launcherplatformtier3))));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileSearchRadar>> TILE_RADAR = BLOCK_ENTITY_TYPES
-	    .register("radar",
-		    () -> new BlockEntityType<>(TileSearchRadar::new,
-			    Sets.newHashSet(
-				    BallistixBlocks.BLOCKS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.radar)),
-			    null));
+	    .register("radar", () -> new BlockEntityType<>(TileSearchRadar::new,
+		    Sets.newHashSet(BallistixBlocks.BLOCKS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.radar))));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileFireControlRadar>> TILE_FIRECONTROLRADAR = BLOCK_ENTITY_TYPES
-	    .register("firecontrolradar",
-		    () -> new BlockEntityType<>(TileFireControlRadar::new, Sets.newHashSet(
-			    BallistixBlocks.BLOCKS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.firecontrolradar)),
-			    null));
+	    .register("firecontrolradar", () -> new BlockEntityType<>(TileFireControlRadar::new, Sets.newHashSet(
+		    BallistixBlocks.BLOCKS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.firecontrolradar))));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileESMTower>> TILE_ESMTOWER = BLOCK_ENTITY_TYPES
-	    .register("esmtower",
-		    () -> new BlockEntityType<>(TileESMTower::new,
-			    Sets.newHashSet(
-				    BallistixBlocks.BLOCKS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.esmtower)),
-			    null));
+	    .register("esmtower", () -> new BlockEntityType<>(TileESMTower::new, Sets
+		    .newHashSet(BallistixBlocks.BLOCKS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.esmtower))));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileTurretSAM>> TILE_SAMTURRET = BLOCK_ENTITY_TYPES
-	    .register("samturret",
-		    () -> new BlockEntityType<>(TileTurretSAM::new, Sets.newHashSet(
-			    BallistixBlocks.BLOCKS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.samturret)),
-			    null));
+	    .register("samturret", () -> new BlockEntityType<>(TileTurretSAM::new, Sets
+		    .newHashSet(BallistixBlocks.BLOCKS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.samturret))));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileTurretCIWS>> TILE_CIWSTURRET = BLOCK_ENTITY_TYPES
-	    .register("ciwsturret",
-		    () -> new BlockEntityType<>(TileTurretCIWS::new, Sets.newHashSet(
-			    BallistixBlocks.BLOCKS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.ciwsturret)),
-			    null));
+	    .register("ciwsturret", () -> new BlockEntityType<>(TileTurretCIWS::new, Sets
+		    .newHashSet(BallistixBlocks.BLOCKS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.ciwsturret))));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileTurretLaser>> TILE_LASERTURRET = BLOCK_ENTITY_TYPES
-	    .register("laserturret",
-		    () -> new BlockEntityType<>(TileTurretLaser::new, Sets.newHashSet(
-			    BallistixBlocks.BLOCKS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.laserturret)),
-			    null));
+	    .register("laserturret", () -> new BlockEntityType<>(TileTurretLaser::new, Sets.newHashSet(
+		    BallistixBlocks.BLOCKS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.laserturret))));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileTurretRailgun>> TILE_RAILGUNTURRET = BLOCK_ENTITY_TYPES
-	    .register("railgunturret",
-		    () -> new BlockEntityType<>(TileTurretRailgun::new, Sets.newHashSet(
-			    BallistixBlocks.BLOCKS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.railgunturret)),
-			    null));
+	    .register("railgunturret", () -> new BlockEntityType<>(TileTurretRailgun::new, Sets.newHashSet(
+		    BallistixBlocks.BLOCKS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.railgunturret))));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileVerticalLaunchSilo>> TILE_VLS = BLOCK_ENTITY_TYPES
-	    .register("vls",
-		    () -> new BlockEntityType<>(TileVerticalLaunchSilo::new,
-			    Sets.newHashSet(
-				    BallistixBlocks.BLOCKS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.vls)),
-			    null));
+	    .register("vls", () -> new BlockEntityType<>(TileVerticalLaunchSilo::new,
+		    Sets.newHashSet(BallistixBlocks.BLOCKS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.vls))));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileProximityDetector>> TILE_PROXIMITYDETECTOR = BLOCK_ENTITY_TYPES
 	    .register("proximitydetector", () -> new BlockEntityType<>(TileProximityDetector::new, Sets.newHashSet(
-		    BallistixBlocks.BLOCKS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.proximitydetector)),
-		    null));
+		    BallistixBlocks.BLOCKS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.proximitydetector))));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TileAirRaidSiren>> TILE_AIRRAIDSIREN = BLOCK_ENTITY_TYPES
-	    .register("airraidsiren",
-		    () -> new BlockEntityType<>(TileAirRaidSiren::new, Sets.newHashSet(
-			    BallistixBlocks.BLOCKS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.airraidsiren)),
-			    null));
+	    .register("airraidsiren", () -> new BlockEntityType<>(TileAirRaidSiren::new, Sets.newHashSet(
+		    BallistixBlocks.BLOCKS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.airraidsiren))));
 
 }

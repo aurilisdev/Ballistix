@@ -11,15 +11,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "L": {
-      "item": "minecraft:lava_bucket"
-    },
-    "R": {
-      "item": "ballistix:repulsive"
-    },
-    "S": {
-      "item": "minecraft:flint_and_steel"
-    }
+    "L": "minecraft:lava_bucket",
+    "R": "ballistix:repulsive",
+    "S": "minecraft:flint_and_steel"
   },
   "pattern": [
     "SSS",

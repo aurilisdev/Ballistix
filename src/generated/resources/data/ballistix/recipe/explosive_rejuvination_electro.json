@@ -8,12 +8,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "D": {
-      "tag": "c:cells/dark_matter"
-    },
-    "E": {
-      "item": "ballistix:condensive"
-    }
+    "D": "#c:cells/dark_matter",
+    "E": "ballistix:condensive"
   },
   "pattern": [
     "DDD",

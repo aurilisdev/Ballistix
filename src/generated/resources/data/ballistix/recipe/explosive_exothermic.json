@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "G": {
-      "tag": "c:glass_blocks"
-    },
-    "I": {
-      "item": "ballistix:incendiary"
-    }
+    "G": "#c:glass_blocks",
+    "I": "ballistix:incendiary"
   },
   "pattern": [
     "III",

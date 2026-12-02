@@ -7,6 +7,7 @@ import ballistix.client.effect.GravitationalLens;
 import ballistix.client.effect.OrbitingDebris;
 import ballistix.client.event.RegisterBlastRenderersEvent;
 import ballistix.client.guidebook.ModuleBallistix;
+import ballistix.client.item.TrackerAngleProperty;
 import ballistix.client.particle.ParticleBlastSmoke;
 import ballistix.client.particle.ParticleMissileSmoke;
 import ballistix.client.particle.ParticleShockwave;
@@ -46,11 +47,8 @@ import ballistix.client.screen.ScreenSearchRadar;
 import ballistix.client.screen.ScreenVLS;
 import ballistix.common.block.subtype.SubtypeBlast;
 import ballistix.common.entity.EntityBlast;
-import ballistix.common.item.ItemTracker;
 import ballistix.common.settings.BallistixConfig;
-import ballistix.registers.BallistixDataComponentTypes;
 import ballistix.registers.BallistixEntities;
-import ballistix.registers.BallistixItems;
 import ballistix.registers.BallistixMenuTypes;
 import ballistix.registers.BallistixParticles;
 import ballistix.registers.BallistixTiles;
@@ -58,19 +56,10 @@ import net.minecraft.client.GraphicsStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BeaconRenderer;
-import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.decoration.ItemFrame;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BeaconBlockEntity;
 import net.minecraft.world.phys.Vec3;
@@ -83,8 +72,8 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
 import net.neoforged.neoforge.client.model.data.ModelData;
-import voltaic.Voltaic;
 import voltaic.client.guidebook.ScreenGuidebook;
 import voltaic.prefab.utilities.RenderingUtils;
 import voltaic.prefab.utilities.math.Color;
@@ -94,8 +83,6 @@ import voltaic.prefab.utilities.math.MathUtils;
 @EventBusSubscriber(modid = Ballistix.ID, value = { Dist.CLIENT })
 public class BallistixClientRegister {
 
-    public static final ResourceLocation ANGLE_PREDICATE = Voltaic.vanillarl("angle");
-
     public static final ResourceLocation TEXTURE_SHRAPNEL = Ballistix.rl("textures/model/shrapnel.png");
     public static final ResourceLocation TEXTURE_MISSILECLOSERANGE = Ballistix
 	    .rl("textures/model/missilecloserange.png");
@@ -103,29 +90,18 @@ public class BallistixClientRegister {
 	    .rl("textures/model/missilemediumrange.png");
     public static final ResourceLocation TEXTURE_MISSILELONGRANGE = Ballistix.rl("textures/model/missilelongrange.png");
 
-    public static final ModelResourceLocation MODEL_RADARDISH = ModelResourceLocation
-	    .standalone(Ballistix.rl("block/radardish"));
-    public static final ModelResourceLocation MODEL_FIRECONTROLRADARDISH = ModelResourceLocation
-	    .standalone(Ballistix.rl("block/firecontrolradardish"));
-    public static final ModelResourceLocation MODEL_MISSILETIER1 = ModelResourceLocation
-	    .standalone(Ballistix.rl("entity/missiles/missiletier1"));
-    public static final ModelResourceLocation MODEL_MISSILETIER2 = ModelResourceLocation
-	    .standalone(Ballistix.rl("entity/missiles/missiletier2"));
-    public static final ModelResourceLocation MODEL_MISSILETIER3 = ModelResourceLocation
-	    .standalone(Ballistix.rl("entity/missiles/missiletier3"));
-    public static final ModelResourceLocation MODEL_MISSILECLUSTER = ModelResourceLocation
-	    .standalone(Ballistix.rl("entity/missiles/missilecluster"));
-    public static final ModelResourceLocation MODEL_MISSILECLUSTERSHARD = ModelResourceLocation
-	    .standalone(Ballistix.rl("entity/missiles/missileclustershard"));
-    public static final ModelResourceLocation MODEL_DARKMATTERSPHERE = ModelResourceLocation
-	    .standalone(Ballistix.rl("entity/darkmattersphere"));
-    public static final ModelResourceLocation MODEL_DARKMATTERDISK = ModelResourceLocation
-	    .standalone(Ballistix.rl("entity/darkmatterdisk"));
-    public static final ModelResourceLocation MODEL_FIREBALL = ModelResourceLocation
-	    .standalone(Ballistix.rl("entity/explosionsphere"));
-    public static final ModelResourceLocation MODEL_EMP = ModelResourceLocation.standalone(Ballistix.rl("entity/emp"));
-    public static final ModelResourceLocation MODEL_BLACKHOLECUBE = ModelResourceLocation
-	    .standalone(Ballistix.rl("entity/blackhole"));
+    public static final ResourceLocation MODEL_RADARDISH = Ballistix.rl("block/radardish");
+    public static final ResourceLocation MODEL_FIRECONTROLRADARDISH = Ballistix.rl("block/firecontrolradardish");
+    public static final ResourceLocation MODEL_MISSILETIER1 = Ballistix.rl("entity/missiles/missiletier1");
+    public static final ResourceLocation MODEL_MISSILETIER2 = Ballistix.rl("entity/missiles/missiletier2");
+    public static final ResourceLocation MODEL_MISSILETIER3 = Ballistix.rl("entity/missiles/missiletier3");
+    public static final ResourceLocation MODEL_MISSILECLUSTER = Ballistix.rl("entity/missiles/missilecluster");
+    public static final ResourceLocation MODEL_MISSILECLUSTERSHARD = Ballistix
+	    .rl("entity/missiles/missileclustershard");
+    public static final ResourceLocation MODEL_DARKMATTERDISK = Ballistix.rl("entity/darkmatterdisk");
+    public static final ResourceLocation MODEL_FIREBALL = Ballistix.rl("entity/explosionsphere");
+    public static final ResourceLocation MODEL_EMP = Ballistix.rl("entity/emp");
+    public static final ResourceLocation MODEL_BLACKHOLECUBE = Ballistix.rl("entity/blackhole");
     /**
      * Einstein radius of the black hole's lens, in blocks, once the blast's ball
      * has reached its full size.
@@ -137,64 +113,31 @@ public class BallistixClientRegister {
      */
     private static final float LEGACY_CORE_RADIUS_PER_SCALE = 3;
 
-    public static final ModelResourceLocation MODEL_AAMISSILE = ModelResourceLocation
-	    .standalone(Ballistix.rl("entity/aamissile"));
-    public static final ModelResourceLocation MODEL_AAMISSILE_MK2 = ModelResourceLocation
-	    .standalone(Ballistix.rl("entity/missileantiballistic"));
-    public static final ModelResourceLocation MODEL_SAMTURRET_BALLJOINT = ModelResourceLocation
-	    .standalone(Ballistix.rl("block/samturretballjoint"));
-    public static final ModelResourceLocation MODEL_SAMTURRET_RAIL = ModelResourceLocation
-	    .standalone(Ballistix.rl("block/samturretrail"));
-    public static final ModelResourceLocation MODEL_ESMTOWER = ModelResourceLocation
-	    .standalone(Ballistix.rl("block/esmtower"));
-    public static final ModelResourceLocation MODEL_CIWSTURRET_BALLJOINT = ModelResourceLocation
-	    .standalone(Ballistix.rl("block/ciwsturretballjoint"));
-    public static final ModelResourceLocation MODEL_CIWSTURRET_HEAD = ModelResourceLocation
-	    .standalone(Ballistix.rl("block/ciwsturrethead"));
-    public static final ModelResourceLocation MODEL_CIWSTURRET_BARREL = ModelResourceLocation
-	    .standalone(Ballistix.rl("block/ciwsturretbarrel"));
-    public static final ModelResourceLocation MODEL_LASERTURRET_BALLJOINT = ModelResourceLocation
-	    .standalone(Ballistix.rl("block/laserturretballjoint"));
-    public static final ModelResourceLocation MODEL_LASERTURRET_HEAD = ModelResourceLocation
-	    .standalone(Ballistix.rl("block/laserturrethead"));
-    public static final ModelResourceLocation MODEL_RAILGUNTURRET_BALLJOINT = ModelResourceLocation
-	    .standalone(Ballistix.rl("block/railgunturretballjoint"));
-    public static final ModelResourceLocation MODEL_RAILGUNTURRET_HEAD = ModelResourceLocation
-	    .standalone(Ballistix.rl("block/railgunturretgun"));
+    public static final ResourceLocation MODEL_AAMISSILE = Ballistix.rl("entity/aamissile");
+    public static final ResourceLocation MODEL_AAMISSILE_MK2 = Ballistix.rl("entity/missileantiballistic");
+    public static final ResourceLocation MODEL_SAMTURRET_BALLJOINT = Ballistix.rl("block/samturretballjoint");
+    public static final ResourceLocation MODEL_SAMTURRET_RAIL = Ballistix.rl("block/samturretrail");
+    public static final ResourceLocation MODEL_ESMTOWER = Ballistix.rl("block/esmtower");
+    public static final ResourceLocation MODEL_CIWSTURRET_BALLJOINT = Ballistix.rl("block/ciwsturretballjoint");
+    public static final ResourceLocation MODEL_CIWSTURRET_HEAD = Ballistix.rl("block/ciwsturrethead");
+    public static final ResourceLocation MODEL_CIWSTURRET_BARREL = Ballistix.rl("block/ciwsturretbarrel");
+    public static final ResourceLocation MODEL_LASERTURRET_BALLJOINT = Ballistix.rl("block/laserturretballjoint");
+    public static final ResourceLocation MODEL_LASERTURRET_HEAD = Ballistix.rl("block/laserturrethead");
+    public static final ResourceLocation MODEL_RAILGUNTURRET_BALLJOINT = Ballistix.rl("block/railgunturretballjoint");
+    public static final ResourceLocation MODEL_RAILGUNTURRET_HEAD = Ballistix.rl("block/railgunturretgun");
+
+    /**
+     * 1.21.4 bakes every model registered through
+     * {@link ModelEvent.RegisterAdditional} as a standalone model keyed by its
+     * plain resource location, so the old
+     * {@code getModelManager().getModel(ModelResourceLocation.standalone(...))}
+     * lookup becomes this.
+     */
+    public static BakedModel standaloneModel(ResourceLocation model) {
+	return Minecraft.getInstance().getModelManager().getStandaloneModel(model);
+    }
 
     public static void setup() {
-	ItemProperties.register(BallistixItems.ITEM_TRACKER.get(), ANGLE_PREDICATE, (stack, level, entity, seed) -> {
-	    //
-	    Entity sourceEntity = entity != null ? entity : stack.getEntityRepresentation();
-	    if (sourceEntity == null || !stack.has(BallistixDataComponentTypes.TRACKER_TARGET)) {
-		return 0F;
-	    }
-
-	    ItemTracker.Target target = stack.get(BallistixDataComponentTypes.TRACKER_TARGET);
-
-	    double angleOfSource = 0.0D;
-	    if (entity instanceof Player player && player.isLocalPlayer()) {
-		angleOfSource = entity.getYRot();
-	    } else if (sourceEntity instanceof ItemFrame itemFrameEntity) {
-		Direction direction = itemFrameEntity.getDirection();
-		int j = direction.getAxis().isVertical() ? 90 * direction.getAxisDirection().getStep() : 0;
-		angleOfSource = Mth
-			.wrapDegrees(180 + direction.get2DDataValue() * 90L + itemFrameEntity.getRotation() * 45L + j);
-	    } else if (sourceEntity instanceof ItemEntity item) {
-		angleOfSource = 180.0F - item.getSpin(0.5F) / ((float) Math.PI * 2F) * 360.0F;
-	    } else if (entity != null) {
-		angleOfSource = entity.yBodyRot;
-	    }
-
-	    double rawAngleToTarget = Math.atan2(target.z() - sourceEntity.getZ(), target.x() - sourceEntity.getX())
-		    / ((float) Math.PI * 2F);
-	    double adjustedAngleToTarget = 0.5D
-		    - (Mth.positiveModulo(angleOfSource / 360.0D, 1.0D) - 0.25D - rawAngleToTarget);
-
-	    return Mth.positiveModulo((float) adjustedAngleToTarget, 1.0F);
-	    //
-	});
-
 	RegisterBlastRenderersEvent registerBlastRenderers = new RegisterBlastRenderersEvent();
 	ModLoader.postEvent(registerBlastRenderers);
 	registerBlastRenderers.process();
@@ -202,6 +145,11 @@ public class BallistixClientRegister {
 	BallistixClientEvents.init();
 
 	ScreenGuidebook.addGuidebookModule(new ModuleBallistix());
+    }
+
+    @SubscribeEvent
+    public static void registerItemModelProperties(RegisterRangeSelectItemModelPropertyEvent event) {
+	event.register(TrackerAngleProperty.ID, TrackerAngleProperty.MAP_CODEC);
     }
 
     @SubscribeEvent
@@ -233,7 +181,6 @@ public class BallistixClientRegister {
 	event.register(MODEL_MISSILETIER3);
 	event.register(MODEL_MISSILECLUSTER);
 	event.register(MODEL_MISSILECLUSTERSHARD);
-	event.register(MODEL_DARKMATTERSPHERE);
 	event.register(MODEL_DARKMATTERDISK);
 	event.register(MODEL_FIREBALL);
 	event.register(MODEL_EMP);
@@ -333,8 +280,8 @@ public class BallistixClientRegister {
 	float scale = (float) (0.1 * Math.log(x * x) + x / (time * 2));
 	if ((scale <= 0) || !Float.isFinite(scale))
 	    return 0;
-	BakedModel modelDisk = Minecraft.getInstance().getModelManager().getModel(MODEL_DARKMATTERDISK);
-	BakedModel modelSphere = Minecraft.getInstance().getModelManager().getModel(MODEL_BLACKHOLECUBE);
+	BakedModel modelDisk = Minecraft.getInstance().getModelManager().getStandaloneModel(MODEL_DARKMATTERDISK);
+	BakedModel modelSphere = Minecraft.getInstance().getModelManager().getStandaloneModel(MODEL_BLACKHOLECUBE);
 
 	// tweaked to prevent weird behavior with Integer.MAX_VALUE
 	float animationRadians = Math.abs(blast.tickCount * 0.05F + partialTick * 0.05F);
@@ -379,12 +326,10 @@ public class BallistixClientRegister {
 		    / BallistixConfig.INSTANCE.EXPLOSIVE_ANTIMATTER_DURATION.getAsDouble()
 		    * BallistixConfig.INSTANCE.EXPLOSIVE_EMP_RADIUS.getAsDouble() * 1.2) / 8.0f;
 	    matrixStack.scale(scale, scale, scale);
-	    BakedModel modelSphere = Minecraft.getInstance().getModelManager()
-		    .getModel(BallistixClientRegister.MODEL_EMP);
+	    BakedModel modelSphere = BallistixClientRegister.standaloneModel(BallistixClientRegister.MODEL_EMP);
 	    Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(matrixStack.last(),
-		    bufferIn.getBuffer(Sheets.translucentCullBlockSheet()),
-		    Blocks.BLACK_STAINED_GLASS.defaultBlockState(), modelSphere, 1, 1, 1, 0, OverlayTexture.NO_OVERLAY,
-		    ModelData.EMPTY, RenderType.translucent());
+		    bufferIn.getBuffer(RenderType.translucent()), Blocks.BLACK_STAINED_GLASS.defaultBlockState(),
+		    modelSphere, 1, 1, 1, 0, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, RenderType.translucent());
 
 	});
 
@@ -417,7 +362,7 @@ public class BallistixClientRegister {
 			return;
 		    }
 
-		    int height = (int) Math.ceil(entityIn.level().getMaxBuildHeight() - entityIn.getY());
+		    int height = (int) Math.ceil(entityIn.level().getMaxY() - entityIn.getY());
 
 		    long i = entityIn.level().getGameTime();
 		    int j = 0;
@@ -447,7 +392,7 @@ public class BallistixClientRegister {
 			return;
 		    }
 
-		    int height = (int) Math.ceil(entityIn.level().getMaxBuildHeight() - entityIn.getY());
+		    int height = (int) Math.ceil(entityIn.level().getMaxY() - entityIn.getY());
 
 		    long i = entityIn.level().getGameTime();
 		    int j = 0;

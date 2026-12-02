@@ -1,6 +1,5 @@
 package ballistix.client.effect;
 
-import java.io.IOException;
 import java.nio.FloatBuffer;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -31,7 +30,10 @@ import ballistix.Ballistix;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.renderer.CompiledShaderProgram;
+import net.minecraft.client.renderer.ShaderDefines;
+import net.minecraft.client.renderer.ShaderManager;
+import net.minecraft.client.renderer.ShaderProgram;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -69,8 +71,18 @@ public final class GravitationalLens {
     private static final float SHADOW = 0.36f;
 
     private static final Map<Integer, Lens> LENSES = new HashMap<>();
-    private static @Nullable ShaderInstance shader;
-    private static @Nullable ShaderInstance groupShader;
+    /*
+     * 1.21.4: ShaderInstance is gone; a shader is the ShaderProgram record and is
+     * registered by value, then resolved to a CompiledShaderProgram on demand. The
+     * config id has to match what ShaderManager derives from the file layout, so
+     * assets/ballistix/shaders/core/gravitational_lens.json is
+     * ballistix:core/gravitational_lens, exactly as CoreShaders names its own core
+     * programs.
+     */
+    private static final ShaderProgram LENS_SHADER = new ShaderProgram(Ballistix.rl("core/gravitational_lens"),
+	    DefaultVertexFormat.POSITION, ShaderDefines.EMPTY);
+    private static final ShaderProgram GROUP_SHADER = new ShaderProgram(Ballistix.rl("core/gravitational_lens_group"),
+	    DefaultVertexFormat.POSITION, ShaderDefines.EMPTY);
     private static int dataTexture;
     private static int dataWidth, dataHeight;
     private static FloatBuffer dataPixels;
@@ -104,19 +116,18 @@ public final class GravitationalLens {
     }
 
     @SubscribeEvent
-    public static void registerShader(RegisterShadersEvent event) throws IOException {
-	event.registerShader(new ShaderInstance(event.getResourceProvider(), Ballistix.rl("gravitational_lens"),
-		DefaultVertexFormat.POSITION), loaded -> shader = loaded);
-	event.registerShader(new ShaderInstance(event.getResourceProvider(), Ballistix.rl("gravitational_lens_group"),
-		DefaultVertexFormat.POSITION), loaded -> groupShader = loaded);
+    public static void registerShader(RegisterShadersEvent event) {
+	event.registerShader(LENS_SHADER);
+	event.registerShader(GROUP_SHADER);
     }
 
     /**
-     * Whether the lens shader loaded. Without it the old black hole is drawn
-     * instead.
+     * Whether both lens shaders compiled. Without them the old black hole is drawn
+     * instead. The manager caches programs, so this stays cheap once resolved.
      */
     public static boolean isAvailable() {
-	return shader != null && groupShader != null;
+	ShaderManager shaders = Minecraft.getInstance().getShaderManager();
+	return shaders.getProgram(LENS_SHADER) != null && shaders.getProgram(GROUP_SHADER) != null;
     }
 
     /**
@@ -137,7 +148,9 @@ public final class GravitationalLens {
      */
     public static void submit(int id, Vec3 centre, float radius, float ageTicks, float partialTick) {
 	ClientLevel level = Minecraft.getInstance().level;
-	if (shader == null || level == null)
+	// Whether the shaders compiled is decided when the frame is drawn, so lenses
+	// are only recorded here.
+	if (level == null)
 	    return;
 	float now = level.getGameTime() + partialTick;
 	float fadeIn = Mth.clamp((ageTicks + partialTick) / FADE_IN_TICKS, 0, 1);
@@ -161,7 +174,7 @@ public final class GravitationalLens {
 	    return;
 	Minecraft minecraft = Minecraft.getInstance();
 	ClientLevel level = minecraft.level;
-	if (shader == null || level == null) {
+	if (!isAvailable() || level == null) {
 	    LENSES.clear();
 	    return;
 	}
@@ -246,26 +259,34 @@ public final class GravitationalLens {
      */
     private static void copyFrame(RenderTarget main, int mask) {
 	RenderTarget copy = frameCopy;
+	// 1.21.4 fixes the stencil buffer at construction and mirrors the main target,
+	// so a graphics change that alters it needs a fresh copy instead of a toggle.
+	if (copy != null && copy.useStencil != main.useStencil) {
+	    copy.destroyBuffers();
+	    frameCopy = null;
+	    copy = null;
+	}
 	if (copy == null) {
-	    copy = new TextureTarget(main.width, main.height, true, Minecraft.ON_OSX);
+	    copy = new TextureTarget(main.width, main.height, true, main.useStencil);
 	    copy.setFilterMode(GL11.GL_LINEAR);
 	    frameCopy = copy;
 	} else if (copy.width != main.width || copy.height != main.height) {
-	    copy.resize(main.width, main.height, Minecraft.ON_OSX);
+	    copy.resize(main.width, main.height);
 	}
-	if (main.isStencilEnabled() && !copy.isStencilEnabled())
-	    copy.enableStencil();
 
 	GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, main.frameBufferId);
 	GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, copy.frameBufferId);
-	GlStateManager._glBlitFrameBuffer(0, 0, main.width, main.height, 0, 0, copy.width, copy.height, mask, GL11.GL_NEAREST);
+	GlStateManager._glBlitFrameBuffer(0, 0, main.width, main.height, 0, 0, copy.width, copy.height, mask,
+		GL11.GL_NEAREST);
 	main.bindWrite(true);
     }
 
     private static void draw(float centreU, float centreV, float radiusUv, float depth, float strength, float aspect,
 	    float reachU, float reachV) {
-	ShaderInstance lensShader = shader;
 	RenderTarget copy = frameCopy;
+	// setShader resolves and binds the program and returns null when it failed to
+	// compile, which skips the effect exactly as an unloaded shader used to.
+	CompiledShaderProgram lensShader = RenderSystem.setShader(LENS_SHADER);
 	if (lensShader == null || copy == null)
 	    return;
 	lensShader.safeGetUniform("Lens").set(centreU, centreV, radiusUv, depth);
@@ -274,19 +295,22 @@ public final class GravitationalLens {
     }
 
     private static void drawGroup(ArrayList<ProjectedLens> lenses, float aspect) {
-	ShaderInstance program = groupShader;
 	RenderTarget copy = frameCopy;
-	if (program == null || copy == null) return;
+	CompiledShaderProgram program = RenderSystem.setShader(GROUP_SHADER);
+	if (program == null || copy == null)
+	    return;
 	int texels = 2 * lenses.size();
 	int previous = GlStateManager._getInteger(GL11.GL_TEXTURE_BINDING_2D);
-	if (dataTexture == 0) dataTexture = GlStateManager._genTexture();
+	if (dataTexture == 0)
+	    dataTexture = GlStateManager._genTexture();
 	GlStateManager._bindTexture(dataTexture);
 	if (dataPixels == null || dataWidth * dataHeight < texels) {
 	    int capacity = Integer.highestOneBit(texels - 1) << 1;
 	    dataWidth = Math.min(capacity, RenderSystem.maxSupportedTextureSize());
 	    dataHeight = Math.ceilDiv(capacity, dataWidth);
 	    dataPixels = BufferUtils.createFloatBuffer(4 * dataWidth * dataHeight);
-	    GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL30.GL_RGBA32F, dataWidth, dataHeight, 0, GL11.GL_RGBA, GL11.GL_FLOAT, 0L);
+	    GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL30.GL_RGBA32F, dataWidth, dataHeight, 0, GL11.GL_RGBA,
+		    GL11.GL_FLOAT, 0L);
 	    GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_NEAREST);
 	    GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_NEAREST);
 	}
@@ -303,7 +327,8 @@ public final class GravitationalLens {
 	}
 	int w = Math.min(texels, dataWidth), h = Math.ceilDiv(texels, w);
 	dataPixels.position(0).limit(4 * w * h);
-	// Animated atlas uploads can leave pixel-store offsets pointing into a sprite sheet.
+	// Animated atlas uploads can leave pixel-store offsets pointing into a sprite
+	// sheet.
 	int rowLength = GlStateManager._getInteger(GL11.GL_UNPACK_ROW_LENGTH);
 	int skipRows = GlStateManager._getInteger(GL11.GL_UNPACK_SKIP_ROWS);
 	int skipPixels = GlStateManager._getInteger(GL11.GL_UNPACK_SKIP_PIXELS);
@@ -318,16 +343,17 @@ public final class GravitationalLens {
 	    GlStateManager._pixelStore(GL11.GL_UNPACK_SKIP_PIXELS, skipPixels);
 	    GlStateManager._bindTexture(previous);
 	}
-	program.setSampler("LensData", dataTexture);
+	program.bindSampler("LensData", dataTexture);
 	program.safeGetUniform("LensCount").set(lenses.size());
 	program.safeGetUniform("Aspect").set(aspect);
 	drawQuad(program, copy, left, bottom, right, top);
     }
 
-    private static void drawQuad(ShaderInstance lensShader, RenderTarget copy, float left, float bottom, float right, float top) {
-	lensShader.setSampler("Scene", copy.getColorTextureId());
-	lensShader.setSampler("SceneDepth", copy.getDepthTextureId());
-	RenderSystem.setShader(() -> lensShader);
+    /** The program is resolved and bound by the caller. */
+    private static void drawQuad(CompiledShaderProgram lensShader, RenderTarget copy, float left, float bottom,
+	    float right, float top) {
+	lensShader.bindSampler("Scene", copy.getColorTextureId());
+	lensShader.bindSampler("SceneDepth", copy.getDepthTextureId());
 	RenderSystem.disableBlend();
 	RenderSystem.disableDepthTest();
 	RenderSystem.depthMask(false);

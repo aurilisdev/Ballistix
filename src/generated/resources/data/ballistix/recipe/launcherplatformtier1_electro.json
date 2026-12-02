@@ -8,12 +8,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": {
-      "tag": "c:circuits/basic"
-    },
-    "S": {
-      "tag": "c:ingots/steel"
-    }
+    "C": "#c:circuits/basic",
+    "S": "#c:ingots/steel"
   },
   "pattern": [
     "S S",

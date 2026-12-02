@@ -159,7 +159,7 @@ public class VirtualMissile {
 		&& (payloadData.getFlightPath() == FlightPath.ROCKET_LAUNCHER
 			|| !isInValidBlockstate(new BlockPos((int) position.x, (int) position.y, (int) position.z),
 				level))
-		|| position.y <= level.getMinBuildHeight()) {
+		|| position.y <= level.getMinY()) {
 
 	    IBlast explosive = Blast.BLAST_MAP.get(payloadData.blastId);
 

@@ -18,6 +18,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
@@ -229,4 +230,19 @@ public class EntitySAM extends Entity {
 	return true;
     }
 
+    // 1.21.4: Entity.hurtServer became abstract (Entity.hurt is now final), so
+    // every concrete
+    // entity must supply its own damage entry point. This reproduces the 1.21.1
+    // inherited
+    // default verbatim: mark the entity as hurt unless the source cannot hurt it at
+    // all, and
+    // never consume the hit -- these are non-living projectiles with no health
+    // pool.
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+	if (!this.isInvulnerableToBase(source)) {
+	    this.markHurt();
+	}
+	return false;
+    }
 }

@@ -1,10 +1,10 @@
 package ballistix.common.blast.util;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Optional;
 import java.util.UUID;
 
 import javax.annotation.Nullable;
@@ -47,6 +47,7 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Explosion.BlockInteraction;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerExplosion;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -240,9 +241,9 @@ public abstract class Blast {
     public @Nullable EntityBlast performExplosion() {
 	ConstructBlastEvent evt = new ConstructBlastEvent(world, this);
 	NeoForge.EVENT_BUS.post(evt);
-	Explosion explosion = new Explosion(world, blastEntity, world.damageSources().explosion(blastEntity, owner),
-		null, position.getX(), position.getY(), position.getZ(), 3, true, BlockInteraction.DESTROY,
-		ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER, SoundEvents.GENERIC_EXPLODE);
+	ServerExplosion explosion = new ServerExplosion((ServerLevel) world, blastEntity,
+		world.damageSources().explosion(blastEntity, owner), null,
+		new Vec3(position.getX(), position.getY(), position.getZ()), 3, true, BlockInteraction.DESTROY);
 	if (!EventHooks.onExplosionStart(world, explosion) && !evt.isCanceled()) {
 	    if (isInstantaneous() && !(this instanceof IHasCustomRender)) {
 		doPreExplode();
@@ -264,6 +265,16 @@ public abstract class Blast {
 
     protected void attackEntities(float size, Explosion explosion) {
 	this.attackEntities(size, true, explosion);
+    }
+
+    /**
+     * 1.21.4 carries a single particle and a sound holder in the explode packet;
+     * the client no longer picks between the small and the large explosion sprite,
+     * so the same radius threshold vanilla uses stays here.
+     */
+    protected static ClientboundExplodePacket explodePacket(Vec3 center, @Nullable Vec3 knockback, float size) {
+	return new ClientboundExplodePacket(center, Optional.ofNullable(knockback),
+		size <= 2.0F ? ParticleTypes.EXPLOSION : ParticleTypes.EXPLOSION_EMITTER, SoundEvents.GENERIC_EXPLODE);
     }
 
     protected void attackEntities(float size, boolean useRaytrace, Explosion explosion) {
@@ -304,7 +315,7 @@ public abstract class Blast {
 	    deltaY = deltaY / deltaDistance;
 	    deltaZ = deltaZ / deltaDistance;
 
-	    double seenAmount = useRaytrace ? Explosion.getSeenPercent(posVector, entity) : 1;
+	    double seenAmount = useRaytrace ? ServerExplosion.getSeenPercent(posVector, entity) : 1;
 
 	    double damageAmount = (1.0D - normalizedDiameter) * seenAmount;
 
@@ -335,9 +346,7 @@ public abstract class Blast {
 	}
 	for (Entry<Player, Vec3> entry : playerKnockbackMap.entrySet()) {
 	    if (entry.getKey() instanceof ServerPlayer serverplayerentity) {
-		serverplayerentity.connection.send(new ClientboundExplodePacket(position.getX(), position.getY(),
-			position.getZ(), size, new ArrayList<>(), entry.getValue(), BlockInteraction.DESTROY,
-			ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER, SoundEvents.GENERIC_EXPLODE));
+		serverplayerentity.connection.send(explodePacket(posVector, entry.getValue(), size));
 	    }
 	}
     }
@@ -371,7 +380,7 @@ public abstract class Blast {
 		continue;
 	    }
 
-	    double maxHealth = MFFSConfig.INSTANCE.FORTRONFIELD_MAXHEALTH.getAsDouble();
+	    double maxHealth = MFFSConfig.getInstance().FORTRONFIELD_MAXHEALTH.getAsDouble();
 
 	    double damage = maxHealth * damagePercentage;
 
@@ -386,7 +395,7 @@ public abstract class Blast {
 	TileFortronFieldProjector projector = data.getLoadedProjector(level, owner);
 	if (projector != null) {
 
-	    double maxHealth = MFFSConfig.INSTANCE.FORTRONFIELD_MAXHEALTH.getAsDouble();
+	    double maxHealth = MFFSConfig.getInstance().FORTRONFIELD_MAXHEALTH.getAsDouble();
 
 	    double damage = maxHealth * damagePercentage;
 

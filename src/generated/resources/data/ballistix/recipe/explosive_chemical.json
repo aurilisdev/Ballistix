@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "D": {
-      "item": "ballistix:debilitation"
-    },
-    "P": {
-      "tag": "c:dusts/poison"
-    }
+    "D": "ballistix:debilitation",
+    "P": "#c:dusts/poison"
   },
   "pattern": [
     "PPP",

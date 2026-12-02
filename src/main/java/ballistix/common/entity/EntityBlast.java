@@ -21,6 +21,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.TraceableEntity;
@@ -274,15 +275,15 @@ public class EntityBlast extends Entity implements TraceableEntity {
 
 				// Weights to keep it between min and max build heights
 
-				int deltaHeight = level().getMaxBuildHeight() - level().getMinBuildHeight();
+				int deltaHeight = level().getMaxY() - level().getMinY();
 
 				float fifths = deltaHeight / 5.0F;
 
 				// min weight
 
-				if (dY < 0 && getY() <= level().getMinBuildHeight() + fifths) {
+				if (dY < 0 && getY() <= level().getMinY() + fifths) {
 
-				    float relativeHeight = (float) (getY() - level().getMinBuildHeight());
+				    float relativeHeight = (float) (getY() - level().getMinY());
 				    float perc = 1.0F - relativeHeight / fifths;
 
 				    if (level().random.nextFloat() <= perc) {
@@ -293,9 +294,9 @@ public class EntityBlast extends Entity implements TraceableEntity {
 
 				// max weight
 
-				if (dY > 0 && getY() >= level().getMinBuildHeight() + fifths * 3) {
+				if (dY > 0 && getY() >= level().getMinY() + fifths * 3) {
 
-				    float relativeHeight = (float) (getY() - level().getMinBuildHeight());
+				    float relativeHeight = (float) (getY() - level().getMinY());
 				    float perc = relativeHeight / (fifths * 5);
 
 				    if (level().random.nextFloat() <= perc) {
@@ -434,4 +435,19 @@ public class EntityBlast extends Entity implements TraceableEntity {
 
     }
 
+    // 1.21.4: Entity.hurtServer became abstract (Entity.hurt is now final), so
+    // every concrete
+    // entity must supply its own damage entry point. This reproduces the 1.21.1
+    // inherited
+    // default verbatim: mark the entity as hurt unless the source cannot hurt it at
+    // all, and
+    // never consume the hit -- these are non-living projectiles with no health
+    // pool.
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+	if (!this.isInvulnerableToBase(source)) {
+	    this.markHurt();
+	}
+	return false;
+    }
 }

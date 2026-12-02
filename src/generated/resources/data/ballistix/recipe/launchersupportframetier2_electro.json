@@ -8,12 +8,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "S": {
-      "tag": "c:ingots/steel"
-    },
-    "V": {
-      "item": "ballistix:launchersupportframetier1"
-    }
+    "S": "#c:ingots/steel",
+    "V": "ballistix:launchersupportframetier1"
   },
   "pattern": [
     "S S",

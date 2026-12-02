@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "tag": "minecraft:arrows"
-    },
-    "R": {
-      "item": "ballistix:repulsive"
-    }
+    "A": "#minecraft:arrows",
+    "R": "ballistix:repulsive"
   },
   "pattern": [
     "AAA",

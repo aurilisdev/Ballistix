@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "item": "ballistix:attractive"
-    },
-    "P": {
-      "tag": "c:ender_pearls"
-    },
-    "S": {
-      "tag": "c:end_stones"
-    }
+    "A": "ballistix:attractive",
+    "P": "#c:ender_pearls",
+    "S": "#c:end_stones"
   },
   "pattern": [
     "SPS",

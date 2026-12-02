@@ -17,9 +17,12 @@ import ballistix.registers.BallistixDataComponentTypes;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -47,11 +50,11 @@ public class ItemTracker extends ItemElectric {
 
     public static final double USAGE = 150;
 
-    public ItemTracker() {
+    public ItemTracker(ResourceLocation id) {
 	super((ElectricItemProperties) new ElectricItemProperties().capacity(1666666.66667)
 		.receive(TransferPack.joulesVoltage(1666666.66667 / (120.0 * 20.0), 120))
-		.extract(TransferPack.joulesVoltage(1666666.66667 / (120.0 * 20.0), 120)).stacksTo(1),
-		BallistixCreativeTabs.MAIN, item -> Items.AIR);
+		.extract(TransferPack.joulesVoltage(1666666.66667 / (120.0 * 20.0), 120)).stacksTo(1)
+		.setId(ResourceKey.create(Registries.ITEM, id)), BallistixCreativeTabs.MAIN, item -> Items.AIR);
     }
 
     @Override
@@ -218,7 +221,7 @@ public class ItemTracker extends ItemElectric {
 	    extractPower(stack, USAGE, false);
 	}
 
-	return InteractionResult.sidedSuccess(player.level().isClientSide);
+	return player.level().isClientSide ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
     }
 
     @SubscribeEvent

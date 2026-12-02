@@ -22,9 +22,9 @@ import ballistix.Ballistix;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.CompiledShaderProgram;
+import net.minecraft.client.renderer.CoreShaders;
 import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -77,7 +77,8 @@ public class BlastParticleRenderer {
 
 	// Fabulous composites particles by depth, whereas Fast and Fancy draw clouds
 	// into the main target first.
-	boolean fabulous = event.getLevelRenderer().getParticlesTarget() != null;
+	// A frame-graph target cannot be queried from unrelated passes (e.g. sky).
+	boolean fabulous = Minecraft.useShaderTransparency();
 	Stage stage = fabulous ? Stage.AFTER_PARTICLES : Stage.AFTER_WEATHER;
 	if (event.getStage() != stage)
 	    return;
@@ -111,11 +112,13 @@ public class BlastParticleRenderer {
     }
 
     private static void draw(MeshData mesh, LightTexture lightTexture, boolean fabulous) {
-	ShaderInstance previousShader = RenderSystem.getShader();
+	CompiledShaderProgram previousShader = RenderSystem.getShader();
 	int previousTexture = RenderSystem.getShaderTexture(0);
 	int previousLightTexture = RenderSystem.getShaderTexture(2);
 	lightTexture.turnOnLightLayer();
-	RenderSystem.setShader(GameRenderer::getParticleShader);
+	// 1.21.4: GameRenderer.getParticleShader is gone; CoreShaders.PARTICLE is the
+	// same minecraft:core/particle program on DefaultVertexFormat.PARTICLE.
+	RenderSystem.setShader(CoreShaders.PARTICLE);
 	RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_PARTICLES);
 	RenderSystem.enableBlend();
 	if (fabulous) {
@@ -138,7 +141,8 @@ public class BlastParticleRenderer {
 	    lightTexture.turnOffLightLayer();
 	    RenderSystem.setShaderTexture(2, previousLightTexture);
 	    RenderSystem.setShaderTexture(0, previousTexture);
-	    RenderSystem.setShader(() -> previousShader);
+	    if (previousShader != null)
+		RenderSystem.setShader(previousShader);
 	}
     }
 }

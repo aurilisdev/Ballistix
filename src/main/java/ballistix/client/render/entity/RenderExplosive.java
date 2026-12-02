@@ -8,22 +8,45 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.block.state.BlockState;
 import voltaic.prefab.utilities.math.MathUtils;
 
-public class RenderExplosive extends EntityRenderer<EntityExplosive> {
+public class RenderExplosive extends EntityRenderer<EntityExplosive, RenderExplosive.RenderExplosiveState> {
+
+    /**
+     * 1.21.4 render states are reused per renderer, so holding the entity here
+     * retains at most one entity per renderer instance and is refreshed on every
+     * extraction.
+     */
+    public static class RenderExplosiveState extends EntityRenderState {
+	public EntityExplosive entity;
+    }
+
     public RenderExplosive(Context renderManagerIn) {
 	super(renderManagerIn);
 	shadowRadius = 0.5F;
     }
 
     @Override
-    public void render(EntityExplosive entityIn, float entityYaw, float partialTicks, PoseStack matrixStackIn,
-	    MultiBufferSource bufferIn, int packedLightIn) {
+    public RenderExplosiveState createRenderState() {
+	return new RenderExplosiveState();
+    }
+
+    @Override
+    public void extractRenderState(EntityExplosive entity, RenderExplosiveState state, float partialTick) {
+	super.extractRenderState(entity, state, partialTick);
+	state.entity = entity;
+	state.partialTick = partialTick;
+    }
+
+    @Override
+    public void render(RenderExplosiveState state, PoseStack matrixStackIn, MultiBufferSource bufferIn,
+	    int packedLightIn) {
+	EntityExplosive entityIn = state.entity;
+	float partialTicks = state.partialTick;
 	IBlast blast = entityIn.getBlastType();
 	if (blast != null) {
 	    matrixStackIn.pushPose();
@@ -46,7 +69,7 @@ public class RenderExplosive extends EntityRenderer<EntityExplosive> {
 		    entityIn.fuse / 5 % 2 == 0);
 	    matrixStackIn.popPose();
 	}
-	super.render(entityIn, entityYaw, partialTicks, matrixStackIn, bufferIn, packedLightIn);
+	super.render(state, matrixStackIn, bufferIn, packedLightIn);
     }
 
     public static void renderTntFlash(BlockState blockStateIn, PoseStack matrixStackIn,
@@ -62,8 +85,8 @@ public class RenderExplosive extends EntityRenderer<EntityExplosive> {
 		combinedLight, i);
     }
 
-    @Override
-    public ResourceLocation getTextureLocation(EntityExplosive entity) {
-	return InventoryMenu.BLOCK_ATLAS;
-    }
+    // 1.21.4: EntityRenderer.getTextureLocation is gone. Explosives are drawn from
+    // their block
+    // model via renderTntFlash, so the block atlas it used to report was never
+    // bound here.
 }

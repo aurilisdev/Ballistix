@@ -4,8 +4,6 @@ import java.util.List;
 
 import javax.annotation.Nullable;
 
-import org.joml.Vector3f;
-
 import ballistix.common.blast.util.Blast;
 import ballistix.common.block.subtype.SubtypeBlast;
 import ballistix.common.settings.BallistixConfig;
@@ -58,9 +56,8 @@ public class BlastContagious extends Blast {
 			boolean add = canSpawnParticle(new BlockPos((int) xPos, (int) yPos, (int) zPos));
 
 			if (add && x * x + y * y + z * z < radius * radius && world.random.nextDouble() < 1 / 10.0) {
-			    Minecraft.getInstance().particleEngine.createParticle(
-				    new DustParticleOptions(new Vector3f(0.5f, 0.4f, 0), 5), xPos, yPos, zPos, 0.0D,
-				    0.0D, 0.0D);
+			    Minecraft.getInstance().particleEngine.createParticle(new DustParticleOptions(0x806600, 5),
+				    xPos, yPos, zPos, 0.0D, 0.0D, 0.0D);
 			}
 		    }
 		}

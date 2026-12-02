@@ -194,13 +194,19 @@ public class ScreenLaserTurret extends ScreenPlayerWhitelistTurret<ContainerLase
 
 		graphics.fill(x, y, x + 156, y + 12, Color.TEXT_GRAY.color());
 
-		VertexConsumer vertex = graphics.bufferSource().getBuffer(RenderType.gui());
-
-		Matrix4f matrix4f = graphics.pose().last().pose();
-		vertex.addVertex(matrix4f, x + 1, y + 1, 0).setColor(start.color());
-		vertex.addVertex(matrix4f, x + 1, y + 11, 0).setColor(start.color());
-		vertex.addVertex(matrix4f, x + maxX, y + 11, 0).setColor(end.color());
-		vertex.addVertex(matrix4f, x + maxX, y + 1, 0).setColor(end.color());
+		// 1.21.4 removed GuiGraphics.bufferSource(); drawSpecial hands out the same GUI
+		// buffer
+		// source and ends the batch afterwards, so the quad renders exactly as before.
+		final Color heatStart = start;
+		final Color heatEnd = end;
+		graphics.drawSpecial(source -> {
+		    VertexConsumer vertex = source.getBuffer(RenderType.gui());
+		    Matrix4f matrix4f = graphics.pose().last().pose();
+		    vertex.addVertex(matrix4f, x + 1, y + 1, 0).setColor(heatStart.color());
+		    vertex.addVertex(matrix4f, x + 1, y + 11, 0).setColor(heatStart.color());
+		    vertex.addVertex(matrix4f, x + maxX, y + 11, 0).setColor(heatEnd.color());
+		    vertex.addVertex(matrix4f, x + maxX, y + 1, 0).setColor(heatEnd.color());
+		});
 	    });
 
 	    // graphics.fillGradient(x + 1, y + 1, x + maxX, y + 11, start.color(),

@@ -74,12 +74,12 @@ public class BlastEnder extends Blast implements IHasCustomRender {
 		ServerLevel overworld = ServerLifecycleHooks.getCurrentServer().getLevel(Level.OVERWORLD);
 		if (overworld != null)
 		    entity.teleportTo(overworld, entity.getX(), entity.getY(), entity.getZ(), Collections.emptySet(),
-			    entity.getYRot(), entity.getXRot());
+			    entity.getYRot(), entity.getXRot(), false);
 	    } else {
 		ServerLevel end = ServerLifecycleHooks.getCurrentServer().getLevel(Level.END);
 		if (end != null)
 		    entity.teleportTo(end, entity.getX(), entity.getY(), entity.getZ(), Collections.emptySet(),
-			    entity.getYRot(), entity.getXRot());
+			    entity.getYRot(), entity.getXRot(), false);
 	    }
 
 	}

@@ -6,6 +6,7 @@
     128
   ],
   "textures": {
+    "all": "ballistix:block/explosive/shrapnel",
     "0": "ballistix:block/explosive/shrapnel",
     "particle": "ballistix:block/explosive/shrapnel"
   },

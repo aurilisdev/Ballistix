@@ -11,15 +11,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": {
-      "tag": "c:ingots/gold"
-    },
-    "S": {
-      "tag": "c:ingots/iron"
-    },
-    "W": {
-      "tag": "c:ingots/copper"
-    }
+    "C": "#c:ingots/gold",
+    "S": "#c:ingots/iron",
+    "W": "#c:ingots/copper"
   },
   "pattern": [
     "SWS",

@@ -33,7 +33,8 @@ public class RenderRailgunTurret extends AbstractTileRenderer<TileTurretRailgun>
 	if (level == null)
 	    return;
 
-	BakedModel model = getModel(BallistixClientRegister.MODEL_RAILGUNTURRET_BALLJOINT);
+	BakedModel model = BallistixClientRegister
+		.standaloneModel(BallistixClientRegister.MODEL_RAILGUNTURRET_BALLJOINT);
 
 	Vec3 rotVec = tileEntityIn.turretRotation.getValue();
 
@@ -63,7 +64,7 @@ public class RenderRailgunTurret extends AbstractTileRenderer<TileTurretRailgun>
 	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg(0, (float) -yRot, elevRot));
 	matrixStackIn.translate(-0.5, -0.8125, -0.5);
 
-	model = getModel(BallistixClientRegister.MODEL_RAILGUNTURRET_HEAD);
+	model = BallistixClientRegister.standaloneModel(BallistixClientRegister.MODEL_RAILGUNTURRET_HEAD);
 
 	Minecraft.getInstance().getBlockRenderer().getModelRenderer().tesselateBlock(level, model,
 		tileEntityIn.getBlockState(), tileEntityIn.getBlockPos(), matrixStackIn,

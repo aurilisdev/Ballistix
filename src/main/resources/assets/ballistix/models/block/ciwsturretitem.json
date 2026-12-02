@@ -6,6 +6,7 @@
     64
   ],
   "textures": {
+    "all": "ballistix:block/model/ciwsturret",
     "0": "ballistix:block/model/ciwsturret",
     "particle": "voltaic:block/steelcasing"
   },

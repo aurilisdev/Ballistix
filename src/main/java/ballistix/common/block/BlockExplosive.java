@@ -10,11 +10,15 @@ import ballistix.prefab.utils.BallistixTextUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -32,6 +36,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -41,9 +46,9 @@ public class BlockExplosive extends Block {
 
     public final IBlast explosive;
 
-    public BlockExplosive(IBlast explosive) {
-	super(Properties.ofFullCopy(Blocks.TNT).instabreak().sound(SoundType.GRASS).noOcclusion()
-		.isRedstoneConductor((a, b, c) -> false));
+    public BlockExplosive(IBlast explosive, ResourceLocation id) {
+	super(Properties.ofFullCopy(Blocks.TNT).setId(ResourceKey.create(Registries.BLOCK, id)).instabreak()
+		.sound(SoundType.GRASS).noOcclusion().isRedstoneConductor((a, b, c) -> false));
 	this.explosive = explosive;
     }
 
@@ -76,8 +81,8 @@ public class BlockExplosive extends Block {
     }
 
     @Override
-    public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, BlockPos fromPos,
-	    boolean isMoving) {
+    public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn,
+	    @Nullable Orientation fromPos, boolean isMoving) {
 	if (worldIn.hasNeighborSignal(pos)) {
 	    onCaughtFire(state, worldIn, pos, null, null);
 	    worldIn.removeBlock(pos, false);
@@ -86,7 +91,7 @@ public class BlockExplosive extends Block {
     }
 
     @Override
-    public void wasExploded(Level worldIn, BlockPos pos, Explosion explosionIn) {
+    public void wasExploded(ServerLevel worldIn, BlockPos pos, Explosion explosionIn) {
 	if (!worldIn.isClientSide) {
 	    Entity owner = explosionIn.getIndirectSourceEntity();
 	    if (owner == null) {
@@ -111,8 +116,8 @@ public class BlockExplosive extends Block {
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
-	    Player player, InteractionHand hand, BlockHitResult hitResult) {
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+	    InteractionHand hand, BlockHitResult hitResult) {
 	ItemStack itemstack = player.getItemInHand(hand);
 	Item item = itemstack.getItem();
 	if (item != Items.FLINT_AND_STEEL && item != Items.FIRE_CHARGE) {
@@ -128,7 +133,7 @@ public class BlockExplosive extends Block {
 		itemstack.shrink(1);
 	    }
 	}
-	return ItemInteractionResult.sidedSuccess(level.isClientSide);
+	return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.CONSUME);
     }
 
     @Override

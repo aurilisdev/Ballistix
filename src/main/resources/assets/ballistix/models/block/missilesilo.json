@@ -7,6 +7,7 @@
   ],
   "render_type": "minecraft:cutout",
   "textures": {
+    "all": "ballistix:block/model/missilesilo",
     "0": "ballistix:block/model/missilesilo",
     "particle": "electrodynamics:block/steelcasing"
   },

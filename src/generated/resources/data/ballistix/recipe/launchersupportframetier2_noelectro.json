@@ -11,12 +11,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "S": {
-      "tag": "c:ingots/iron"
-    },
-    "V": {
-      "item": "ballistix:launchersupportframetier1"
-    }
+    "S": "#c:ingots/iron",
+    "V": "ballistix:launchersupportframetier1"
   },
   "pattern": [
     "S S",

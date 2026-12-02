@@ -6,6 +6,7 @@
     128
   ],
   "textures": {
+    "all": "ballistix:block/explosive/antimatter",
     "0": "ballistix:block/explosive/antimatter",
     "particle": "ballistix:block/explosive/antimatter"
   },

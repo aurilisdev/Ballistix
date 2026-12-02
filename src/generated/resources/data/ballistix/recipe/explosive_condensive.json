@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "R": {
-      "tag": "c:dusts/redstone"
-    },
-    "T": {
-      "item": "minecraft:tnt"
-    }
+    "R": "#c:dusts/redstone",
+    "T": "minecraft:tnt"
   },
   "pattern": [
     "TRT"

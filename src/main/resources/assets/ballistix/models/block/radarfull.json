@@ -6,6 +6,7 @@
     64
   ],
   "textures": {
+    "all": "ballistix:block/model/radar",
     "0": "ballistix:block/model/radar",
     "particle": "voltaic:block/steelcasing"
   },

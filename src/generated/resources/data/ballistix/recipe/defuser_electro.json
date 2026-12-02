@@ -8,18 +8,10 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "electrodynamics:battery"
-    },
-    "C": {
-      "tag": "c:circuits/basic"
-    },
-    "S": {
-      "item": "minecraft:shears"
-    },
-    "W": {
-      "item": "electrodynamics:wirecopper"
-    }
+    "B": "electrodynamics:battery",
+    "C": "#c:circuits/basic",
+    "S": "minecraft:shears",
+    "W": "electrodynamics:wirecopper"
   },
   "pattern": [
     "W  ",

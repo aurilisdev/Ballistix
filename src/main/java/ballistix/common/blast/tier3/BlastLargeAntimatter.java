@@ -20,18 +20,17 @@ import ballistix.registers.BallistixSounds;
 import modularforcefields.common.world.FortronFieldData;
 import modularforcefields.common.world.FortronProtectionRegion;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Explosion.BlockInteraction;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerExplosion;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -74,11 +73,11 @@ public class BlastLargeAntimatter extends BlastLasting implements IHasCustomRend
 	if (world.isClientSide || !thread.isComplete) {
 	    return false;
 	}
-	Explosion ex = new Explosion(world, blastEntity, world.damageSources().explosion(blastEntity, owner), null,
-		position.getX(), position.getY(), position.getZ(),
+	ServerExplosion ex = new ServerExplosion((ServerLevel) world, blastEntity,
+		world.damageSources().explosion(blastEntity, owner), null,
+		new Vec3(position.getX(), position.getY(), position.getZ()),
 		(float) BallistixConfig.INSTANCE.EXPLOSIVE_LARGEANTIMATTER_RADIUS.getAsDouble(), false,
-		BlockInteraction.DESTROY, ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER,
-		SoundEvents.GENERIC_EXPLODE);
+		BlockInteraction.DESTROY);
 	if (pertick == -1) {
 	    hasStarted = true;
 
@@ -129,7 +128,7 @@ public class BlastLargeAntimatter extends BlastLasting implements IHasCustomRend
 	    if (!state.isAir() && state.getDestroySpeed(world, p) >= 0) {
 
 		if (canBreakBlockState(world, state, p, owner)) {
-		    block.wasExploded(world, p, ex);
+		    block.wasExploded((ServerLevel) world, p, ex);
 		    if (world.setBlock(p, Blocks.AIR.defaultBlockState(),
 			    Block.UPDATE_NEIGHBORS | Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS))
 			recordCraterRemoval(p, state);

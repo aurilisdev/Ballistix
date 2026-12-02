@@ -4,15 +4,17 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import ballistix.common.entity.EntityMinecart;
-import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.MinecartModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.MinecartRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.vehicle.MinecartBehavior;
+import net.minecraft.world.entity.vehicle.OldMinecartBehavior;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -20,20 +22,65 @@ import voltaic.Voltaic;
 import voltaic.prefab.utilities.math.Color;
 import voltaic.prefab.utilities.math.MathUtils;
 
-public class RenderMinecart extends EntityRenderer<EntityMinecart> {
+public class RenderMinecart extends EntityRenderer<EntityMinecart, RenderMinecart.RenderMinecartState> {
     private static final ResourceLocation MINECART_LOCATION = Voltaic.vanillarl("textures/entity/minecart.png");
-    protected final EntityModel<EntityMinecart> model;
+    protected final MinecartModel model;
+
+    /**
+     * Carries the minecart itself plus the position on the rail resolved from its
+     * behavior. 1.21.1 exposed EntityMinecart.getPos/getPosOffs; 1.21.4 moved those
+     * to OldMinecartBehavior, so they are resolved here instead.
+     */
+    public static class RenderMinecartState extends MinecartRenderState {
+	public EntityMinecart entity;
+	public float yaw;
+	public float pitch;
+	public Vec3 posOnRail;
+	public Vec3 frontPos;
+	public Vec3 backPos;
+	public boolean hasRailPosition;
+    }
 
     public RenderMinecart(EntityRendererProvider.Context context) {
 	super(context);
 	shadowRadius = 0.7F;
-	model = new MinecartModel<>(context.bakeLayer(ModelLayers.MINECART));
+	model = new MinecartModel(context.bakeLayer(ModelLayers.MINECART));
     }
 
     @Override
-    public void render(EntityMinecart entity, float yaw, float partial, PoseStack stack, MultiBufferSource source,
-	    int light) {
-	super.render(entity, yaw, partial, stack, source, light);
+    public RenderMinecartState createRenderState() {
+	return new RenderMinecartState();
+    }
+
+    @Override
+    public void extractRenderState(EntityMinecart entity, RenderMinecartState state, float partial) {
+	super.extractRenderState(entity, state, partial);
+	state.entity = entity;
+	// 1.21.1 received the interpolated body yaw as a render parameter;
+	// EntityMinecart has no
+	// yHeadRotO (that field is on LivingEntity), so read the interpolated body yaw
+	// directly.
+	state.yaw = entity.getYRot(partial);
+	state.pitch = Mth.lerp(partial, entity.xRotO, entity.getXRot());
+	double d0 = Mth.lerp(partial, entity.xOld, entity.getX());
+	double d1 = Mth.lerp(partial, entity.yOld, entity.getY());
+	double d2 = Mth.lerp(partial, entity.zOld, entity.getZ());
+	state.posOnRail = getPos(entity, d0, d1, d2);
+	state.hasRailPosition = state.posOnRail != null;
+	if (state.hasRailPosition) {
+	    Vec3 front = getPosOffs(entity, d0, d1, d2, 0.3F);
+	    Vec3 back = getPosOffs(entity, d0, d1, d2, -0.3F);
+	    state.frontPos = front == null ? state.posOnRail : front;
+	    state.backPos = back == null ? state.posOnRail : back;
+	}
+    }
+
+    @Override
+    public void render(RenderMinecartState state, PoseStack stack, MultiBufferSource source, int light) {
+	EntityMinecart entity = state.entity;
+	float yaw = state.yaw;
+	float partial = state.partialTick;
+	super.render(state, stack, source, light);
 	stack.pushPose();
 	long i = entity.getId() * 493286711L;
 	i = i * i * 4392167121L + i * 98761L;
@@ -44,18 +91,11 @@ public class RenderMinecart extends EntityRenderer<EntityMinecart> {
 	double d0 = Mth.lerp(partial, entity.xOld, entity.getX());
 	double d1 = Mth.lerp(partial, entity.yOld, entity.getY());
 	double d2 = Mth.lerp(partial, entity.zOld, entity.getZ());
-	Vec3 vec3 = entity.getPos(d0, d1, d2);
-	float f3 = Mth.lerp(partial, entity.xRotO, entity.getXRot());
-	if (vec3 != null) {
-	    Vec3 vec31 = entity.getPosOffs(d0, d1, d2, 0.3F);
-	    Vec3 vec32 = entity.getPosOffs(d0, d1, d2, -0.3F);
-	    if (vec31 == null) {
-		vec31 = vec3;
-	    }
-
-	    if (vec32 == null) {
-		vec32 = vec3;
-	    }
+	Vec3 vec3 = state.posOnRail;
+	float f3 = state.pitch;
+	if (state.hasRailPosition) {
+	    Vec3 vec31 = state.frontPos;
+	    Vec3 vec32 = state.backPos;
 
 	    stack.translate(vec3.x - d0, (vec31.y + vec32.y) / 2.0D - d1, vec3.z - d2);
 	    Vec3 vec33 = vec32.add(-vec31.x, -vec31.y, -vec31.z);
@@ -101,15 +141,10 @@ public class RenderMinecart extends EntityRenderer<EntityMinecart> {
 	}
 
 	stack.scale(-1.0F, -1.0F, 1.0F);
-	model.setupAnim(entity, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
-	VertexConsumer vertexconsumer = source.getBuffer(model.renderType(getTextureLocation(entity)));
+	model.setupAnim(state);
+	VertexConsumer vertexconsumer = source.getBuffer(model.renderType(MINECART_LOCATION));
 	model.renderToBuffer(stack, vertexconsumer, light, OverlayTexture.NO_OVERLAY, Color.WHITE.color());
 	stack.popPose();
-    }
-
-    @Override
-    public ResourceLocation getTextureLocation(EntityMinecart entity) {
-	return MINECART_LOCATION;
     }
 
     protected void renderMinecartContents(EntityMinecart entity, float p1, BlockState state, PoseStack stack,
@@ -124,5 +159,23 @@ public class RenderMinecart extends EntityRenderer<EntityMinecart> {
 	    stack.scale(f1, f1, f1);
 	}
 	RenderExplosive.renderTntFlash(state, stack, source, p2, i > -1 && i / 5 % 2 == 0);
+    }
+
+    /**
+     * 1.21.1's EntityMinecart.getPos; the rail position moved to
+     * OldMinecartBehavior in 1.21.4.
+     */
+    private static Vec3 getPos(EntityMinecart entity, double x, double y, double z) {
+	MinecartBehavior behavior = entity.getBehavior();
+	return behavior instanceof OldMinecartBehavior old ? old.getPos(x, y, z) : null;
+    }
+
+    /**
+     * 1.21.1's EntityMinecart.getPosOffs; the rail position moved to
+     * OldMinecartBehavior in 1.21.4.
+     */
+    private static Vec3 getPosOffs(EntityMinecart entity, double x, double y, double z, double offs) {
+	MinecartBehavior behavior = entity.getBehavior();
+	return behavior instanceof OldMinecartBehavior old ? old.getPosOffs(x, y, z, offs) : null;
     }
 }

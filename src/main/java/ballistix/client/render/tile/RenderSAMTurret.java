@@ -34,7 +34,7 @@ public class RenderSAMTurret extends AbstractTileRenderer<TileTurretSAM> {
 	if (level == null)
 	    return;
 
-	BakedModel model = getModel(BallistixClientRegister.MODEL_SAMTURRET_BALLJOINT);
+	BakedModel model = BallistixClientRegister.standaloneModel(BallistixClientRegister.MODEL_SAMTURRET_BALLJOINT);
 
 	Vec3 rotVec = tileEntityIn.turretRotation.getValue();
 
@@ -64,7 +64,7 @@ public class RenderSAMTurret extends AbstractTileRenderer<TileTurretSAM> {
 	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg(0, (float) -yRot, elevRot));
 	matrixStackIn.translate(-0.5, -0.8125, -0.5);
 
-	model = getModel(BallistixClientRegister.MODEL_SAMTURRET_RAIL);
+	model = BallistixClientRegister.standaloneModel(BallistixClientRegister.MODEL_SAMTURRET_RAIL);
 
 	Minecraft.getInstance().getBlockRenderer().getModelRenderer().tesselateBlock(level, model,
 		tileEntityIn.getBlockState(), tileEntityIn.getBlockPos(), matrixStackIn,
@@ -91,7 +91,7 @@ public class RenderSAMTurret extends AbstractTileRenderer<TileTurretSAM> {
 									   // 0.5, pi/2 = 0.69, 0.41, 0.5 I fucking
 									   // hate rotating models in this game
 
-	model = getModel(BallistixClientRegister.MODEL_AAMISSILE);
+	model = BallistixClientRegister.standaloneModel(BallistixClientRegister.MODEL_AAMISSILE);
 	Minecraft.getInstance().getBlockRenderer().getModelRenderer().tesselateBlock(level, model,
 		tileEntityIn.getBlockState(), tileEntityIn.getBlockPos(), matrixStackIn,
 		bufferIn.getBuffer(RenderType.solid()), false, level.random, new Random().nextLong(), 0);

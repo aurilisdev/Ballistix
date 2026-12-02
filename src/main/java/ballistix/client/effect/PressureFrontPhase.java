@@ -2,12 +2,12 @@ package ballistix.client.effect;
 
 import ballistix.client.effect.particle.ParticleKind;
 import ballistix.client.shake.CameraShakeManager;
+import ballistix.prefab.utils.BallistixColors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.util.FastColor.ARGB32;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -72,14 +72,14 @@ public class PressureFrontPhase extends BlastPhase {
 	    if (!level.hasChunk(x >> 4, z >> 4))
 		continue;
 	    int surface = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-	    if (surface <= level.getMinBuildHeight() || Math.abs(surface - origin.y) > 12 + core * 2.3)
+	    if (surface <= level.getMinY() || Math.abs(surface - origin.y) > 12 + core * 2.3)
 		continue;
 
 	    float size = (0.8f + random.nextFloat() * 1.1f) * (0.65f + core * 0.115f);
 	    double push = (0.08 + random.nextDouble() * 0.15) * (1 + core * 0.06);
 	    Vec3 pos = new Vec3(x + 0.5, surface + size * 0.20, z + 0.5);
 	    Vec3 velocity = new Vec3(dirX * push, 0.045 + random.nextDouble() * 0.18, dirZ * push);
-	    int color = ARGB32.lerp(random.nextFloat() * 0.35f, palette.dust(), palette.smoke());
+	    int color = BallistixColors.lerp(random.nextFloat() * 0.35f, palette.dust(), palette.smoke());
 	    puff(ParticleKind.DUST, pos, velocity, size, lifetime(38 + random.nextInt(50)), color, palette.dust());
 	    if (age <= BLOCK_CHIP_MAX_AGE && i % BLOCK_CHIP_EVERY == 0 && hasFineDetail())
 		emitBlockChip(new BlockPos(x, surface - 1, z), pos, dirX * push, dirZ * push);
@@ -91,7 +91,7 @@ public class PressureFrontPhase extends BlastPhase {
 	if (state.isAir() || !state.getFluidState().isEmpty())
 	    return;
 	Particle chip = Minecraft.getInstance().particleEngine.createParticle(
-		new BlockParticleOption(ParticleTypes.BLOCK, state).setPos(ground), pos.x, pos.y, pos.z, pushX * 1.8,
+		new BlockParticleOption(ParticleTypes.BLOCK, state, ground), pos.x, pos.y, pos.z, pushX * 1.8,
 		0.65 + random.nextDouble() * 0.9, pushZ * 1.8);
 	if (chip != null)
 	    chip.scale(1.8f + core * 0.075f);

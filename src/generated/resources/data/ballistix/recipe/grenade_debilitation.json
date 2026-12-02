@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "ballistix:debilitation"
-    },
-    {
-      "tag": "c:gunpowders"
-    },
-    {
-      "tag": "c:strings"
-    }
+    "ballistix:debilitation",
+    "#c:gunpowders",
+    "#c:strings"
   ],
   "result": {
     "count": 1,

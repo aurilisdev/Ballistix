@@ -11,21 +11,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": {
-      "tag": "c:ingots/copper"
-    },
-    "D": {
-      "tag": "c:gems/diamond"
-    },
-    "G": {
-      "tag": "c:glass_blocks"
-    },
-    "M": {
-      "tag": "c:storage_blocks/redstone"
-    },
-    "P": {
-      "tag": "c:ingots/iron"
-    }
+    "C": "#c:ingots/copper",
+    "D": "#c:gems/diamond",
+    "G": "#c:glass_blocks",
+    "M": "#c:storage_blocks/redstone",
+    "P": "#c:ingots/iron"
   },
   "pattern": [
     "GDG",

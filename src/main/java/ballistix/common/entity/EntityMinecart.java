@@ -29,6 +29,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
@@ -79,10 +80,12 @@ public class EntityMinecart extends AbstractMinecart implements IDefusable, Trac
 	super(type, worldIn);
     }
 
-    @Override
-    public Type getMinecartType() {
-	return Type.TNT;
-    }
+    // 1.21.4: AbstractMinecart.Type and its getMinecartType() hook are both gone.
+    // This cart
+    // was unconditionally a TNT-type minecart and nothing in Ballistix read the
+    // value, so
+    // there is no behaviour to preserve here; vanilla models the same cart with
+    // MinecartTNT.
 
     public EntityMinecart(Level worldIn, @Nullable Entity owner) {
 	this(BallistixEntities.ENTITY_MINECART.get(), worldIn);
@@ -136,28 +139,41 @@ public class EntityMinecart extends AbstractMinecart implements IDefusable, Trac
 	}
     }
 
+    // 1.21.4: Entity.hurt(DamageSource, float) is final and now delegates to the
+    // abstract
+    // hurtServer(ServerLevel, DamageSource, float). This mirrors vanilla
+    // MinecartTNT.
     @Override
-    public boolean hurt(DamageSource source, float damage) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
 	Entity entity = source.getDirectEntity();
 	if (entity instanceof AbstractArrow abstractarrow) {
 	    if (abstractarrow.isOnFire()) {
 		explode(abstractarrow.getDeltaMovement().lengthSqr());
 	    }
 	}
-	return super.hurt(source, damage);
+	return super.hurtServer(level, source, damage);
     }
 
     @Override
-    public void destroy(DamageSource source) {
+    public void destroy(ServerLevel level, DamageSource source) {
 	double d0 = getDeltaMovement().horizontalDistanceSqr();
 
 	if (!source.is(DamageTypeTags.IS_FIRE) && !source.is(DamageTypeTags.IS_EXPLOSION) && d0 < 0.01F) {
-	    super.destroy(source);
+	    super.destroy(level, source);
 
 	} else if (fuse < 0) {
 	    primeFuse();
 	    fuse = random.nextInt(20) + random.nextInt(20);
 	}
+    }
+
+    // 1.21.4: AbstractMinecart.getPickResult() became abstract (it used to switch
+    // on the
+    // removed Type enum). This cart always dropped/represented as a minecart of its
+    // blast.
+    @Override
+    public ItemStack getPickResult() {
+	return new ItemStack(getDropItem());
     }
 
     protected void explode(double val) {

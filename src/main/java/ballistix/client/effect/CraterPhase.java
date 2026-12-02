@@ -3,8 +3,8 @@ package ballistix.client.effect;
 import javax.annotation.Nullable;
 
 import ballistix.client.effect.particle.ParticleKind;
+import ballistix.prefab.utils.BallistixColors;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.FastColor.ARGB32;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.Vec3;
@@ -163,7 +163,7 @@ public abstract class CraterPhase extends BlastPhase {
 	    rise = Math.min(rise, Math.max(0, spot.ceiling() - spot.pos().y - spot.size() * 1.9) * 0.02);
 	    Vec3 drift = driftAt(spot, rise);
 	    int dust = dustColorAt(spot);
-	    int color = ARGB32.lerp(random.nextFloat() * 0.45f, dust, palette.smoke());
+	    int color = BallistixColors.lerp(random.nextFloat() * 0.45f, dust, palette.smoke());
 	    int life = serverReported ? 220 + random.nextInt(141) : 90 + random.nextInt(76);
 	    puff(smoke ? ParticleKind.SMOKE : ParticleKind.DUST, spot.pos(), drift, spot.size(), life, color, dust)
 		    .minBlockLight(MIN_BLOCK_LIGHT);
@@ -187,7 +187,8 @@ public abstract class CraterPhase extends BlastPhase {
 	    if (!serverReported)
 		return dust;
 	    MapColor groundColor = level.getBlockState(spot.block()).getMapColor(level, spot.block());
-	    return groundColor == MapColor.NONE ? dust : ARGB32.lerp(0.25f, dust, 0xFF000000 | groundColor.col);
+	    return groundColor == MapColor.NONE ? dust
+		    : BallistixColors.lerp(0.25f, dust, 0xFF000000 | groundColor.col);
 	}
 
 	/**
@@ -209,7 +210,7 @@ public abstract class CraterPhase extends BlastPhase {
 		double fraction = (layer + random.nextDouble()) / LIFT_LAYERS;
 		Vec3 pos = floor.add(0, rise * fraction, 0);
 		float size = spot.size() * (1 + 0.55f * (float) fraction);
-		int tint = ARGB32.lerp((float) fraction * 0.7f, color, palette.smoke());
+		int tint = BallistixColors.lerp((float) fraction * 0.7f, color, palette.smoke());
 		double loftRise = Math.min(0.08 * scale, Math.max(0, spot.ceiling() - pos.y - size * 1.65) * 0.02);
 		puff(ParticleKind.SMOKE, pos, drift.add(0, loftRise, 0), size, 112 + random.nextInt(69), tint,
 			palette.smoke()).minBlockLight(MIN_BLOCK_LIGHT);

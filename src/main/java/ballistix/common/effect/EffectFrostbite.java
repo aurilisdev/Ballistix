@@ -1,6 +1,7 @@
 package ballistix.common.effect;
 
 import ballistix.registers.BallistixDamageTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
@@ -25,7 +26,7 @@ public class EffectFrostbite extends MobEffect {
     }
 
     @Override
-    public boolean applyEffectTick(LivingEntity livingEntity, int amplifier) {
+    public boolean applyEffectTick(ServerLevel level, LivingEntity livingEntity, int amplifier) {
 	livingEntity.hurt(livingEntity.damageSources().source(BallistixDamageTypes.FROSTBITE),
 		(float) (Math.pow(amplifier, 1.3) + 1));
 	return true;

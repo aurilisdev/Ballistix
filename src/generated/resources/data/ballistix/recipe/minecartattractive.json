@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "minecraft:minecart"
-    },
-    {
-      "item": "ballistix:attractive"
-    }
+    "minecraft:minecart",
+    "ballistix:attractive"
   ],
   "result": {
     "count": 1,

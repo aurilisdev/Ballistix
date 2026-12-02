@@ -8,21 +8,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "item": "electrodynamics:battery"
-    },
-    "B": {
-      "item": "minecraft:stone_button"
-    },
-    "C": {
-      "tag": "c:circuits/basic"
-    },
-    "G": {
-      "tag": "c:glass_blocks"
-    },
-    "S": {
-      "tag": "c:ingots/steel"
-    }
+    "A": "electrodynamics:battery",
+    "B": "minecraft:stone_button",
+    "C": "#c:circuits/basic",
+    "G": "#c:glass_blocks",
+    "S": "#c:ingots/steel"
   },
   "pattern": [
     "GCS",

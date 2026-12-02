@@ -11,12 +11,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "G": {
-      "tag": "c:gunpowders"
-    },
-    "P": {
-      "tag": "c:ingots/copper"
-    }
+    "G": "#c:gunpowders",
+    "P": "#c:ingots/copper"
   },
   "pattern": [
     " P ",

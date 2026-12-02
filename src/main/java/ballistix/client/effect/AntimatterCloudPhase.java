@@ -3,7 +3,7 @@ package ballistix.client.effect;
 import javax.annotation.Nullable;
 
 import ballistix.client.effect.particle.ParticleKind;
-import net.minecraft.util.FastColor.ARGB32;
+import ballistix.prefab.utils.BallistixColors;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
@@ -52,7 +52,7 @@ public class AntimatterCloudPhase extends BlastPhase {
 	    Vec3 pos = centre.add(outward.scale(spread * (0.25 + random.nextDouble() * 0.75)));
 	    Vec3 drift = outward.scale(0.11 * scale).add(wind.scale(0.08 * scale)).add(0, 0.06 * scale, 0);
 	    float size = core * (0.11f + random.nextFloat() * 0.14f);
-	    int color = ARGB32.lerp(random.nextFloat() * 0.57f, palette.smoke(), palette.dust());
+	    int color = BallistixColors.lerp(random.nextFloat() * 0.57f, palette.smoke(), palette.dust());
 	    puff(ParticleKind.SMOKE, pos, drift, size, 102 + random.nextInt(75), color, palette.smoke());
 	    if (i % 5 == 0 && random.nextFloat() < density)
 		puff(ParticleKind.GLOW, pos, drift, size * 0.23f, 18 + random.nextInt(27), palette.heat(),

@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "ballistix:chemical"
-    },
-    {
-      "tag": "c:gunpowders"
-    },
-    {
-      "tag": "c:strings"
-    }
+    "ballistix:chemical",
+    "#c:gunpowders",
+    "#c:strings"
   ],
   "result": {
     "count": 1,

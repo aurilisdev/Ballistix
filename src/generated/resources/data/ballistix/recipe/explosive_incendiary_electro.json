@@ -8,15 +8,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "L": {
-      "item": "minecraft:lava_bucket"
-    },
-    "R": {
-      "item": "ballistix:repulsive"
-    },
-    "S": {
-      "tag": "c:dusts/sulfur"
-    }
+    "L": "minecraft:lava_bucket",
+    "R": "ballistix:repulsive",
+    "S": "#c:dusts/sulfur"
   },
   "pattern": [
     "SSS",

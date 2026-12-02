@@ -3,6 +3,7 @@
 	"parent": "block/cube_all",
 	"texture_size": [128, 128],
 	"textures": {
+		"all": "ballistix:block/explosive/emp",
 		"0": "ballistix:block/explosive/emp",
 		"particle": "ballistix:block/explosive/emp"
 	},

@@ -33,7 +33,7 @@ public class RenderCIWSTurret extends AbstractTileRenderer<TileTurretCIWS> {
 	if (level == null)
 	    return;
 
-	BakedModel model = getModel(BallistixClientRegister.MODEL_CIWSTURRET_BALLJOINT);
+	BakedModel model = BallistixClientRegister.standaloneModel(BallistixClientRegister.MODEL_CIWSTURRET_BALLJOINT);
 
 	Vec3 rotVec = tileEntityIn.turretRotation.getValue();
 
@@ -63,7 +63,7 @@ public class RenderCIWSTurret extends AbstractTileRenderer<TileTurretCIWS> {
 	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg(0, (float) -yRot, elevRot));
 	matrixStackIn.translate(-0.5, -0.8125, -0.5);
 
-	model = getModel(BallistixClientRegister.MODEL_CIWSTURRET_HEAD);
+	model = BallistixClientRegister.standaloneModel(BallistixClientRegister.MODEL_CIWSTURRET_HEAD);
 
 	Minecraft.getInstance().getBlockRenderer().getModelRenderer().tesselateBlock(level, model,
 		tileEntityIn.getBlockState(), tileEntityIn.getBlockPos(), matrixStackIn,
@@ -86,7 +86,7 @@ public class RenderCIWSTurret extends AbstractTileRenderer<TileTurretCIWS> {
 	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg(rotation, 0, 0));
 	matrixStackIn.translate(-0.5, -0.84375, -0.5);
 
-	model = getModel(BallistixClientRegister.MODEL_CIWSTURRET_BARREL);
+	model = BallistixClientRegister.standaloneModel(BallistixClientRegister.MODEL_CIWSTURRET_BARREL);
 
 	Minecraft.getInstance().getBlockRenderer().getModelRenderer().tesselateBlock(level, model,
 		tileEntityIn.getBlockState(), tileEntityIn.getBlockPos(), matrixStackIn,

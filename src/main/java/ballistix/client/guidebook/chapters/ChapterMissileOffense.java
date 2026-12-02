@@ -66,14 +66,20 @@ public class ChapterMissileOffense extends Chapter {
 	)).setIndentions(1).setSeparateStart());
 	pageData.add(new TextWrapperObject(BallistixTextUtils.guidebook("chapter.missileoffense.l3",
 		//
-		BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.launchercontrolpaneltier1)
-			.getDescription().copy().withStyle(ChatFormatting.BOLD),
+		Component
+			.translatable(BallistixItems.ITEMS_BALLISTIXMACHINE
+				.getValue(SubtypeBallistixMachine.launchercontrolpaneltier1).getDescriptionId())
+			.copy().withStyle(ChatFormatting.BOLD),
 		//
-		BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.launchercontrolpaneltier2)
-			.getDescription().copy().withStyle(ChatFormatting.BOLD),
+		Component
+			.translatable(BallistixItems.ITEMS_BALLISTIXMACHINE
+				.getValue(SubtypeBallistixMachine.launchercontrolpaneltier2).getDescriptionId())
+			.copy().withStyle(ChatFormatting.BOLD),
 		//
-		BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.launchercontrolpaneltier3)
-			.getDescription().copy().withStyle(ChatFormatting.BOLD)
+		Component
+			.translatable(BallistixItems.ITEMS_BALLISTIXMACHINE
+				.getValue(SubtypeBallistixMachine.launchercontrolpaneltier3).getDescriptionId())
+			.copy().withStyle(ChatFormatting.BOLD)
 	//
 	)).setIndentions(1).setSeparateStart());
 	pageData.add(new ImageWrapperObject(0, 0, 0, 0, 150, 75, 150, 79,
@@ -90,18 +96,24 @@ public class ChapterMissileOffense extends Chapter {
 		//
 		BallistixTextUtils.guidebook("chapter.missileoffense.launchplatform"),
 		//
-		BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.launcherplatformtier1)
-			.getDescription().copy().withStyle(ChatFormatting.BOLD),
+		Component
+			.translatable(BallistixItems.ITEMS_BALLISTIXMACHINE
+				.getValue(SubtypeBallistixMachine.launcherplatformtier1).getDescriptionId())
+			.copy().withStyle(ChatFormatting.BOLD),
 		//
 		BallistixConfig.INSTANCE.LAUNCHER_PLATFORM_RANGE_T1.get(),
 		//
-		BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.launcherplatformtier2)
-			.getDescription().copy().withStyle(ChatFormatting.BOLD),
+		Component
+			.translatable(BallistixItems.ITEMS_BALLISTIXMACHINE
+				.getValue(SubtypeBallistixMachine.launcherplatformtier2).getDescriptionId())
+			.copy().withStyle(ChatFormatting.BOLD),
 		//
 		BallistixConfig.INSTANCE.LAUNCHER_PLATFORM_RANGE_T2.get(),
 		//
-		BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.launcherplatformtier3)
-			.getDescription().copy().withStyle(ChatFormatting.BOLD),
+		Component
+			.translatable(BallistixItems.ITEMS_BALLISTIXMACHINE
+				.getValue(SubtypeBallistixMachine.launcherplatformtier3).getDescriptionId())
+			.copy().withStyle(ChatFormatting.BOLD),
 		//
 		BallistixConfig.INSTANCE.LAUNCHER_PLATFORM_RANGE_T3.get()
 	//
@@ -127,18 +139,24 @@ public class ChapterMissileOffense extends Chapter {
 		//
 		Component.literal(BallistixConfig.INSTANCE.LAUNCH_PLATFORM_DEFAULT_INACCURACY.get() + ""),
 		//
-		BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.launchersupportframetier1)
-			.getDescription().copy().withStyle(ChatFormatting.BOLD),
+		Component
+			.translatable(BallistixItems.ITEMS_BALLISTIXMACHINE
+				.getValue(SubtypeBallistixMachine.launchersupportframetier1).getDescriptionId())
+			.copy().withStyle(ChatFormatting.BOLD),
 		//
 		Component.literal("" + 30).withStyle(ChatFormatting.BOLD),
 		//
-		BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.launchersupportframetier2)
-			.getDescription().copy().withStyle(ChatFormatting.BOLD),
+		Component
+			.translatable(BallistixItems.ITEMS_BALLISTIXMACHINE
+				.getValue(SubtypeBallistixMachine.launchersupportframetier2).getDescriptionId())
+			.copy().withStyle(ChatFormatting.BOLD),
 		//
 		Component.literal("" + 15).withStyle(ChatFormatting.BOLD),
 		//
-		BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.launchersupportframetier3)
-			.getDescription().copy().withStyle(ChatFormatting.BOLD),
+		Component
+			.translatable(BallistixItems.ITEMS_BALLISTIXMACHINE
+				.getValue(SubtypeBallistixMachine.launchersupportframetier3).getDescriptionId())
+			.copy().withStyle(ChatFormatting.BOLD),
 		//
 		Component.literal("" + 0).withStyle(ChatFormatting.BOLD)
 	//
@@ -160,16 +178,20 @@ public class ChapterMissileOffense extends Chapter {
 
 	// VLS
 
-	pageData.add(new TextWrapperObject(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.vls)
-		.getDescription().copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
+	pageData.add(new TextWrapperObject(Component
+		.translatable(
+			BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.vls).getDescriptionId())
+		.copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.vls)));
 	pageData.add(new TextWrapperObject(BallistixTextUtils.guidebook("chapter.missileoffense.l8",
 		//
-		BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.vls).getDescription().copy(),
+		Component.translatable(
+			BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.vls).getDescriptionId())
+			.copy(),
 		//
-		BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.launchercontrolpaneltier3)
-			.getDescription().copy(),
+		Component.translatable(BallistixItems.ITEMS_BALLISTIXMACHINE
+			.getValue(SubtypeBallistixMachine.launchercontrolpaneltier3).getDescriptionId()).copy(),
 		//
 		BallistixConfig.INSTANCE.LAUNCHER_PLATFORM_RANGE_T1.get()
 	//

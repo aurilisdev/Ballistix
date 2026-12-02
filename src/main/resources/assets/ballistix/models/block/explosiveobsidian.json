@@ -2,6 +2,7 @@
   "credit": "aurilisdev",
   "parent": "block/cube_all",
   "textures": {
+    "all": "ballistix:block/explosive/obsidian",
     "0": "ballistix:block/explosive/obsidian",
     "particle": "ballistix:block/explosive/obsidian"
   },

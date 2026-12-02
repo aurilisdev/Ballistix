@@ -8,21 +8,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": {
-      "tag": "c:circuits/basic"
-    },
-    "D": {
-      "tag": "c:gems/diamond"
-    },
-    "G": {
-      "tag": "c:glass_blocks"
-    },
-    "M": {
-      "item": "electrodynamics:motor"
-    },
-    "P": {
-      "tag": "c:plates/steel"
-    }
+    "C": "#c:circuits/basic",
+    "D": "#c:gems/diamond",
+    "G": "#c:glass_blocks",
+    "M": "electrodynamics:motor",
+    "P": "#c:plates/steel"
   },
   "pattern": [
     "GDG",

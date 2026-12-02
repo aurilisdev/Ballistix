@@ -3,6 +3,7 @@
 	"parent": "block/cube_all",
 	"texture_size": [128, 128],
 	"textures": {
+		"all": "ballistix:block/explosive/sonic",
 		"0": "ballistix:block/explosive/sonic",
 		"particle": "ballistix:block/explosive/sonic"
 	},

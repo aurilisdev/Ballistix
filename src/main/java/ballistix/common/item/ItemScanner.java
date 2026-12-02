@@ -5,10 +5,12 @@ import ballistix.common.world.TrackerSecurityData;
 import ballistix.prefab.utils.BallistixTextUtils;
 import ballistix.registers.BallistixCreativeTabs;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -26,21 +28,21 @@ public class ItemScanner extends ItemElectric {
 
     public static final double USAGE = 150.0;
 
-    public ItemScanner() {
+    public ItemScanner(ResourceLocation id) {
 	super((ElectricItemProperties) new ElectricItemProperties().capacity(1666666.66667)
 		.receive(TransferPack.joulesVoltage(1666666.66667 / (120.0 * 20.0), 120))
-		.extract(TransferPack.joulesVoltage(1666666.66667 / (120.0 * 20.0), 120)).stacksTo(1),
-		BallistixCreativeTabs.MAIN, item -> Items.AIR);
+		.extract(TransferPack.joulesVoltage(1666666.66667 / (120.0 * 20.0), 120)).stacksTo(1)
+		.setId(ResourceKey.create(Registries.ITEM, id)), BallistixCreativeTabs.MAIN, item -> Items.AIR);
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
 
 	ItemStack stack = player.getItemInHand(hand);
 
 	InteractionResult result = scanEntity(stack, player, player);
 
-	return new InteractionResultHolder<>(result, stack);
+	return result;
     }
 
     public InteractionResult scanEntity(ItemStack stack, Player player, LivingEntity target) {
@@ -60,7 +62,7 @@ public class ItemScanner extends ItemElectric {
 		    .withStyle(ChatFormatting.WHITE), true);
 	}
 
-	return InteractionResult.sidedSuccess(player.level().isClientSide);
+	return player.level().isClientSide ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
     }
 
     @SubscribeEvent

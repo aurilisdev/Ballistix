@@ -11,15 +11,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "tag": "c:ingots/copper"
-    },
-    "D": {
-      "tag": "c:dusts/redstone"
-    },
-    "T": {
-      "item": "minecraft:tnt"
-    }
+    "B": "#c:ingots/copper",
+    "D": "#c:dusts/redstone",
+    "T": "minecraft:tnt"
   },
   "pattern": [
     "DBD",

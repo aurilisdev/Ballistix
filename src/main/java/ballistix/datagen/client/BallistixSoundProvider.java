@@ -3,13 +3,14 @@ package ballistix.datagen.client;
 import ballistix.Ballistix;
 import ballistix.registers.BallistixSounds;
 import net.minecraft.data.PackOutput;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import voltaic.datagen.utils.client.BaseSoundProvider;
 
 public class BallistixSoundProvider extends BaseSoundProvider {
 
-    public BallistixSoundProvider(PackOutput output, ExistingFileHelper helper) {
-	super(output, helper, Ballistix.ID);
+    // 1.21.4: the ExistingFileHelper constructor parameter is gone along with the
+    // helper.
+    public BallistixSoundProvider(PackOutput output) {
+	super(output, Ballistix.ID);
     }
 
     @Override

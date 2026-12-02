@@ -35,6 +35,11 @@ base {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
+// MIGRATION DIAGNOSTIC: raise javac error cap so the full error list is visible (default stops at 100).
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs.addAll(['-Xmaxerrs', '10000', '-Xmaxwarns', '10000'])
+}
+
 
 minecraft.accessTransformers.file rootProject.file('src/main/resources/META-INF/accesstransformer.cfg')
 
@@ -68,14 +73,27 @@ runs {
 
     }
 
-    data {
+    // MC 1.21.4 split data generation in two. The old 'data' run type no longer exists;
+    // it is replaced by clientData and serverData. NeoGradle infers the run type from the
+    // run name, so this exposes `gradlew runClientData`.
+    //
+    // Per the NeoForge 21.4 release notes, split datagen is supported but discouraged:
+    // it needs two runs and writes two output folders. The recommended setup is to
+    // generate BOTH client assets and server data from a single clientData run, which is
+    // what Ballistix does - DataGenerators registers every provider on
+    // GatherDataEvent.Client (same approach as the already-ported Voltaic, Electrodynamics,
+    // Nuclear Science and Modular Forcefields).
+    //
+    // NOTE: '--existing-mod' had to be dropped. MC 1.21.4's net.minecraft.client.data.Main
+    // only accepts help/client/all/output/existing/gameDir/mod/flat/assetIndex/assetsDir/
+    // validate, so joptsimple aborts the whole run before any provider executes.
+    clientData {
 
         arguments.addAll(
                 '--mod', project.mod_id,
                 '--all',
                 '--output', file('src/generated/resources/').getAbsolutePath(),
-                '--existing', file('src/main/resources/').getAbsolutePath(),
-                '--existing-mod', 'electrodynamics'
+                '--existing', file('src/main/resources/').getAbsolutePath()
         )
 
     }
@@ -88,10 +106,10 @@ configurations {
 }
 
 dependencies {
-    implementation "voltaic:Voltaic:1.21.1-1.1.0"
-    implementation "electrodynamics:Electrodynamics:1.21.1-1.1.0"
-    implementation "nuclearscience:Nuclear-Science:1.21.1-0.9.0"
-	implementation "modularforcefields:Modular-Forcefields:1.21.1-0.5.2"
+    implementation "voltaic:Voltaic:1.21.4-1.2.4"
+    implementation "electrodynamics:Electrodynamics:1.21.4-1.1.1"
+    implementation "nuclearscience:Nuclear-Science:1.21.4-0.10.0"
+	implementation "modularforcefields:Modular-Forcefields:1.21.4-0.6.1"
 
     compileOnly group: 'com.griefdefender', name: 'api', version: '2.1.1-SNAPSHOT'
 
@@ -157,6 +175,11 @@ publishing {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
+}
+
+// Populate the IDE's NeoForge sources archive alongside normal build outputs.
+tasks.named('build') {
+    dependsOn "selectSourceArtifactNg_dummy_ng.net.neoforged_neoforge_${neo_version}"
 }
 
 idea {

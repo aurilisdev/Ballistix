@@ -4,7 +4,7 @@ import javax.annotation.Nullable;
 
 import ballistix.client.effect.particle.BlastParticle;
 import ballistix.client.effect.particle.ParticleKind;
-import net.minecraft.util.FastColor.ARGB32;
+import ballistix.prefab.utils.BallistixColors;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
@@ -115,8 +115,8 @@ public class MushroomCloudPhase extends BlastPhase {
 
     private void emitCloudPuff(Vec3 pos, Vec3 velocity, float size, float heat) {
 	boolean hot = heat > 0.25f && random.nextFloat() < heat * 0.86f;
-	int color = hot ? ARGB32.lerp(heat, EMBER_ORANGE, palette.heat())
-		: ARGB32.lerp(random.nextFloat() * 0.32f, palette.smoke(), palette.dust());
+	int color = hot ? BallistixColors.lerp(heat, EMBER_ORANGE, palette.heat())
+		: BallistixColors.lerp(random.nextFloat() * 0.32f, palette.smoke(), palette.dust());
 	puff(hot ? ParticleKind.FIRE : ParticleKind.SMOKE, pos, velocity, size,
 		140 + random.nextInt(PUFF_MAX_LIFETIME - 139), color, palette.smoke());
     }
@@ -183,7 +183,8 @@ public class MushroomCloudPhase extends BlastPhase {
 	    int life = lStemBase == null ? 160 + scene.hazeRandom.nextInt(81)
 		    : Math.min(340 + scene.hazeRandom.nextInt(81),
 			    timeline.aftermathTicks() - currentAge + PUFF_MAX_LIFETIME);
-	    int tint = ARGB32.lerp(0.30f + scene.hazeRandom.nextFloat() * 0.5f, palette.smoke(), palette.dust());
+	    int tint = BallistixColors.lerp(0.30f + scene.hazeRandom.nextFloat() * 0.5f, palette.smoke(),
+		    palette.dust());
 
 	    BlastParticle haze = puff(ParticleKind.HAZE, start, drift, size, life, tint, palette.smoke())
 		    .minBlockLight(MIN_BLOCK_LIGHT);

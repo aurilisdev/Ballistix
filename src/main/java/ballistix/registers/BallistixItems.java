@@ -22,6 +22,8 @@ import ballistix.common.item.ItemScanner;
 import ballistix.common.item.ItemTracker;
 import ballistix.common.settings.BallistixConfig;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
@@ -39,6 +41,16 @@ import voltaic.common.item.ItemVoltaic;
 public class BallistixItems {
 
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(Registries.ITEM, Ballistix.ID);
+
+    /*
+     * 1.21.4: Item.<init> consumes Properties.setId(...), so every item
+     * registration injects the namespace-prefixed id through DeferredRegister's
+     * Function overload. Block items are exempt - Volt's BlockItemVoltaic derives
+     * the item id from its block key.
+     */
+    private static Item.Properties itemProps(ResourceLocation id) {
+	return new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id));
+    }
 
     public static final BulkDeferredHolder<Item, BlockItemDescriptable, SubtypeBallistixMachine> ITEMS_BALLISTIXMACHINE = new BulkDeferredHolder<>(
 	    SubtypeBallistixMachine.values(),
@@ -61,32 +73,35 @@ public class BallistixItems {
 	    }));
     public static final BulkDeferredHolder<Item, ItemGrenade, SubtypeGrenade> ITEMS_GRENADE = new BulkDeferredHolder<>(
 	    SubtypeGrenade.values(),
-	    subtype -> ITEMS.register(subtype.tag(), () -> new ItemGrenade(subtype.explosiveType)));
+	    subtype -> ITEMS.register(subtype.tag(), id -> new ItemGrenade(subtype.explosiveType, id)));
     public static final BulkDeferredHolder<Item, ItemMinecart, SubtypeMinecart> ITEMS_MINECART = new BulkDeferredHolder<>(
 	    SubtypeMinecart.values(),
-	    subtype -> ITEMS.register(subtype.tag(), () -> new ItemMinecart(subtype.explosiveType)));
+	    subtype -> ITEMS.register(subtype.tag(), id -> new ItemMinecart(subtype.explosiveType, id)));
     public static final BulkDeferredHolder<Item, ItemMissile, SubtypeMissile> ITEMS_MISSILE = new BulkDeferredHolder<>(
-	    SubtypeMissile.values(), subtype -> ITEMS.register(subtype.tag(), () -> new ItemMissile(subtype)));
+	    SubtypeMissile.values(), subtype -> ITEMS.register(subtype.tag(), id -> new ItemMissile(subtype, id)));
 
     public static final DeferredHolder<Item, ItemVoltaic> ITEM_AAMISSILE = ITEMS.register("aamissile",
-	    () -> new ItemAAMissile(new Item.Properties().stacksTo(10), BallistixCreativeTabs.MAIN,
+	    id -> new ItemAAMissile(itemProps(id).stacksTo(10), BallistixCreativeTabs.MAIN,
 		    () -> BallistixConfig.INSTANCE.SAM_CHANCE_TO_DESTROY.get()));
     public static final DeferredHolder<Item, ItemVoltaic> ITEM_AAMISSILEMK2 = ITEMS.register("aamissilemk2",
-	    () -> new ItemAAMissile(new Item.Properties().stacksTo(5), BallistixCreativeTabs.MAIN,
+	    id -> new ItemAAMissile(itemProps(id).stacksTo(5), BallistixCreativeTabs.MAIN,
 		    () -> BallistixConfig.INSTANCE.ANTIBALLISTICMISSILE_CHANCE_TO_DESTROY.get()));
     public static final DeferredHolder<Item, ItemVoltaic> ITEM_BULLET = ITEMS.register("bullet",
-	    () -> new ItemVoltaic(new Item.Properties().stacksTo(64), BallistixCreativeTabs.MAIN));
+	    id -> new ItemVoltaic(itemProps(id).stacksTo(64), BallistixCreativeTabs.MAIN));
     public static final DeferredHolder<Item, ItemVoltaic> ITEM_DUSTPOISON = ITEMS.register("dustpoison",
-	    () -> new ItemVoltaic(new Item.Properties(), BallistixCreativeTabs.MAIN));
+	    id -> new ItemVoltaic(itemProps(id), BallistixCreativeTabs.MAIN));
     public static final DeferredHolder<Item, ItemRocketLauncher> ITEM_ROCKETLAUNCHER = ITEMS.register("rocketlauncher",
-	    ItemRocketLauncher::new);
+	    id -> new ItemRocketLauncher(id));
     public static final DeferredHolder<Item, ItemRadarGun> ITEM_RADARGUN = ITEMS.register("radargun",
-	    ItemRadarGun::new);
-    public static final DeferredHolder<Item, ItemTracker> ITEM_TRACKER = ITEMS.register("tracker", ItemTracker::new);
-    public static final DeferredHolder<Item, ItemScanner> ITEM_SCANNER = ITEMS.register("scanner", ItemScanner::new);
+	    id -> new ItemRadarGun(id));
+    public static final DeferredHolder<Item, ItemTracker> ITEM_TRACKER = ITEMS.register("tracker",
+	    id -> new ItemTracker(id));
+    public static final DeferredHolder<Item, ItemScanner> ITEM_SCANNER = ITEMS.register("scanner",
+	    id -> new ItemScanner(id));
     public static final DeferredHolder<Item, ItemLaserDesignator> ITEM_LASERDESIGNATOR = ITEMS
-	    .register("laserdesignator", ItemLaserDesignator::new);
-    public static final DeferredHolder<Item, ItemDefuser> ITEM_DEFUSER = ITEMS.register("defuser", ItemDefuser::new);
+	    .register("laserdesignator", id -> new ItemLaserDesignator(id));
+    public static final DeferredHolder<Item, ItemDefuser> ITEM_DEFUSER = ITEMS.register("defuser",
+	    id -> new ItemDefuser(id));
 
     @EventBusSubscriber(value = Dist.CLIENT, modid = Ballistix.ID)
     private static class BallistixCreativeRegistry {

@@ -11,15 +11,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "tag": "c:gems/diamond"
-    },
-    "C": {
-      "tag": "c:ingots/gold"
-    },
-    "G": {
-      "item": "ballistix:radargun"
-    }
+    "B": "#c:gems/diamond",
+    "C": "#c:ingots/gold",
+    "G": "ballistix:radargun"
   },
   "pattern": [
     "G  ",

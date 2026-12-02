@@ -8,12 +8,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "G": {
-      "tag": "c:gunpowders"
-    },
-    "P": {
-      "tag": "c:plates/bronze"
-    }
+    "G": "#c:gunpowders",
+    "P": "#c:plates/bronze"
   },
   "pattern": [
     " P ",

@@ -11,15 +11,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "tag": "c:gems/diamond"
-    },
-    "S": {
-      "tag": "c:gems/amethyst"
-    },
-    "T": {
-      "item": "ballistix:tracker"
-    }
+    "B": "#c:gems/diamond",
+    "S": "#c:gems/amethyst",
+    "T": "ballistix:tracker"
   },
   "pattern": [
     " S ",

@@ -126,8 +126,8 @@ public class BlastRejuvination extends Blast {
 		    ChunkAccess newChunk = loadedChunk.getNow(null);
 		    ChunkAccess currChunk = currentWorld.getChunk(pos.x, pos.z);
 
-		    BlockPos start = new BlockPos(pos.getMinBlockX(), newWorld.getMinBuildHeight(), pos.getMinBlockZ());
-		    BlockPos end = new BlockPos(pos.getMaxBlockX(), newWorld.getMaxBuildHeight(), pos.getMaxBlockZ());
+		    BlockPos start = new BlockPos(pos.getMinBlockX(), newWorld.getMinY(), pos.getMinBlockZ());
+		    BlockPos end = new BlockPos(pos.getMaxBlockX(), newWorld.getMaxY(), pos.getMaxBlockZ());
 
 		    BlockPos.betweenClosedStream(start, end).forEach(blockPos -> {
 

@@ -12,16 +12,18 @@ import ballistix.common.settings.BallistixConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Explosion.BlockInteraction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.Level.ExplosionInteraction;
+import net.minecraft.world.level.ServerExplosion;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import voltaic.prefab.utilities.object.Location;
@@ -61,11 +63,11 @@ public class BlastBreaching extends BlastLasting implements IHasCustomRender {
 	if (thread == null || world.isClientSide || !thread.isComplete) {
 	    return ticksSinceBlastStart > BallistixConfig.INSTANCE.EXPLOSIVE_BREACHING_SIZE.getAsDouble() * 3;
 	}
-	Explosion ex = new Explosion(world, blastEntity, world.damageSources().explosion(blastEntity, owner), null,
-		position.getX(), position.getY(), position.getZ(),
+	ServerExplosion ex = new ServerExplosion((ServerLevel) world, blastEntity,
+		world.damageSources().explosion(blastEntity, owner), null,
+		new Vec3(position.getX(), position.getY(), position.getZ()),
 		(float) BallistixConfig.INSTANCE.EXPLOSIVE_BREACHING_SIZE.getAsDouble() * 3, false,
-		BlockInteraction.DESTROY, ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER,
-		SoundEvents.GENERIC_EXPLODE);
+		BlockInteraction.DESTROY);
 	Iterator<BlockPos> iterator = this.iterator;
 	if (pertick == -1) {
 	    hasStarted = true;
@@ -96,7 +98,7 @@ public class BlastBreaching extends BlastLasting implements IHasCustomRender {
 		    toPlace = Blocks.FIRE.defaultBlockState();
 		}
 	    }
-	    block.wasExploded(world, p, ex);
+	    block.wasExploded((ServerLevel) world, p, ex);
 	    world.setBlock(p, toPlace, Block.UPDATE_NEIGHBORS | Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
 	}
 

@@ -11,14 +11,15 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import voltaic.common.block.BlockMachine;
 
 public class BallistixBlockTagsProvider extends BlockTagsProvider {
 
-    public BallistixBlockTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider,
-	    ExistingFileHelper existingFileHelper) {
-	super(output, lookupProvider, Ballistix.ID, existingFileHelper);
+    // 1.21.4: BlockTagsProvider's trailing ExistingFileHelper constructor argument
+    // is gone
+    // along with the helper itself, and addTags takes a HolderLookup.Provider.
+    public BallistixBlockTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+	super(output, lookupProvider, Ballistix.ID);
     }
 
     @Override

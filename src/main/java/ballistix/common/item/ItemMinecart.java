@@ -10,6 +10,9 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
@@ -28,8 +31,9 @@ public class ItemMinecart extends ItemVoltaic {
 
     private final IBlast blast;
 
-    public ItemMinecart(IBlast blast) {
-	super(new Item.Properties().stacksTo(1), BallistixCreativeTabs.MAIN);
+    public ItemMinecart(IBlast blast, ResourceLocation id) {
+	super(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1),
+		BallistixCreativeTabs.MAIN);
 	this.blast = blast;
 	DispenserBlock.registerBehavior(this, DISPENSE_ITEM_BEHAVIOR);
     }
@@ -49,7 +53,7 @@ public class ItemMinecart extends ItemVoltaic {
 		    ? rail.getRailDirection(blockstate, level, blockpos, null)
 		    : RailShape.NORTH_SOUTH;
 	    double d0 = 0.0D;
-	    if (railshape.isAscending()) {
+	    if (railshape.isSlope()) {
 		d0 = 0.5D;
 	    }
 
@@ -65,7 +69,7 @@ public class ItemMinecart extends ItemVoltaic {
 	}
 
 	itemstack.shrink(1);
-	return InteractionResult.sidedSuccess(level.isClientSide);
+	return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.CONSUME);
     }
 
     private static final DispenseItemBehavior DISPENSE_ITEM_BEHAVIOR = new DefaultDispenseItemBehavior() {
@@ -86,7 +90,7 @@ public class ItemMinecart extends ItemVoltaic {
 		    : RailShape.NORTH_SOUTH;
 	    double d3;
 	    if (blockstate.is(BlockTags.RAILS)) {
-		if (railshape.isAscending()) {
+		if (railshape.isSlope()) {
 		    d3 = 0.6D;
 		} else {
 		    d3 = 0.1D;
@@ -100,7 +104,7 @@ public class ItemMinecart extends ItemVoltaic {
 		RailShape railshape1 = blockstate1.getBlock() instanceof BaseRailBlock rail
 			? blockstate1.getValue(rail.getShapeProperty())
 			: RailShape.NORTH_SOUTH;
-		if (direction != Direction.DOWN && railshape1.isAscending()) {
+		if (direction != Direction.DOWN && railshape1.isSlope()) {
 		    d3 = -0.4D;
 		} else {
 		    d3 = -0.9D;

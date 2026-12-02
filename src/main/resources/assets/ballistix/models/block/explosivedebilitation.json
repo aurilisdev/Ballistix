@@ -6,6 +6,7 @@
 		128
 	],
 	"textures": {
+		"all": "ballistix:block/explosive/debilitation",
 		"0": "ballistix:block/explosive/debilitation",
 		"particle": "ballistix:block/explosive/debilitation"
 	},

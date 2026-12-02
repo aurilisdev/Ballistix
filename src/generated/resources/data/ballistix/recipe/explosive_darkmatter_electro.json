@@ -8,12 +8,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "item": "ballistix:largeantimatter"
-    },
-    "D": {
-      "tag": "c:cells/dark_matter"
-    }
+    "A": "ballistix:largeantimatter",
+    "D": "#c:cells/dark_matter"
   },
   "pattern": [
     "DDD",

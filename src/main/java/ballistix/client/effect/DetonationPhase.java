@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import ballistix.client.effect.particle.ParticleKind;
-import net.minecraft.util.FastColor.ARGB32;
+import ballistix.prefab.utils.BallistixColors;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
@@ -86,8 +86,8 @@ public class DetonationPhase extends BlastPhase {
 		    .add(outward.scale(expansion * (0.34 + random.nextDouble() * 0.66)));
 	    Vec3 velocity = outward.scale((0.035 + random.nextDouble() * 0.035) * core).add(0, core * 0.012, 0);
 	    float size = core * (0.14f + random.nextFloat() * 0.27f);
-	    int heat = ARGB32.lerp(random.nextFloat() * 0.68f, palette.heat(), WHITE);
-	    heat = ARGB32.lerp(tail * 0.55f, heat, coolShade);
+	    int heat = BallistixColors.lerp(random.nextFloat() * 0.68f, palette.heat(), WHITE);
+	    heat = BallistixColors.lerp(tail * 0.55f, heat, coolShade);
 	    int baseLife = 33 + random.nextInt(38);
 	    // Colour and glow follow the base lifetime; only the smoke afterwards lingers
 	    // longer.

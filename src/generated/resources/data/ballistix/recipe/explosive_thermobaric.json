@@ -2,18 +2,10 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "ballistix:breaching"
-    },
-    "C": {
-      "item": "ballistix:chemical"
-    },
-    "I": {
-      "item": "ballistix:incendiary"
-    },
-    "R": {
-      "item": "ballistix:repulsive"
-    }
+    "B": "ballistix:breaching",
+    "C": "ballistix:chemical",
+    "I": "ballistix:incendiary",
+    "R": "ballistix:repulsive"
   },
   "pattern": [
     "CIC",

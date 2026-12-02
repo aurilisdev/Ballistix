@@ -5,6 +5,7 @@ import ballistix.common.settings.BallistixConfig;
 import ballistix.prefab.utils.BallistixTextUtils;
 import ballistix.registers.BallistixItems;
 import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import voltaic.client.guidebook.ScreenGuidebook;
 import voltaic.client.guidebook.utils.components.Chapter;
@@ -42,8 +43,9 @@ public class ChapterExplosives extends Chapter {
 
 	// Obsidian
 
-	pageData.add(new TextWrapperObject(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.obsidian)
-		.getDescription().copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
+	pageData.add(new TextWrapperObject(Component
+		.translatable(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.obsidian).getDescriptionId()).copy()
+		.withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.obsidian)));
 	pageData.add(new TextWrapperObject(
@@ -59,8 +61,9 @@ public class ChapterExplosives extends Chapter {
 		new TextWrapperObject(BallistixTextUtils.guidebook("chapter.explosives.obsidian1")).setSeparateStart());
 
 	// Condensive
-	pageData.add(new TextWrapperObject(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.condensive)
-		.getDescription().copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
+	pageData.add(new TextWrapperObject(Component
+		.translatable(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.condensive).getDescriptionId())
+		.copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.condensive)));
 	pageData.add(new TextWrapperObject(
@@ -76,8 +79,9 @@ public class ChapterExplosives extends Chapter {
 		.setSeparateStart());
 
 	// Attractive
-	pageData.add(new TextWrapperObject(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.attractive)
-		.getDescription().copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
+	pageData.add(new TextWrapperObject(Component
+		.translatable(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.attractive).getDescriptionId())
+		.copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.attractive)));
 	pageData.add(new TextWrapperObject(
@@ -93,8 +97,9 @@ public class ChapterExplosives extends Chapter {
 		.setSeparateStart());
 
 	// Repulsive
-	pageData.add(new TextWrapperObject(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.repulsive)
-		.getDescription().copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
+	pageData.add(new TextWrapperObject(Component
+		.translatable(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.repulsive).getDescriptionId()).copy()
+		.withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.repulsive)));
 	pageData.add(new TextWrapperObject(
@@ -110,8 +115,9 @@ public class ChapterExplosives extends Chapter {
 		.setSeparateStart());
 
 	// Incendiary
-	pageData.add(new TextWrapperObject(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.incendiary)
-		.getDescription().copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
+	pageData.add(new TextWrapperObject(Component
+		.translatable(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.incendiary).getDescriptionId())
+		.copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.incendiary)));
 	pageData.add(new TextWrapperObject(
@@ -127,8 +133,9 @@ public class ChapterExplosives extends Chapter {
 		.setSeparateStart());
 
 	// Shrapnel
-	pageData.add(new TextWrapperObject(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.shrapnel)
-		.getDescription().copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
+	pageData.add(new TextWrapperObject(Component
+		.translatable(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.shrapnel).getDescriptionId()).copy()
+		.withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.shrapnel)));
 	pageData.add(new TextWrapperObject(
@@ -142,8 +149,9 @@ public class ChapterExplosives extends Chapter {
 		BallistixConfig.INSTANCE.EXPLOSIVE_SHRAPNEL_SHRAPNEL_COUNT.get())).setSeparateStart());
 
 	// Chemical
-	pageData.add(new TextWrapperObject(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.chemical)
-		.getDescription().copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
+	pageData.add(new TextWrapperObject(Component
+		.translatable(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.chemical).getDescriptionId()).copy()
+		.withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.chemical)));
 	pageData.add(new TextWrapperObject(
@@ -161,8 +169,10 @@ public class ChapterExplosives extends Chapter {
 		.setSeparateStart());
 
 	// Shrapnel
-	pageData.add(new TextWrapperObject(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.anvil).getDescription()
-		.copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
+	pageData.add(new TextWrapperObject(
+		Component.translatable(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.anvil).getDescriptionId())
+			.copy().withStyle(ChatFormatting.BOLD))
+		.setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.anvil)));
 	pageData.add(new TextWrapperObject(
@@ -174,8 +184,9 @@ public class ChapterExplosives extends Chapter {
 		BallistixConfig.INSTANCE.EXPLOSIVE_ANVIL_ANVILSPERBLAST.get())).setSeparateStart());
 
 	// Infestive
-	pageData.add(new TextWrapperObject(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.infestive)
-		.getDescription().copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
+	pageData.add(new TextWrapperObject(Component
+		.translatable(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.infestive).getDescriptionId()).copy()
+		.withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.infestive)));
 	pageData.add(new TextWrapperObject(
@@ -191,8 +202,9 @@ public class ChapterExplosives extends Chapter {
 		.setSeparateStart());
 
 	// Debilitation
-	pageData.add(new TextWrapperObject(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.debilitation)
-		.getDescription().copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
+	pageData.add(new TextWrapperObject(Component
+		.translatable(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.debilitation).getDescriptionId())
+		.copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.debilitation)));
 	pageData.add(new TextWrapperObject(
@@ -212,8 +224,9 @@ public class ChapterExplosives extends Chapter {
 	/* TIER 2 */
 
 	// Fragmentation
-	pageData.add(new TextWrapperObject(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.fragmentation)
-		.getDescription().copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
+	pageData.add(new TextWrapperObject(Component
+		.translatable(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.fragmentation).getDescriptionId())
+		.copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.fragmentation)));
 	pageData.add(new TextWrapperObject(
@@ -227,8 +240,9 @@ public class ChapterExplosives extends Chapter {
 		BallistixConfig.INSTANCE.EXPLOSIVE_FRAGMENTATION_SHRAPNEL_COUNT.get())).setSeparateStart());
 
 	// Contagious
-	pageData.add(new TextWrapperObject(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.contagious)
-		.getDescription().copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
+	pageData.add(new TextWrapperObject(Component
+		.translatable(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.contagious).getDescriptionId())
+		.copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.contagious)));
 	pageData.add(new TextWrapperObject(
@@ -246,8 +260,9 @@ public class ChapterExplosives extends Chapter {
 		.setSeparateStart());
 
 	// Breaching
-	pageData.add(new TextWrapperObject(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.breaching)
-		.getDescription().copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
+	pageData.add(new TextWrapperObject(Component
+		.translatable(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.breaching).getDescriptionId()).copy()
+		.withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.breaching)));
 	pageData.add(new TextWrapperObject(
@@ -265,8 +280,9 @@ public class ChapterExplosives extends Chapter {
 		.setSeparateStart());
 
 	// Thermobaric
-	pageData.add(new TextWrapperObject(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.thermobaric)
-		.getDescription().copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
+	pageData.add(new TextWrapperObject(Component
+		.translatable(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.thermobaric).getDescriptionId())
+		.copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.thermobaric)));
 	pageData.add(new TextWrapperObject(
@@ -284,8 +300,10 @@ public class ChapterExplosives extends Chapter {
 		.setSeparateStart());
 
 	// Sonic
-	pageData.add(new TextWrapperObject(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.sonic).getDescription()
-		.copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
+	pageData.add(new TextWrapperObject(
+		Component.translatable(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.sonic).getDescriptionId())
+			.copy().withStyle(ChatFormatting.BOLD))
+		.setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.sonic)));
 	pageData.add(new TextWrapperObject(
@@ -301,8 +319,9 @@ public class ChapterExplosives extends Chapter {
 	/* TIER 3 */
 
 	// Antigravity
-	pageData.add(new TextWrapperObject(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.antigravity)
-		.getDescription().copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
+	pageData.add(new TextWrapperObject(Component
+		.translatable(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.antigravity).getDescriptionId())
+		.copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.antigravity)));
 	pageData.add(new TextWrapperObject(
@@ -317,8 +336,10 @@ public class ChapterExplosives extends Chapter {
 		BallistixConfig.INSTANCE.EXPLOSIVE_ANTIGRAVITY_CHUNKDURATION.get())).setSeparateStart());
 
 	// EMP
-	pageData.add(new TextWrapperObject(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.emp).getDescription()
-		.copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
+	pageData.add(new TextWrapperObject(
+		Component.translatable(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.emp).getDescriptionId())
+			.copy().withStyle(ChatFormatting.BOLD))
+		.setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.emp)));
 	pageData.add(
@@ -333,8 +354,10 @@ public class ChapterExplosives extends Chapter {
 	pageData.add(new TextWrapperObject(BallistixTextUtils.guidebook("chapter.explosives.emp1")).setSeparateStart());
 
 	// Nuclear
-	pageData.add(new TextWrapperObject(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.nuclear)
-		.getDescription().copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
+	pageData.add(new TextWrapperObject(
+		Component.translatable(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.nuclear).getDescriptionId())
+			.copy().withStyle(ChatFormatting.BOLD))
+		.setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.nuclear)));
 	pageData.add(new TextWrapperObject(
@@ -352,8 +375,9 @@ public class ChapterExplosives extends Chapter {
 		new TextWrapperObject(BallistixTextUtils.guidebook("chapter.explosives.nuclear1")).setSeparateStart());
 
 	// Endothermic
-	pageData.add(new TextWrapperObject(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.endothermic)
-		.getDescription().copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
+	pageData.add(new TextWrapperObject(Component
+		.translatable(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.endothermic).getDescriptionId())
+		.copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.endothermic)));
 	pageData.add(new TextWrapperObject(
@@ -369,8 +393,9 @@ public class ChapterExplosives extends Chapter {
 		.setSeparateStart());
 
 	// Exothermic
-	pageData.add(new TextWrapperObject(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.exothermic)
-		.getDescription().copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
+	pageData.add(new TextWrapperObject(Component
+		.translatable(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.exothermic).getDescriptionId())
+		.copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.exothermic)));
 	pageData.add(new TextWrapperObject(
@@ -386,8 +411,10 @@ public class ChapterExplosives extends Chapter {
 		.setSeparateStart());
 
 	// Ender
-	pageData.add(new TextWrapperObject(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.ender).getDescription()
-		.copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
+	pageData.add(new TextWrapperObject(
+		Component.translatable(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.ender).getDescriptionId())
+			.copy().withStyle(ChatFormatting.BOLD))
+		.setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.ender)));
 	pageData.add(new TextWrapperObject(
@@ -401,8 +428,9 @@ public class ChapterExplosives extends Chapter {
 		new TextWrapperObject(BallistixTextUtils.guidebook("chapter.explosives.ender1")).setSeparateStart());
 
 	// Hypersonic
-	pageData.add(new TextWrapperObject(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.hypersonic)
-		.getDescription().copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
+	pageData.add(new TextWrapperObject(Component
+		.translatable(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.hypersonic).getDescriptionId())
+		.copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.hypersonic)));
 	pageData.add(new TextWrapperObject(
@@ -418,8 +446,9 @@ public class ChapterExplosives extends Chapter {
 		.setSeparateStart());
 
 	// Rejuvination
-	pageData.add(new TextWrapperObject(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.rejuvination)
-		.getDescription().copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
+	pageData.add(new TextWrapperObject(Component
+		.translatable(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.rejuvination).getDescriptionId())
+		.copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.rejuvination)));
 	pageData.add(new TextWrapperObject(
@@ -433,8 +462,9 @@ public class ChapterExplosives extends Chapter {
 		.setSeparateStart());
 
 	// Antimatter
-	pageData.add(new TextWrapperObject(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.antimatter)
-		.getDescription().copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
+	pageData.add(new TextWrapperObject(Component
+		.translatable(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.antimatter).getDescriptionId())
+		.copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.antimatter)));
 	pageData.add(new TextWrapperObject(
@@ -450,8 +480,9 @@ public class ChapterExplosives extends Chapter {
 		.setSeparateStart());
 
 	// Large Antimatter
-	pageData.add(new TextWrapperObject(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.largeantimatter)
-		.getDescription().copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
+	pageData.add(new TextWrapperObject(Component
+		.translatable(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.largeantimatter).getDescriptionId())
+		.copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.largeantimatter)));
 	pageData.add(new TextWrapperObject(
@@ -467,8 +498,9 @@ public class ChapterExplosives extends Chapter {
 		.setSeparateStart());
 
 	// Dark Matter
-	pageData.add(new TextWrapperObject(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.darkmatter)
-		.getDescription().copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
+	pageData.add(new TextWrapperObject(Component
+		.translatable(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.darkmatter).getDescriptionId())
+		.copy().withStyle(ChatFormatting.BOLD)).setCentered().setNewPage());
 	pageData.add(new ItemWrapperObject(7 + ScreenGuidebook.TEXT_WIDTH / 2 - 16, 10, 32, 32, 32, 2.0F,
 		BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.darkmatter)));
 	pageData.add(new TextWrapperObject(

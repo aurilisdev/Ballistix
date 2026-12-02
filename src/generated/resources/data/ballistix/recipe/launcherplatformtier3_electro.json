@@ -8,15 +8,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "C": {
-      "tag": "c:circuits/elite"
-    },
-    "P": {
-      "item": "ballistix:launcherplatformtier2"
-    },
-    "S": {
-      "tag": "c:plates/steel"
-    }
+    "C": "#c:circuits/elite",
+    "P": "ballistix:launcherplatformtier2",
+    "S": "#c:plates/steel"
   },
   "pattern": [
     "S S",

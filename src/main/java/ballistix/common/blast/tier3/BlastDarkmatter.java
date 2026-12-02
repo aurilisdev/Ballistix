@@ -1,7 +1,6 @@
 package ballistix.common.blast.tier3;
 
 import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -25,11 +24,8 @@ import it.unimi.dsi.fastutil.longs.LongArrayList;
 import modularforcefields.common.world.FortronFieldData;
 import modularforcefields.common.world.FortronProtectionRegion;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.protocol.game.ClientboundExplodePacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -39,6 +35,7 @@ import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.Level.ExplosionInteraction;
+import net.minecraft.world.level.ServerExplosion;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -141,11 +138,11 @@ public class BlastDarkmatter extends Blast implements IMovingBlast {
 	    return true;
 	}
 
-	Explosion ex = new Explosion(world, blastEntity, world.damageSources().explosion(blastEntity, owner), null,
-		position.getX(), position.getY(), position.getZ(),
+	ServerExplosion ex = new ServerExplosion((ServerLevel) world, blastEntity,
+		world.damageSources().explosion(blastEntity, owner), null,
+		new Vec3(position.getX(), position.getY(), position.getZ()),
 		(float) BallistixConfig.INSTANCE.EXPLOSIVE_DARKMATTER_RADIUS.getAsDouble(), false,
-		Explosion.BlockInteraction.DESTROY, ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER,
-		SoundEvents.GENERIC_EXPLODE);
+		Explosion.BlockInteraction.DESTROY);
 
 	if (thread.isComplete) {
 	    if (callAtStart == -1) {
@@ -253,7 +250,7 @@ public class BlastDarkmatter extends Blast implements IMovingBlast {
 
 		if (state.getDestroySpeed(world, p) >= 0) {
 		    if (canBreakBlockState(world, state, p, owner)) {
-			block.wasExploded(world, p, ex);
+			block.wasExploded((ServerLevel) world, p, ex);
 			world.setBlock(p, Blocks.AIR.defaultBlockState(),
 				Block.UPDATE_NEIGHBORS | Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
 		    }
@@ -305,7 +302,7 @@ public class BlastDarkmatter extends Blast implements IMovingBlast {
 
 		if (state.getDestroySpeed(world, p) >= 0) {
 		    if (canBreakBlockState(world, state, p, owner)) {
-			block.wasExploded(world, p, ex);
+			block.wasExploded((ServerLevel) world, p, ex);
 			world.setBlock(p, Blocks.AIR.defaultBlockState(),
 				Block.UPDATE_NEIGHBORS | Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
 		    }
@@ -377,9 +374,8 @@ public class BlastDarkmatter extends Blast implements IMovingBlast {
 
 	    if (entity instanceof ServerPlayer serverplayerentity) {
 		if (!serverplayerentity.isCreative()) {
-		    serverplayerentity.connection.send(new ClientboundExplodePacket(x, y, z, size, new ArrayList<>(),
-			    new Vec3(pushX, pushY, pushZ), Explosion.BlockInteraction.DESTROY, ParticleTypes.EXPLOSION,
-			    ParticleTypes.EXPLOSION_EMITTER, SoundEvents.GENERIC_EXPLODE));
+		    serverplayerentity.connection
+			    .send(explodePacket(new Vec3(x, y, z), new Vec3(pushX, pushY, pushZ), size));
 		}
 	    } else if (entity instanceof FallingBlockEntity) {
 		entity.remove(RemovalReason.DISCARDED);

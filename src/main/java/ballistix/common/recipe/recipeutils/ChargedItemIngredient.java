@@ -1,6 +1,5 @@
 package ballistix.common.recipe.recipeutils;
 
-import java.util.Arrays;
 import java.util.stream.Stream;
 
 import javax.annotation.Nullable;
@@ -10,6 +9,9 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import ballistix.registers.BallistixRecipies;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.common.crafting.ICustomIngredient;
@@ -63,15 +65,8 @@ public class ChargedItemIngredient implements ICustomIngredient {
     }
 
     @Override
-    public Stream<ItemStack> getItems() {
-	return Arrays.stream(ingredient.getItems()).map(stack -> {
-	    ItemStack copy = stack.copy();
-
-	    IItemElectric.setEnergyStored(copy, charge.getJoules());
-	    IItemElectric.setMaximumCapacity(copy, charge.getJoules());
-
-	    return copy;
-	});
+    public Stream<Holder<Item>> items() {
+	return ingredient.items();
     }
 
     @Override
@@ -86,8 +81,8 @@ public class ChargedItemIngredient implements ICustomIngredient {
 
     @Override
     public String toString() {
-	return "items: " + Arrays.toString(ingredient.getItems()) + ", charge: " + charge.toString() + " is strict: "
-		+ isStrict;
+	return "items: " + ingredient.items().map(holder -> BuiltInRegistries.ITEM.getKey(holder.value())).toList()
+		+ ", charge: " + charge.toString() + " is strict: " + isStrict;
     }
 
     @Override

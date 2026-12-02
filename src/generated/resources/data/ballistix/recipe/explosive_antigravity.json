@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "item": "ballistix:attractive"
-    },
-    "E": {
-      "item": "minecraft:ender_eye"
-    }
+    "A": "ballistix:attractive",
+    "E": "minecraft:ender_eye"
   },
   "pattern": [
     "EEE",

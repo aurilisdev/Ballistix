@@ -12,23 +12,48 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import voltaic.prefab.utilities.math.MathUtils;
 
-public class RenderSAM extends EntityRenderer<EntitySAM> {
+public class RenderSAM extends EntityRenderer<EntitySAM, RenderSAM.RenderSAMState> {
+
+    /**
+     * 1.21.4 render states are reused per renderer, so holding the entity here
+     * retains at most one entity per renderer instance and is refreshed on every
+     * extraction.
+     */
+    public static class RenderSAMState extends EntityRenderState {
+	public EntitySAM entity;
+	public float entityYaw;
+    }
 
     public RenderSAM(EntityRendererProvider.Context context) {
 	super(context);
     }
 
     @Override
-    public void render(EntitySAM entity, float entityYaw, float partialTicks, PoseStack matrixStackIn,
-	    MultiBufferSource bufferIn, int packedLightIn) {
+    public RenderSAMState createRenderState() {
+	return new RenderSAMState();
+    }
+
+    @Override
+    public void extractRenderState(EntitySAM entity, RenderSAMState state, float partialTick) {
+	super.extractRenderState(entity, state, partialTick);
+	state.entity = entity;
+	state.partialTick = partialTick;
+	// what the 1.21.1 dispatcher used to hand in as the entityYaw argument
+	state.entityYaw = Mth.rotLerp(partialTick, entity.yRotO, entity.getYRot());
+    }
+
+    @Override
+    public void render(RenderSAMState state, PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn) {
+	EntitySAM entity = state.entity;
+	float entityYaw = state.entityYaw;
+	float partialTicks = state.partialTick;
 
 	Level world = entity.level();
 
@@ -46,10 +71,12 @@ public class RenderSAM extends EntityRenderer<EntitySAM> {
 
 	BakedModel model;
 	if (entity.variant == 0) {
-	    model = Minecraft.getInstance().getModelManager().getModel(BallistixClientRegister.MODEL_AAMISSILE);
+	    model = Minecraft.getInstance().getModelManager()
+		    .getStandaloneModel(BallistixClientRegister.MODEL_AAMISSILE);
 
 	} else {
-	    model = Minecraft.getInstance().getModelManager().getModel(BallistixClientRegister.MODEL_AAMISSILE_MK2);
+	    model = Minecraft.getInstance().getModelManager()
+		    .getStandaloneModel(BallistixClientRegister.MODEL_AAMISSILE_MK2);
 
 	    matrixStackIn.translate(0, 1.05f, 0);
 	    matrixStackIn.scale(1f, 1f, 1f);
@@ -68,8 +95,7 @@ public class RenderSAM extends EntityRenderer<EntitySAM> {
 	return true;
     }
 
-    @Override
-    public ResourceLocation getTextureLocation(EntitySAM entity) {
-	return InventoryMenu.BLOCK_ATLAS;
-    }
+    // 1.21.4: EntityRenderer.getTextureLocation is gone; SAM models are tesselated
+    // directly from
+    // the model manager and bind no atlas texture of their own.
 }

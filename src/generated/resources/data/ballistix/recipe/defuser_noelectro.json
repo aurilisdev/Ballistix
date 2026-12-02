@@ -11,18 +11,10 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "tag": "c:gems/diamond"
-    },
-    "C": {
-      "tag": "c:dusts/redstone"
-    },
-    "S": {
-      "item": "minecraft:shears"
-    },
-    "W": {
-      "tag": "c:ingots/copper"
-    }
+    "B": "#c:gems/diamond",
+    "C": "#c:dusts/redstone",
+    "S": "minecraft:shears",
+    "W": "#c:ingots/copper"
   },
   "pattern": [
     "W  ",

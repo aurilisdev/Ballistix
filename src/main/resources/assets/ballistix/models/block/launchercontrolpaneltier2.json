@@ -3,6 +3,7 @@
 	"parent": "block/cube_all",
 	"texture_size": [32, 32],
 	"textures": {
+		"all": "ballistix:block/model/controlpaneltier2",
 		"2": "ballistix:block/model/controlpaneltier2",
 		"particle": "ballistix:block/model/controlpaneltier2"
 	},

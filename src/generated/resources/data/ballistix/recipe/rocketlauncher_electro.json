@@ -8,18 +8,10 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "minecraft:stone_button"
-    },
-    "C": {
-      "tag": "c:circuits/advanced"
-    },
-    "G": {
-      "tag": "c:glass_blocks"
-    },
-    "S": {
-      "tag": "c:ingots/steel"
-    }
+    "B": "minecraft:stone_button",
+    "C": "#c:circuits/advanced",
+    "G": "#c:glass_blocks",
+    "S": "#c:ingots/steel"
   },
   "pattern": [
     "  G",

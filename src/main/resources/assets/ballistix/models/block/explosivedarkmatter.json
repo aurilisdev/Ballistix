@@ -6,6 +6,7 @@
     128
   ],
   "textures": {
+    "all": "ballistix:block/explosive/darkmatter",
     "0": "ballistix:block/explosive/darkmatter",
     "particle": "ballistix:block/explosive/darkmatter"
   },

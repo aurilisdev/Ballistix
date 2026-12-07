@@ -1,9 +1,12 @@
 package ballistix.common.packet.type.client;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.UUID;
 
 import ballistix.api.radar.IDetected;
+import ballistix.client.effect.BlastEffects;
+import ballistix.common.block.subtype.SubtypeBlast;
 import ballistix.common.packet.type.client.particle.BlastParticleSpawnType;
 import ballistix.common.settings.BallistixConstants;
 import ballistix.common.tile.radar.TileSearchRadar;
@@ -14,6 +17,16 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.entity.player.Player;
 
 public class ClientBarrierMethods {
+
+    public static void handleStartBlastEffects(BlockPos position, SubtypeBlast blast, double radius) {
+	ClientLevel level = Minecraft.getInstance().level;
+	if (level != null) BlastEffects.start(level, position, blast, radius);
+    }
+
+    public static void handleCraterGround(BlockPos origin, SubtypeBlast blast, List<BlockPos> floors) {
+	ClientLevel level = Minecraft.getInstance().level;
+	if (level != null) BlastEffects.reportCraterFloors(level, origin, blast, floors);
+    }
 
     public static void handleSetSearchRadarTrackedClient(HashSet<IDetected.Detected> detected, BlockPos tilePos) {
 	if (Minecraft.getInstance().level.getBlockEntity(tilePos) instanceof TileSearchRadar radar) {

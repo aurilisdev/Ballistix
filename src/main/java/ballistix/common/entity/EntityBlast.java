@@ -7,6 +7,10 @@ import javax.annotation.Nullable;
 import ballistix.Ballistix;
 import ballistix.api.blast.IBlast;
 import ballistix.api.blast.IHasCustomRender;
+import ballistix.common.blast.tier3.BlastDarkmatter;
+import ballistix.common.block.subtype.SubtypeBlast;
+import ballistix.common.packet.type.client.particle.PacketStartBlastEffects;
+import net.minecraft.core.BlockPos;
 import ballistix.common.blast.util.Blast;
 import ballistix.common.blast.util.BlastLasting;
 import ballistix.registers.BallistixEntities;
@@ -54,6 +58,10 @@ public class EntityBlast extends Entity implements TraceableEntity {
 	    EntityDataSerializers.BOOLEAN);
 
     private Blast blast;
+    private static final EntityDataAccessor<Float> RADIUS_FRACTION = SynchedEntityData.defineId(EntityBlast.class,
+	    EntityDataSerializers.FLOAT);
+    public float radiusFraction;
+    private boolean visualsSent;
     public ResourceLocation blastId;
     public int callcount = 0;
     public boolean shouldRenderCustom = false;
@@ -149,6 +157,7 @@ public class EntityBlast extends Entity implements TraceableEntity {
 	entityData.define(MOVEMENT_TICKS, 0);
 	entityData.define(MOVING, false);
 	entityData.define(TICKS_MOVING, 0);
+	entityData.define(RADIUS_FRACTION, 0f);
     }
 
     @Override
@@ -176,6 +185,7 @@ public class EntityBlast extends Entity implements TraceableEntity {
 	    entityData.set(MOVEMENT_TICKS, movementTicks);
 	    entityData.set(MOVING, moving);
 	    entityData.set(TICKS_MOVING, ticksMoving);
+	    entityData.set(RADIUS_FRACTION, hasMatured ? 1f : blast instanceof BlastDarkmatter dark ? dark.radiusFraction() : 0f);
 	} else {
 	    String str = entityData.get(TYPE);
 	    if (!str.isEmpty()) {
@@ -198,6 +208,7 @@ public class EntityBlast extends Entity implements TraceableEntity {
 	    movementTicks = entityData.get(MOVEMENT_TICKS);
 	    moving = entityData.get(MOVING);
 	    ticksMoving = entityData.get(TICKS_MOVING);
+	    radiusFraction = entityData.get(RADIUS_FRACTION);
 	    if (blast instanceof BlastLasting lasting) {
 		lasting.ticksSinceBlastStart = tickCount - ticksWhenCustomRender;
 	    }
@@ -367,6 +378,7 @@ public class EntityBlast extends Entity implements TraceableEntity {
 	compound.putBoolean("moivng", moving);
 	compound.putBoolean("shouldpersist", shouldPersist);
 	compound.putBoolean("hasmatured", hasMatured);
+	compound.putBoolean("visualsSent", visualsSent);
 	if (this.ownerUUID != null) {
 	    compound.putUUID("Owner", this.ownerUUID);
 	}
@@ -385,6 +397,7 @@ public class EntityBlast extends Entity implements TraceableEntity {
 	ticksAtMaturity = compound.getInt("ticksatmaturity");
 	shouldPersist = compound.getBoolean("shouldpersist");
 	hasMatured = compound.getBoolean("hasmatured");
+	visualsSent = compound.getBoolean("visualsSent");
 	movementTicks = compound.getInt("movementticks");
 	moving = compound.getBoolean("moving");
 	ticksMoving = compound.getInt("ticksmoving");
@@ -401,6 +414,13 @@ public class EntityBlast extends Entity implements TraceableEntity {
 
     public Blast getBlast() {
 	return blast;
+    }
+
+    public void sendDetonationEffects(ServerLevel level, BlockPos position, SubtypeBlast type, double radius) {
+	if (!visualsSent) {
+	    visualsSent = true;
+	    PacketStartBlastEffects.send(level, position, type, radius);
+	}
     }
 
 }

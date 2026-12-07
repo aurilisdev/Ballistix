@@ -1,7 +1,6 @@
 package ballistix.common.blast.util.thread.raycast;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
@@ -89,15 +88,17 @@ public class ThreadDynamicRaySideBlast extends Thread {
 	IResistanceCallback callback = mainBlast.callBack;
 	Entity explosionSource = mainBlast.explosionSource;
 	BlockPos position = mainBlast.position;
+	Long2ObjectOpenHashMap<BlockState> positions = new Long2ObjectOpenHashMap<>();
 	while (!rays.isEmpty()) {
-	    Iterator<DynamicRay> it = rays.iterator();
-	    Long2ObjectOpenHashMap<BlockState> positions = new Long2ObjectOpenHashMap<>();
-	    while (it.hasNext()) {
-		DynamicRay ray = it.next();
-		if (ray.tick(position, world, callback, explosionSource, positions)) {
-		    it.remove();
+	    positions.clear();
+	    int survivors = 0;
+	    for (int i = 0; i < rays.size(); i++) {
+		DynamicRay ray = rays.get(i);
+		if (!ray.tick(position, world, callback, explosionSource, positions)) {
+		    rays.set(survivors++, ray);
 		}
 	    }
+	    rays.subList(survivors, rays.size()).clear();
 	}
 	mainBlast.underBlasts.remove(this);
     }

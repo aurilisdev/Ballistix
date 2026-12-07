@@ -5,21 +5,14 @@ import java.util.Iterator;
 import javax.annotation.Nullable;
 
 import ballistix.api.blast.IHasCustomRender;
-import ballistix.client.particle.ParticleOptionsBlastSmoke;
-import ballistix.client.shake.CameraShakeEffect;
-import ballistix.client.shake.CameraShakeManager;
 import ballistix.common.blast.util.BlastLasting;
 import ballistix.common.blast.util.thread.raycast.ThreadDynamicRaycastBlast;
 import ballistix.common.block.subtype.SubtypeBlast;
 import ballistix.common.settings.BallistixConstants;
-import ballistix.prefab.utils.ParticleUtilities;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Explosion.BlockInteraction;
@@ -28,7 +21,6 @@ import net.minecraft.world.level.Level.ExplosionInteraction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import voltaic.prefab.utilities.object.Location;
@@ -114,50 +106,15 @@ public class BlastBreaching extends BlastLasting implements IHasCustomRender {
 	return SubtypeBlast.breaching;
     }
 
-    private boolean hasShaken;
+    @Override
+    protected double effectRadius() {
+	return BallistixConstants.EXPLOSIVE_BREACHING_SIZE;
+    }
 
     @Override
     @OnlyIn(Dist.CLIENT)
     public void produceParticles() {
-	double x = position.getX() + 0.5;
-	double y = position.getY() - 2;
-	double z = position.getZ() + 0.5;
-	if (ticksSinceBlastStart == 1) {
-	    double initialSpeed = 0.4;
-	    // Fireball
-	    ParticleOptions particle = new ParticleOptionsBlastSmoke().setParameters(1.0f, 1.0f, 1.0f, 1f, -0.045f, 200,
-		    true, true, 20, 0.95);
-	    ParticleUtilities.spawnParticleSphere(particle, x, y, z, 100, 40, 90, initialSpeed, true);
-
-	    // Centersmokes
-	    initialSpeed = 0.4;
-	    particle = new ParticleOptionsBlastSmoke().setParameters(1.0f, 1.0f, 1.0f, 1f, 0.033f, 200, true, 0.95);
-	    ParticleUtilities.spawnParticleSphere(particle, x, y, z, 100, 0, 20, initialSpeed, true);
-
-	    // Centersmokes
-	    initialSpeed = 0.4;
-	    particle = new ParticleOptionsBlastSmoke().setParameters(1.0f, 1.0f, 1.0f, 1f, -0.033f, 200, true, 0.95);
-	    ParticleUtilities.spawnParticleSphere(particle, x, y, z, 100, 0, 20, initialSpeed, true);
-	}
-	// Shockwave
-	double spawnSize = 3;
-	double endSize = BallistixConstants.EXPLOSIVE_BREACHING_SIZE * 5;
-	int diff = (int) (endSize - spawnSize);
-	if (ticksSinceBlastStart > diff)
-	    return;
-	double size = ParticleUtilities.progressGroundShockwave(world, x, z, ticksSinceBlastStart / (double) diff,
-		spawnSize, endSize, 0.1);
-	if (hasShaken)
-	    return;
-	Vec3 pos = new Vec3(x, y, z);
-	double realDistance = Minecraft.getInstance().player.position().distanceTo(pos);
-	double dist = Mth.abs((float) (realDistance - size));
-	if (dist < 3) {
-	    hasShaken = true;
-	    CameraShakeEffect effect = CameraShakeManager.createBlastSourcedEffect(20.0, endSize, world.getGameTime(),
-		    pos);
-	    CameraShakeManager.addShake(effect);
-	}
+	startClientEffects();
     }
 
     @Override

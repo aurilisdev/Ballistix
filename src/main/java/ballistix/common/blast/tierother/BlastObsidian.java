@@ -27,15 +27,19 @@ public class BlastObsidian extends Blast implements IHasCustomRender {
 	    world.explode(blastEntity, world.damageSources().explosion(blastEntity, owner), null, position.getX() + 0.5,
 		    position.getY() + 0.5, position.getZ() + 0.5, (float) BallistixConstants.EXPLOSIVE_OBSIDIAN_SIZE,
 		    false, ExplosionInteraction.BLOCK);
-	} else {
-	    produceParticles();
 	}
 	return true;
     }
 
     @Override
+    protected double effectRadius() {
+	return BallistixConstants.EXPLOSIVE_OBSIDIAN_SIZE;
+    }
+
+    @Override
     @OnlyIn(Dist.CLIENT)
     public void produceParticles() {
+	startClientEffects();
     }
 
     @Override

@@ -21,6 +21,10 @@ public class BallistixLangKeyProvider extends BaseLangKeyProvider {
 
     @Override
     protected void addTranslations() {
+	add("ballistix.configuration.blast_camera_shake_strength", "Blast Camera Shake Strength");
+	add("ballistix.configuration.blast_legacy_black_hole", "Legacy Dark Matter Black Hole");
+	add("ballistix.configuration.blast_particle_density", "Blast Particle Density");
+	add("ballistix.configuration.blast_screen_flash_strength", "Blast Screen Flash Strength");
 
 	switch (locale) {
 	case EN_US:

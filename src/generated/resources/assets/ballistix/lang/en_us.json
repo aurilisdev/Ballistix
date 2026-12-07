@@ -1,4 +1,8 @@
 {
+  "ballistix.configuration.blast_camera_shake_strength": "Blast Camera Shake Strength",
+  "ballistix.configuration.blast_legacy_black_hole": "Legacy Dark Matter Black Hole",
+  "ballistix.configuration.blast_particle_density": "Blast Particle Density",
+  "ballistix.configuration.blast_screen_flash_strength": "Blast Screen Flash Strength",
   "block.ballistix.airraidsiren": "Air Raid Siren",
   "block.ballistix.antigravity": "Anti-Gravity Explosive",
   "block.ballistix.antimatter": "Antimatter Explosive",

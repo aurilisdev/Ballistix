@@ -11,8 +11,17 @@ public class BallistixConstants {
 
     /* EXPLOSIVES */
 
-    @BooleanValue(def = true, comment = "Whether explosions will be cached; may use a lot of memory!")
+    @BooleanValue(def = true, comment = "Cache compact mirrored block shapes for repeated blasts.")
     public static boolean SHOULD_CACHE_EXPLOSIONS = true;
+
+    @DoubleValue(def = 2.0, comment = "Client blast flash strength (0 disables flashes).")
+    public static double BLAST_SCREEN_FLASH_STRENGTH = 2.0;
+    @DoubleValue(def = 1.0, comment = "Client camera shake multiplier (0 disables shaking).")
+    public static double BLAST_CAMERA_SHAKE_STRENGTH = 1.0;
+    @BooleanValue(def = false, comment = "Use the legacy dark matter cube instead of gravitational lensing. Fast graphics always uses the cube.")
+    public static boolean BLAST_LEGACY_BLACK_HOLE = false;
+    @DoubleValue(def = 1.0, comment = "Client blast particle density multiplier.")
+    public static double BLAST_PARTICLE_DENSITY = 1.0;
 
     // Tier 1
 

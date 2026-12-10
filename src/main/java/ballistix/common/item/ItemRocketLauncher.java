@@ -1,5 +1,7 @@
 package ballistix.common.item;
 
+import javax.annotation.Nullable;
+
 import ballistix.api.blast.IBlast;
 import ballistix.api.missile.MissileManager;
 import ballistix.api.missile.virtual.FlightPath;
@@ -14,10 +16,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -58,11 +62,8 @@ public class ItemRocketLauncher extends ItemVoltaic {
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
-	super.inventoryTick(stack, level, entity, slotId, isSelected);
-	if (level.isClientSide) {
-	    return;
-	}
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
+	super.inventoryTick(stack, level, entity, slot);
 	int timeRemaining = stack.getOrDefault(VoltaicDataComponentTypes.TIMER, 0);
 	if (timeRemaining > 0) {
 	    timeRemaining--;
@@ -86,7 +87,7 @@ public class ItemRocketLauncher extends ItemVoltaic {
 
 	boolean creative = player.isCreative();
 
-	for (ItemStack stack : player.getInventory().items) {
+	for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
 
 	    Item item = stack.getItem();
 	    IBlast candidate = Blast.ITEM_TO_BLAST_MAP.get(item);

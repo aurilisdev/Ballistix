@@ -31,6 +31,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
 import net.neoforged.neoforge.common.world.chunk.TicketController;
+import voltaic.prefab.utilities.NBTUtils;
 
 public class EntityBlast extends Entity implements TraceableEntity {
     private static final EntityDataAccessor<Integer> CALLCOUNT = SynchedEntityData.defineId(EntityBlast.class,
@@ -384,7 +385,7 @@ public class EntityBlast extends Entity implements TraceableEntity {
 	compound.putBoolean("hasmatured", hasMatured);
 	compound.putBoolean("visualsSent", visualsSent);
 	if (ownerUUID != null) {
-	    compound.putUUID("Owner", ownerUUID);
+	    NBTUtils.putUUID(compound, "Owner", ownerUUID);
 	}
 
     }
@@ -393,21 +394,21 @@ public class EntityBlast extends Entity implements TraceableEntity {
     protected void readAdditionalSaveData(CompoundTag compound) {
 	ResourceLocation.CODEC.decode(NbtOps.INSTANCE, compound.get("type"))
 		.ifSuccess(pair -> blastId = pair.getFirst());
-	callcount = compound.getInt("callcount");
+	callcount = compound.getIntOr("callcount", 0);
 	if (blastId != null) {
 	    setBlastType(getBlastType());
 	}
-	persistanceTicks = compound.getInt("persistanceticks");
-	ticksPersisted = compound.getInt("tickspersisted");
-	ticksAtMaturity = compound.getInt("ticksatmaturity");
-	shouldPersist = compound.getBoolean("shouldpersist");
-	hasMatured = compound.getBoolean("hasmatured");
-	visualsSent = compound.getBoolean("visualsSent");
-	movementTicks = compound.getInt("movementticks");
-	moving = compound.getBoolean("moving");
-	ticksMoving = compound.getInt("ticksmoving");
-	if (compound.hasUUID("Owner")) {
-	    ownerUUID = compound.getUUID("Owner");
+	persistanceTicks = compound.getIntOr("persistanceticks", 0);
+	ticksPersisted = compound.getIntOr("tickspersisted", 0);
+	ticksAtMaturity = compound.getIntOr("ticksatmaturity", 0);
+	shouldPersist = compound.getBooleanOr("shouldpersist", false);
+	hasMatured = compound.getBooleanOr("hasmatured", false);
+	visualsSent = compound.getBooleanOr("visualsSent", false);
+	movementTicks = compound.getIntOr("movementticks", 0);
+	moving = compound.getBooleanOr("moving", false);
+	ticksMoving = compound.getIntOr("ticksmoving", 0);
+	if (NBTUtils.hasUUID(compound, "Owner")) {
+	    ownerUUID = NBTUtils.getUUID(compound, "Owner");
 	    cachedOwner = null;
 	}
     }

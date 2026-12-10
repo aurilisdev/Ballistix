@@ -123,7 +123,7 @@ public class EntityBallistixFallingBlock extends ThrowableProjectile implements 
     }
 
     @Override
-    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
+    public boolean causeFallDamage(double fallDistance, float multiplier, DamageSource source) {
 	if (hurtEntities) {
 	    int i = Mth.ceil(fallDistance - 1.0F);
 	    if (i > 0) {
@@ -146,21 +146,21 @@ public class EntityBallistixFallingBlock extends ThrowableProjectile implements 
     protected void readAdditionalSaveData(CompoundTag tag) {
 	super.readAdditionalSaveData(tag);
 	BlockState.CODEC.decode(NbtOps.INSTANCE, tag.get("BlockState")).ifSuccess(pair -> blockState = pair.getFirst());
-	time = tag.getInt("Time");
-	if (tag.contains("HurtEntities", 99)) {
-	    hurtEntities = tag.getBoolean("HurtEntities");
-	    fallDamageAmount = tag.getFloat("FallHurtAmount");
-	    fallDamageMax = tag.getInt("FallHurtMax");
+	time = tag.getIntOr("Time", 0);
+	if (tag.contains("HurtEntities")) {
+	    hurtEntities = tag.getBooleanOr("HurtEntities", false);
+	    fallDamageAmount = tag.getFloatOr("FallHurtAmount", 0.0F);
+	    fallDamageMax = tag.getIntOr("FallHurtMax", 0);
 	} else if (blockState.is(BlockTags.ANVIL)) {
 	    hurtEntities = true;
 	}
 
-	if (tag.contains("DropItem", 99)) {
-	    dropItem = tag.getBoolean("DropItem");
+	if (tag.contains("DropItem")) {
+	    dropItem = tag.getBooleanOr("DropItem", false);
 	}
 
-	if (tag.contains("TileEntityData", 10)) {
-	    blockData = tag.getCompound("TileEntityData");
+	if (tag.contains("TileEntityData")) {
+	    blockData = tag.getCompoundOrEmpty("TileEntityData");
 	}
 
 	if (blockState.isAir()) {

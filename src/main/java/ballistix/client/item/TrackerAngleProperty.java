@@ -48,11 +48,10 @@ public class TrackerAngleProperty implements RangeSelectItemModelProperty {
     @Override
     public float get(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity, int seed) {
 	Entity sourceEntity = entity != null ? entity : stack.getEntityRepresentation();
-	if (sourceEntity == null || !stack.has(BallistixDataComponentTypes.TRACKER_TARGET)) {
+	ItemTracker.Target target = stack.get(BallistixDataComponentTypes.TRACKER_TARGET);
+	if (sourceEntity == null || target == null) {
 	    return 0F;
 	}
-
-	ItemTracker.Target target = stack.get(BallistixDataComponentTypes.TRACKER_TARGET);
 
 	double angleOfSource = 0.0D;
 	if (entity instanceof Player player && player.isLocalPlayer()) {

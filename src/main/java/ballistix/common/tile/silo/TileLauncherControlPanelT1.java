@@ -200,8 +200,9 @@ public class TileLauncherControlPanelT1 extends GenericTile implements ILauncher
 
 	} else if (sync.is(BallistixItems.ITEM_RADARGUN)) {
 
-	    if (sync.has(VoltaicDataComponentTypes.BLOCK_POS)) {
-		target.setValue(sync.get(VoltaicDataComponentTypes.BLOCK_POS));
+	    BlockPos bound = sync.get(VoltaicDataComponentTypes.BLOCK_POS);
+	    if (bound != null) {
+		target.setValue(bound);
 	    }
 
 	}
@@ -228,7 +229,7 @@ public class TileLauncherControlPanelT1 extends GenericTile implements ILauncher
     @Override
     protected void loadAdditional(CompoundTag compound, HolderLookup.Provider registries) {
 	super.loadAdditional(compound, registries);
-	cooldown = compound.getInt("silocooldown");
+	cooldown = compound.getIntOr("silocooldown", 0);
     }
 
     @Override

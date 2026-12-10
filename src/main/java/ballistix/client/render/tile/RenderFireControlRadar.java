@@ -1,6 +1,6 @@
 package ballistix.client.render.tile;
 
-import java.util.Random;
+import java.util.List;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -11,10 +11,11 @@ import ballistix.common.tile.radar.TileFireControlRadar;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import voltaic.client.render.AbstractTileRenderer;
 import voltaic.prefab.utilities.math.MathUtils;
 
@@ -26,13 +27,13 @@ public class RenderFireControlRadar extends AbstractTileRenderer<TileFireControl
 
     @Override
     public void render(@NotNull TileFireControlRadar tileEntityIn, float partialTicks, PoseStack matrixStackIn,
-	    MultiBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn) {
+	    MultiBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn, Vec3 cameraPos) {
 
 	Level level = tileEntityIn.getLevel();
 	if (level == null)
 	    return;
 
-	BakedModel radardish = BallistixClientRegister
+	BlockModelPart radardish = BallistixClientRegister
 		.standaloneModel(BallistixClientRegister.MODEL_FIRECONTROLRADARDISH);
 
 	float partial = (float) (partialTicks * tileEntityIn.clientRotationSpeed);
@@ -51,8 +52,8 @@ public class RenderFireControlRadar extends AbstractTileRenderer<TileFireControl
 	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg(0, (float) -yRot, 0));
 	// matrixStackIn.mulPose(new Quaternion(0,(float)
 	// ((tileEntityIn.savedTickRotation + partial)), 0, true));
-	Minecraft.getInstance().getBlockRenderer().getModelRenderer().tesselateBlock(level, radardish,
+	Minecraft.getInstance().getBlockRenderer().getModelRenderer().tesselateBlock(level, List.of(radardish),
 		tileEntityIn.getBlockState(), tileEntityIn.getBlockPos(), matrixStackIn,
-		bufferIn.getBuffer(RenderType.solid()), false, level.random, new Random().nextLong(), 0);
+		bufferIn.getBuffer(RenderType.solid()), false, 0);
     }
 }

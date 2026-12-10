@@ -1,6 +1,6 @@
 package ballistix.client.render.entity;
 
-import java.util.Random;
+import java.util.List;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 
@@ -9,11 +9,11 @@ import ballistix.common.entity.EntityMissile;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -78,7 +78,7 @@ public class RenderMissile extends EntityRenderer<EntityMissile, RenderMissile.R
 
 	matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(90.0F - pitch, MathUtils.ZP));
 
-	BakedModel model = null;
+	BlockModelPart model = null;
 	if (type == 1) {
 
 	    model = Minecraft.getInstance().getModelManager()
@@ -114,9 +114,9 @@ public class RenderMissile extends EntityRenderer<EntityMissile, RenderMissile.R
 	}
 
 	if (model != null) {
-	    Minecraft.getInstance().getBlockRenderer().getModelRenderer().tesselateWithoutAO(world, model,
+	    Minecraft.getInstance().getBlockRenderer().getModelRenderer().tesselateWithoutAO(world, List.of(model),
 		    Blocks.AIR.defaultBlockState(), entity.blockPosition(), matrixStackIn,
-		    bufferIn.getBuffer(RenderType.solid()), false, world.random, new Random().nextLong(), 0);
+		    bufferIn.getBuffer(RenderType.solid()), false, 0);
 	}
 
 	matrixStackIn.popPose();

@@ -1,23 +1,24 @@
 package ballistix.common.item;
 
-import java.util.List;
+import java.util.function.Consumer;
 
 import ballistix.api.silo.ILauncherControlPanel;
 import ballistix.common.tile.turret.antimissile.util.TileTurretAntimissile;
 import ballistix.prefab.utils.BallistixTextUtils;
 import ballistix.registers.BallistixCreativeTabs;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -42,7 +43,8 @@ public class ItemRadarGun extends ItemElectric {
 
     @Override
     public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
-	if (!stack.has(VoltaicDataComponentTypes.BLOCK_POS)) {
+	BlockPos pos = stack.get(VoltaicDataComponentTypes.BLOCK_POS);
+	if (pos == null) {
 	    return super.onItemUseFirst(stack, context);
 	}
 	BlockEntity tile = context.getLevel().getBlockEntity(context.getClickedPos());
@@ -52,13 +54,12 @@ public class ItemRadarGun extends ItemElectric {
 	    return super.onItemUseFirst(stack, context);
 	}
 	if (tile instanceof ILauncherControlPanel silo) {
-	    silo.setTargetFromDesignator(stack.get(VoltaicDataComponentTypes.BLOCK_POS));
+	    silo.setTargetFromDesignator(pos);
 
-	    player.displayClientMessage(BallistixTextUtils.chatMessage("radargun.inserted",
-		    stack.get(VoltaicDataComponentTypes.BLOCK_POS).toShortString()), true);
+	    player.displayClientMessage(BallistixTextUtils.chatMessage("radargun.inserted", pos.toShortString()), true);
 	    return InteractionResult.FAIL;
 	} else if (tile instanceof TileTurretAntimissile turret) {
-	    if (turret.bindFireControlRadar(stack.get(VoltaicDataComponentTypes.BLOCK_POS))) {
+	    if (turret.bindFireControlRadar(pos)) {
 		player.displayClientMessage(BallistixTextUtils.chatMessage("radargun.turretsucess"), true);
 	    } else {
 		player.displayClientMessage(BallistixTextUtils.chatMessage("radargun.turrettoofar"), true);
@@ -116,36 +117,20 @@ public class ItemRadarGun extends ItemElectric {
 	return super.use(worldIn, playerIn, handIn);
     }
 
-    @Override
-    public void inventoryTick(ItemStack stack, Level worldIn, Entity entityIn, int itemSlot, boolean isSelected) {
-	super.inventoryTick(stack, worldIn, entityIn, itemSlot, isSelected);
-
-	if (!worldIn.isClientSide || !isSelected) {
-	    return;
-	}
-
-	Location trace = MathUtils.getRaytracedBlock(entityIn);
-
-	if (trace == null) {
-	    return;
-	}
-
-	if (entityIn instanceof Player player
-		&& !(worldIn.getBlockEntity(trace.toBlockPos()) instanceof ILauncherControlPanel)) {
-	    player.displayClientMessage(
-		    BallistixTextUtils.chatMessage("radargun.text", trace.toBlockPos().toShortString()), true);
-	}
-    }
+    // 1.21.5 ticks items on the logical server only, so the raytrace message that
+    // used to be shown
+    // while holding this item moved to BallistixClientEvents#tickHeldItemMessages.
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
-	super.appendHoverText(stack, context, tooltip, flagIn);
-	if (stack.has(VoltaicDataComponentTypes.BLOCK_POS)) {
-	    tooltip.add(BallistixTextUtils
-		    .tooltip("radargun.pos", stack.get(VoltaicDataComponentTypes.BLOCK_POS).toShortString())
-		    .withStyle(ChatFormatting.GRAY));
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+	    Consumer<Component> tooltipAdder, TooltipFlag flagIn) {
+	super.appendHoverText(stack, context, display, tooltipAdder, flagIn);
+	BlockPos pos = stack.get(VoltaicDataComponentTypes.BLOCK_POS);
+	if (pos != null) {
+	    tooltipAdder.accept(
+		    BallistixTextUtils.tooltip("radargun.pos", pos.toShortString()).withStyle(ChatFormatting.GRAY));
 	} else {
-	    tooltip.add(BallistixTextUtils.tooltip("radargun.notag").withStyle(ChatFormatting.GRAY));
+	    tooltipAdder.accept(BallistixTextUtils.tooltip("radargun.notag").withStyle(ChatFormatting.GRAY));
 	}
     }
 

@@ -122,7 +122,7 @@ public class EntityGrenade extends ThrowableProjectile implements IDefusable {
     @Override
     protected void readAdditionalSaveData(CompoundTag compound) {
 	super.readAdditionalSaveData(compound);
-	fuse = compound.getInt("Fuse");
+	fuse = compound.getIntOr("Fuse", 0);
 	ResourceLocation.CODEC.decode(NbtOps.INSTANCE, compound.get("type"))
 		.ifSuccess(pair -> blastId = pair.getFirst());
     }

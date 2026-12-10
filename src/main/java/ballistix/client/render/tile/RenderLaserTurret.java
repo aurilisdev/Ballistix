@@ -1,6 +1,6 @@
 package ballistix.client.render.tile;
 
-import java.util.Random;
+import java.util.List;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -12,9 +12,9 @@ import ballistix.common.tile.turret.antimissile.TileTurretSAM;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -31,13 +31,14 @@ public class RenderLaserTurret extends AbstractTileRenderer<TileTurretLaser> {
 
     @Override
     public void render(@NotNull TileTurretLaser tileEntityIn, float partialTicks, PoseStack matrixStackIn,
-	    MultiBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn) {
+	    MultiBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn, Vec3 cameraPos) {
 
 	Level level = tileEntityIn.getLevel();
 	if (level == null)
 	    return;
 
-	BakedModel model = BallistixClientRegister.standaloneModel(BallistixClientRegister.MODEL_LASERTURRET_BALLJOINT);
+	BlockModelPart model = BallistixClientRegister
+		.standaloneModel(BallistixClientRegister.MODEL_LASERTURRET_BALLJOINT);
 
 	Vec3 rotVec = tileEntityIn.turretRotation.getValue();
 
@@ -55,9 +56,9 @@ public class RenderLaserTurret extends AbstractTileRenderer<TileTurretLaser> {
 
 	// matrixStackIn.mulPose(new Quaternion(0,(float)
 	// ((tileEntityIn.savedTickRotation + partial)), 0, true));
-	Minecraft.getInstance().getBlockRenderer().getModelRenderer().tesselateBlock(level, model,
+	Minecraft.getInstance().getBlockRenderer().getModelRenderer().tesselateBlock(level, List.of(model),
 		tileEntityIn.getBlockState(), tileEntityIn.getBlockPos(), matrixStackIn,
-		bufferIn.getBuffer(RenderType.solid()), false, level.random, new Random().nextLong(), 0);
+		bufferIn.getBuffer(RenderType.solid()), false, 0);
 
 	matrixStackIn.popPose();
 
@@ -69,9 +70,9 @@ public class RenderLaserTurret extends AbstractTileRenderer<TileTurretLaser> {
 
 	model = BallistixClientRegister.standaloneModel(BallistixClientRegister.MODEL_LASERTURRET_HEAD);
 
-	Minecraft.getInstance().getBlockRenderer().getModelRenderer().tesselateBlock(level, model,
+	Minecraft.getInstance().getBlockRenderer().getModelRenderer().tesselateBlock(level, List.of(model),
 		tileEntityIn.getBlockState(), tileEntityIn.getBlockPos(), matrixStackIn,
-		bufferIn.getBuffer(RenderType.solid()), false, level.random, new Random().nextLong(), 0);
+		bufferIn.getBuffer(RenderType.solid()), false, 0);
 
 	matrixStackIn.popPose();
 

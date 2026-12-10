@@ -81,9 +81,9 @@ public class BlastDebilitation extends Blast {
 		}
 
 		if (entity instanceof LivingEntity living) {
-		    living.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 360), owner);
-		    living.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 1200), owner);
-		    living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 1200, 2), owner);
+		    living.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 360), owner);
+		    living.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, 1200), owner);
+		    living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 1200, 2), owner);
 		}
 	    }
 	}

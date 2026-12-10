@@ -36,6 +36,7 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
+import voltaic.prefab.utilities.NBTUtils;
 
 public class EntityMinecart extends AbstractMinecart implements IDefusable, TraceableEntity {
 
@@ -199,9 +200,9 @@ public class EntityMinecart extends AbstractMinecart implements IDefusable, Trac
     }
 
     @Override
-    public boolean causeFallDamage(float par1, float par2, DamageSource source) {
+    public boolean causeFallDamage(double par1, float par2, DamageSource source) {
 	if (par1 >= 3.0F) {
-	    float f = par1 / 10.0F;
+	    double f = par1 / 10.0F;
 	    explode(f * f);
 	}
 
@@ -271,7 +272,7 @@ public class EntityMinecart extends AbstractMinecart implements IDefusable, Trac
 	compound.putInt("Fuse", fuse);
 	compound.putInt("Fuse", fuse);
 	if (ownerUUID != null) {
-	    compound.putUUID("Owner", ownerUUID);
+	    NBTUtils.putUUID(compound, "Owner", ownerUUID);
 	}
 	ResourceLocation.CODEC.encodeStart(NbtOps.INSTANCE, blastId).ifSuccess(tag -> compound.put("type", tag));
     }
@@ -279,9 +280,9 @@ public class EntityMinecart extends AbstractMinecart implements IDefusable, Trac
     @Override
     protected void readAdditionalSaveData(CompoundTag compound) {
 	super.readAdditionalSaveData(compound);
-	fuse = compound.getInt("Fuse");
-	if (compound.hasUUID("Owner")) {
-	    ownerUUID = compound.getUUID("Owner");
+	fuse = compound.getIntOr("Fuse", 0);
+	if (NBTUtils.hasUUID(compound, "Owner")) {
+	    ownerUUID = NBTUtils.getUUID(compound, "Owner");
 	    cachedOwner = null;
 	}
 	ResourceLocation.CODEC.decode(NbtOps.INSTANCE, compound.get("type"))

@@ -8,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -21,6 +20,7 @@ import voltaic.prefab.tile.components.IComponentType;
 import voltaic.prefab.tile.components.type.ComponentElectrodynamic;
 import voltaic.prefab.tile.components.type.ComponentTickable;
 import voltaic.prefab.utilities.BlockEntityUtils;
+import voltaic.prefab.utilities.NBTUtils;
 import voltaic.registers.VoltaicCapabilities;
 
 public abstract class GenericTileAMTurret extends GenericTile {
@@ -175,13 +175,13 @@ public abstract class GenericTileAMTurret extends GenericTile {
     @Override
     protected void saveAdditional(CompoundTag compound, HolderLookup.Provider registries) {
 	super.saveAdditional(compound, registries);
-	compound.put("bound", NbtUtils.writeBlockPos(boundFireControl));
+	compound.put("bound", NBTUtils.writeBlockPos(boundFireControl));
     }
 
     @Override
     protected void loadAdditional(CompoundTag compound, HolderLookup.Provider registries) {
 	super.loadAdditional(compound, registries);
-	boundFireControl = NbtUtils.readBlockPos(compound, "bound").orElse(BlockEntityUtils.OUT_OF_REACH);
+	boundFireControl = NBTUtils.readBlockPos(compound, "bound").orElse(BlockEntityUtils.OUT_OF_REACH);
     }
 
     public abstract void fireTickServer();

@@ -362,14 +362,15 @@ public class EntityMissile extends Entity {
 
     @Override
     protected void readAdditionalSaveData(CompoundTag compound) {
-	missileType = compound.getInt("range");
-	UUIDUtil.CODEC.decode(NbtOps.INSTANCE, compound.getCompound("id")).ifSuccess(pair -> id = pair.getFirst());
-	BlockPos.CODEC.decode(NbtOps.INSTANCE, compound.getCompound("target"))
+	missileType = compound.getIntOr("range", 0);
+	UUIDUtil.CODEC.decode(NbtOps.INSTANCE, compound.getCompoundOrEmpty("id"))
+		.ifSuccess(pair -> id = pair.getFirst());
+	BlockPos.CODEC.decode(NbtOps.INSTANCE, compound.getCompoundOrEmpty("target"))
 		.ifSuccess(pair -> target = pair.getFirst());
-	startX = compound.getFloat("startx");
-	startZ = compound.getFloat("startz");
-	flightPath = compound.getInt("flightpath");
-	hasIgnighted = compound.getBoolean("hasignited");
+	startX = compound.getFloatOr("startx", 0.0F);
+	startZ = compound.getFloatOr("startz", 0.0F);
+	flightPath = compound.getIntOr("flightpath", 0);
+	hasIgnighted = compound.getBooleanOr("hasignited", false);
     }
 
     @Override

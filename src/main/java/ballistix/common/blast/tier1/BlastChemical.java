@@ -85,11 +85,11 @@ public class BlastChemical extends Blast {
 
 		if (entity instanceof LivingEntity living) {
 
-		    living.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 360, 2), owner);
+		    living.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 360, 2), owner);
 
-		    living.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 360), owner);
+		    living.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, 360), owner);
 
-		    living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 360, 2), owner);
+		    living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 360, 2), owner);
 
 		    living.addEffect(new MobEffectInstance(BallistixEffects.TOXIN, 360), owner);
 

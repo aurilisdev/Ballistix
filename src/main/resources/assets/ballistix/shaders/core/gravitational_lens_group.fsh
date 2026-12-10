@@ -11,6 +11,18 @@ uniform float GameTime;
 in vec2 texCoord;
 out vec4 fragColor;
 
+// One IEEE754 float per RGBA8 texel, least-significant byte in R. GLSL 150
+// does not provide uintBitsToFloat, so reconstruct finite values arithmetically.
+// Address each scalar separately: a five-texel lens may cross a texture row.
+float lensFloat(int index, int width) {
+    vec4 bytes = floor(texelFetch(LensData, ivec2(index % width, index / width), 0) * 255.0 + 0.5);
+    float exponent = mod(bytes.a, 128.0) * 2.0 + floor(bytes.b / 128.0);
+    float mantissa = bytes.r + bytes.g * 256.0 + mod(bytes.b, 128.0) * 65536.0;
+    float sign = bytes.a >= 128.0 ? -1.0 : 1.0;
+    if (exponent == 0.0) return sign * (mantissa / 8388608.0) * exp2(-126.0);
+    return sign * (1.0 + mantissa / 8388608.0) * exp2(exponent - 127.0);
+}
+
 void main() {
     vec2 aspect = vec2(Aspect, 1.0);
     int width = textureSize(LensData, 0).x;
@@ -23,10 +35,11 @@ void main() {
         float lastRange = 0.0, frontDepth = 0.0;
         float transmission = 1.0, localGlow = 0.0, escapedGlow = 0.0;
         for (int i = 0; i < LensCount; ++i) {
-            ivec2 address = ivec2((2*i) % width, (2*i) / width);
-            vec4 lens = texelFetch(LensData, address, 0);
+            int address = 5*i;
+            vec4 lens = vec4(lensFloat(address, width), lensFloat(address + 1, width),
+                             lensFloat(address + 2, width), lensFloat(address + 3, width));
             if (terrain < lens.w) continue;
-            float range = texelFetch(LensData, address + ivec2(1, 0), 0).x;
+            float range = lensFloat(address + 4, width);
 
             // A kick at distance D shifts a ray on plane R by (1 - D/R) times the kick.
             // At a shared plane neither lens moves the ray before the other evaluates it.

@@ -98,7 +98,8 @@ public class EntityRailgunRound extends Entity {
 
     @Override
     protected void readAdditionalSaveData(CompoundTag compound) {
-	UUIDUtil.CODEC.decode(NbtOps.INSTANCE, compound.getCompound("id")).ifSuccess(pair -> id = pair.getFirst());
+	UUIDUtil.CODEC.decode(NbtOps.INSTANCE, compound.getCompoundOrEmpty("id"))
+		.ifSuccess(pair -> id = pair.getFirst());
 	compound.putFloat("speed", speed);
     }
 
@@ -111,7 +112,7 @@ public class EntityRailgunRound extends Entity {
 	if (id != null) {
 	    UUIDUtil.CODEC.encode(id, NbtOps.INSTANCE, new CompoundTag()).ifSuccess(tag -> compound.put("id", tag));
 	}
-	speed = compound.getFloat("speed");
+	speed = compound.getFloatOr("speed", 0.0F);
     }
 
     @Override

@@ -1,18 +1,18 @@
 [versions]
 mod = "1.3.0"
-minecraft = "1.21.4"
-minecraftRange = "[1.21.4,)"
+minecraft = "1.21.5"
+minecraftRange = "[1.21.5,)"
 # forge deps
-neoforge = "21.4.161"
+neoforge = "21.5.101"
 neoforgeRange = "[21.4.0-beta,)"
 loaderRange = "[4,)"
-jei = "20.0.0.4"
+jei = "21.4.0.27"
 
 [libraries]
 neo-neoforge = { module = "net.neoforged:neoforge", version.ref = "neoforge" }
-jeiApiCommon = { module = "mezz.jei:jei-1.21.4-common-api", version.ref = "jei" }
-jeiApiNeoforge = { module = "mezz.jei:jei-1.21.4-neoforge-api", version.ref = "jei" }
-jei = { module = "mezz.jei:jei-1.21.4-neoforge", version.ref = "jei" }
+jeiApiCommon = { module = "mezz.jei:jei-1.21.5-common-api", version.ref = "jei" }
+jeiApiNeoforge = { module = "mezz.jei:jei-1.21.5-neoforge-api", version.ref = "jei" }
+jei = { module = "mezz.jei:jei-1.21.5-neoforge", version.ref = "jei" }
 
 [bundles]
 jeiApi = ["jeiApiCommon", "jeiApiNeoforge"]

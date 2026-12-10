@@ -95,7 +95,7 @@ public class EntityShrapnel extends ThrowableProjectile {
     @Override
     protected void readAdditionalSaveData(CompoundTag compound) {
 	super.readAdditionalSaveData(compound);
-	isExplosive = compound.getBoolean("type");
+	isExplosive = compound.getBooleanOr("type", false);
     }
 
 }

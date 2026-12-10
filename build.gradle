@@ -106,10 +106,16 @@ configurations {
 }
 
 dependencies {
-    implementation "voltaic:Voltaic:1.21.4-1.2.4"
-    implementation "electrodynamics:Electrodynamics:1.21.4-1.1.1"
-    implementation "nuclearscience:Nuclear-Science:1.21.4-0.10.0"
-	implementation "modularforcefields:Modular-Forcefields:1.21.4-0.6.1"
+    implementation "voltaic:Voltaic:1.21.5-1.2.4"
+    implementation "electrodynamics:Electrodynamics:1.21.5-1.1.1"
+    // Nuclear Science and Modular Forcefields are hard compile+runtime deps here
+    // (BlastAntimatter/BlastDarkmatter/Blast read FortronFieldData, Blast reads MFFSConfig and
+    // DynamicRay checks ModularForcefieldsBlocks, and the NS compat package touches
+    // NuclearScienceBlocks). They must be published to mavenLocal from their 1.21.5 ports first:
+    // the stale 1.21.4 jars still compile (Ballistix only touches a few members) but crash at
+    // mod construction with NoClassDefFoundError ModelEvent$RegisterAdditional on NeoForge 21.5.
+    implementation "nuclearscience:Nuclear-Science:1.21.5-0.10.0"
+    implementation "modularforcefields:Modular-Forcefields:1.21.5-0.6.1"
 
     compileOnly group: 'com.griefdefender', name: 'api', version: '2.1.1-SNAPSHOT'
 

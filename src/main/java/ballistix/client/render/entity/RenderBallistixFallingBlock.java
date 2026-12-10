@@ -1,10 +1,14 @@
 package ballistix.client.render.entity;
 
+import java.util.List;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import ballistix.common.entity.EntityBallistixFallingBlock;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -61,17 +65,16 @@ public class RenderBallistixFallingBlock extends
 		poseStack.pushPose();
 		BlockPos blockpos = BlockPos.containing(entity.getX(), entity.getBoundingBox().maxY, entity.getZ());
 		poseStack.translate(-0.5, 0.0, -0.5);
-		var model = dispatcher.getBlockModel(blockstate);
-		for (var renderType : model.getRenderTypes(blockstate,
-			RandomSource.create(blockstate.getSeed(entity.getStartPos())),
-			net.neoforged.neoforge.client.model.data.ModelData.EMPTY))
-		    dispatcher.getModelRenderer().tesselateBlock(level, dispatcher.getBlockModel(blockstate),
-			    blockstate, blockpos, poseStack,
-			    buffer.getBuffer(net.neoforged.neoforge.client.RenderTypeHelper
-				    .getMovingBlockRenderType(renderType)),
-			    false, RandomSource.create(), blockstate.getSeed(entity.getStartPos()),
-			    OverlayTexture.NO_OVERLAY, net.neoforged.neoforge.client.model.data.ModelData.EMPTY,
-			    renderType);
+		/*
+		 * 1.21.5 dropped BlockStateModel#getRenderTypes; vanilla's falling block
+		 * renderer asks the block state for its moving render type instead and collects
+		 * the parts from the model.
+		 */
+		List<BlockModelPart> parts = dispatcher.getBlockModel(blockstate)
+			.collectParts(RandomSource.create(blockstate.getSeed(entity.getStartPos())));
+		dispatcher.getModelRenderer().tesselateBlock(level, parts, blockstate, blockpos, poseStack,
+			buffer.getBuffer(ItemBlockRenderTypes.getMovingBlockRenderType(blockstate)), false,
+			OverlayTexture.NO_OVERLAY);
 		poseStack.popPose();
 		super.render(state, poseStack, buffer, packedLight);
 	    }

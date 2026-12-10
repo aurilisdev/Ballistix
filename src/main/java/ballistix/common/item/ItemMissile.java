@@ -1,6 +1,7 @@
 package ballistix.common.item;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 import ballistix.common.block.subtype.SubtypeMissile;
 import ballistix.prefab.utils.BallistixTextUtils;
@@ -14,6 +15,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import voltaic.common.item.ItemVoltaic;
 
 public class ItemMissile extends ItemVoltaic {
@@ -26,15 +28,15 @@ public class ItemMissile extends ItemVoltaic {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents,
-	    TooltipFlag tooltipFlag) {
-	super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+	    Consumer<Component> tooltipAdder, TooltipFlag tooltipFlag) {
+	super.appendHoverText(stack, context, display, tooltipAdder, tooltipFlag);
 	if (missile != SubtypeMissile.clustershard) {
-	    tooltipComponents.add(BallistixTextUtils
+	    tooltipAdder.accept(BallistixTextUtils
 		    .tooltip("missile.maxbombtier",
 			    Component.literal("" + missile.tier()).withStyle(ChatFormatting.GRAY))
 		    .withStyle(ChatFormatting.DARK_GRAY));
-	    tooltipComponents.add(BallistixTextUtils
+	    tooltipAdder.accept(BallistixTextUtils
 		    .tooltip("missile.range", Component.literal("" + missile.range()).withStyle(ChatFormatting.GRAY))
 		    .withStyle(ChatFormatting.DARK_GRAY));
 	}

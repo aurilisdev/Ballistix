@@ -50,13 +50,13 @@ public class BallistixAttachmentTypes {
 				public HashMap<Integer, HashSet<BlockPos>> read(IAttachmentHolder holder,
 					CompoundTag tag, HolderLookup.Provider provider) {
 				    HashMap<Integer, HashSet<BlockPos>> data = newHashMap();
-				    int size = tag.getInt(SIZE);
+				    int size = tag.getIntOr(SIZE, 0);
 
 				    for (int i = 0; i < size; i++) {
-					CompoundTag stored = tag.getCompound(Integer.toString(i));
-					int frequency = stored.getInt(FREQUENCY);
+					CompoundTag stored = tag.getCompoundOrEmpty(Integer.toString(i));
+					int frequency = stored.getIntOr(FREQUENCY, 0);
 					HashSet<BlockPos> tiles = new HashSet<>();
-					int setSize = stored.getInt(SET_SIZE);
+					int setSize = stored.getIntOr(SET_SIZE, 0);
 
 					for (int j = 0; j < setSize; j++) {
 					    tiles.add(decode(BlockPos.CODEC, getRequired(stored, POSITION + j)));
@@ -128,13 +128,13 @@ public class BallistixAttachmentTypes {
 	    public HashMap<ResourceKey<Level>, HashMap<UUID, T>> read(IAttachmentHolder holder, CompoundTag tag,
 		    HolderLookup.Provider provider) {
 		HashMap<ResourceKey<Level>, HashMap<UUID, T>> data = newHashMap();
-		int size = tag.getInt(SIZE);
+		int size = tag.getIntOr(SIZE, 0);
 
 		for (int i = 0; i < size; i++) {
-		    CompoundTag stored = tag.getCompound(Integer.toString(i));
+		    CompoundTag stored = tag.getCompoundOrEmpty(Integer.toString(i));
 		    ResourceKey<Level> dimension = decode(LEVEL_CODEC, getRequired(stored, DIMENSION));
 		    HashMap<UUID, T> active = newHashMap();
-		    int activeSize = stored.getInt(SIZE);
+		    int activeSize = stored.getIntOr(SIZE, 0);
 
 		    for (int j = 0; j < activeSize; j++) {
 			T virtual = decode(codec, getRequired(stored, Integer.toString(j)));

@@ -148,7 +148,7 @@ public class BlastEndothermic extends BlastLasting implements IHasCustomRender {
 		double velZ = deltaZ * inverseMag
 			* BallistixConfig.INSTANCE.EXPLOSIVE_ENDOTHERMIC_VELOCITY.getAsDouble();
 		entity.setTicksFrozen(entity.getTicksRequiredToFreeze());
-		entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10000), owner);
+		entity.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 10000), owner);
 		entity.addEffect(new MobEffectInstance(BallistixEffects.FROSTBITE, 10000), owner);
 		entity.setDeltaMovement(entity.getDeltaMovement().add(velX, velY, velZ));
 	    }

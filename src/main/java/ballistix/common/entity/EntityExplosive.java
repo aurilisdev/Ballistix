@@ -26,6 +26,7 @@ import net.minecraft.world.entity.TraceableEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import voltaic.prefab.utilities.NBTUtils;
 
 public class EntityExplosive extends Entity implements IDefusable, TraceableEntity {
     private static final EntityDataAccessor<Integer> FUSE = SynchedEntityData.defineId(EntityExplosive.class,
@@ -182,16 +183,16 @@ public class EntityExplosive extends Entity implements IDefusable, TraceableEnti
 	compound.putInt("Fuse", fuse);
 	UUID pOwnerUUID = ownerUUID;
 	if (pOwnerUUID != null) {
-	    compound.putUUID("Owner", pOwnerUUID);
+	    NBTUtils.putUUID(compound, "Owner", pOwnerUUID);
 	}
 	ResourceLocation.CODEC.encodeStart(NbtOps.INSTANCE, blastId).ifSuccess(tag -> compound.put("type", tag));
     }
 
     @Override
     protected void readAdditionalSaveData(CompoundTag compound) {
-	fuse = compound.getInt("Fuse");
-	if (compound.hasUUID("Owner")) {
-	    ownerUUID = compound.getUUID("Owner");
+	fuse = compound.getIntOr("Fuse", 0);
+	if (NBTUtils.hasUUID(compound, "Owner")) {
+	    ownerUUID = NBTUtils.getUUID(compound, "Owner");
 	    cachedOwner = null;
 	}
 	ResourceLocation.CODEC.decode(NbtOps.INSTANCE, compound.get("type"))

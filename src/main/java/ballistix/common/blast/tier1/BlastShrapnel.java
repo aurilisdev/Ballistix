@@ -32,7 +32,7 @@ public class BlastShrapnel extends Blast {
 	    EntityShrapnel shrapnel = new EntityShrapnel(world, owner);
 	    float yaw = world.random.nextFloat() * 360;
 	    float pitch = world.random.nextFloat() * 90 - 75;
-	    shrapnel.moveTo(position.getX(), position.getY(), position.getZ(), yaw, pitch);
+	    shrapnel.snapTo(position.getX(), position.getY(), position.getZ(), yaw, pitch);
 	    shrapnel.shootFromRotation(null, pitch, yaw, 0.0F, 2f, 0.0F);
 	    world.addFreshEntity(shrapnel);
 	}

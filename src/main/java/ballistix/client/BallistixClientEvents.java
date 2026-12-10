@@ -3,15 +3,23 @@ package ballistix.client;
 import java.util.ArrayList;
 import java.util.List;
 
+import ballistix.api.silo.ILauncherControlPanel;
 import ballistix.client.event.HandlerDetectorLines;
+import ballistix.common.item.ItemLaserDesignator;
+import ballistix.common.item.ItemRadarGun;
+import ballistix.prefab.utils.BallistixTextUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import voltaic.client.event.AbstractLevelStageHandler;
+import voltaic.prefab.utilities.math.MathUtils;
+import voltaic.prefab.utilities.object.Location;
 
 @EventBusSubscriber(value = Dist.CLIENT)
 public class BallistixClientEvents {
@@ -31,6 +39,39 @@ public class BallistixClientEvents {
 			event.getPartialTick());
 	    }
 	});
+    }
+
+    /*
+     * 1.21.5 ticks items on the logical server only, so ItemLaserDesignator and
+     * ItemRadarGun no longer receive a client-side inventoryTick. Reproduce their
+     * held-item raytrace message here instead, paused-gated exactly like vanilla
+     * client entity ticking is.
+     */
+    @SubscribeEvent
+    public static void tickHeldItemMessages(ClientTickEvent.Post event) {
+	Minecraft minecraft = Minecraft.getInstance();
+	Player player = minecraft.player;
+	if (player == null || minecraft.isPaused()) {
+	    return;
+	}
+
+	ItemStack held = player.getMainHandItem();
+	if (!(held.getItem() instanceof ItemLaserDesignator) && !(held.getItem() instanceof ItemRadarGun)) {
+	    return;
+	}
+
+	Location trace = MathUtils.getRaytracedBlock(player);
+	if (trace == null) {
+	    return;
+	}
+
+	if (held.getItem() instanceof ItemRadarGun
+		&& player.level().getBlockEntity(trace.toBlockPos()) instanceof ILauncherControlPanel) {
+	    return;
+	}
+
+	player.displayClientMessage(BallistixTextUtils.chatMessage("radargun.text", trace.toBlockPos().toShortString()),
+		true);
     }
 
     @SubscribeEvent

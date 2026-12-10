@@ -37,7 +37,7 @@ public class BlastFragmentation extends Blast {
 	    float yaw = world.random.nextFloat() * 360;
 	    float pitch = world.random.nextFloat() * 90 - 75;
 
-	    shrapnel.moveTo(position.getX(), position.getY() + 1.0, position.getZ(), yaw, pitch);
+	    shrapnel.snapTo(position.getX(), position.getY() + 1.0, position.getZ(), yaw, pitch);
 	    shrapnel.shootFromRotation(null, pitch, yaw, 0.0F, 0.5f, 0.0F);
 	    shrapnel.isExplosive = true;
 	    shrapnel.push(0, 0.7f, 0);

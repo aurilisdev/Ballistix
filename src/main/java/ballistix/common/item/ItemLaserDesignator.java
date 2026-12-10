@@ -1,6 +1,6 @@
 package ballistix.common.item;
 
-import java.util.List;
+import java.util.function.Consumer;
 
 import ballistix.api.silo.ILauncherControlPanel;
 import ballistix.api.silo.ILauncherPlatform;
@@ -18,11 +18,11 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -76,7 +76,9 @@ public class ItemLaserDesignator extends ItemElectric {
 
 	ItemStack designator = playerIn.getItemInHand(handIn);
 
-	if (getJoulesStored(designator) < USAGE || !designator.has(BallistixDataComponentTypes.BOUND_FREQUENCY)) {
+	Integer boundFrequency = designator.get(BallistixDataComponentTypes.BOUND_FREQUENCY);
+
+	if (getJoulesStored(designator) < USAGE || boundFrequency == null) {
 	    return super.use(worldIn, playerIn, handIn);
 	}
 
@@ -93,7 +95,7 @@ public class ItemLaserDesignator extends ItemElectric {
 	    return InteractionResult.PASS;
 	}
 
-	int frequency = designator.get(BallistixDataComponentTypes.BOUND_FREQUENCY);
+	int frequency = boundFrequency;
 
 	int range;
 
@@ -132,37 +134,23 @@ public class ItemLaserDesignator extends ItemElectric {
 	return super.use(worldIn, playerIn, handIn);
     }
 
-    @Override
-    public void inventoryTick(ItemStack stack, Level worldIn, Entity entityIn, int itemSlot, boolean isSelected) {
-	super.inventoryTick(stack, worldIn, entityIn, itemSlot, isSelected);
-
-	if (!worldIn.isClientSide || !isSelected) {
-	    return;
-	}
-
-	Location trace = MathUtils.getRaytracedBlock(entityIn);
-
-	if (trace == null) {
-	    return;
-	}
-
-	if (entityIn instanceof Player player) {
-	    player.displayClientMessage(
-		    BallistixTextUtils.chatMessage("radargun.text", trace.toBlockPos().toShortString()), true);
-	}
-    }
+    // 1.21.5 ticks items on the logical server only, so the raytrace message that
+    // used to be shown
+    // while holding this item moved to BallistixClientEvents#tickHeldItemMessages.
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
-	super.appendHoverText(stack, context, tooltip, flagIn);
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+	    Consumer<Component> tooltipAdder, TooltipFlag flagIn) {
+	super.appendHoverText(stack, context, display, tooltipAdder, flagIn);
 	if (stack.has(BallistixDataComponentTypes.BOUND_FREQUENCY)) {
-	    tooltip.add(BallistixTextUtils
+	    tooltipAdder.accept(BallistixTextUtils
 		    .tooltip("laserdesignator.frequency", stack.get(BallistixDataComponentTypes.BOUND_FREQUENCY))
 		    .withStyle(ChatFormatting.GRAY));
 	} else {
-	    tooltip.add(BallistixTextUtils.tooltip("laserdesignator.nofrequency").withStyle(ChatFormatting.GRAY));
+	    tooltipAdder
+		    .accept(BallistixTextUtils.tooltip("laserdesignator.nofrequency").withStyle(ChatFormatting.GRAY));
 	}
-	tooltip.add(BallistixTextUtils.tooltip("laserdesignator.signalrange", Component
+	tooltipAdder.accept(BallistixTextUtils.tooltip("laserdesignator.signalrange", Component
 		.literal("" + BallistixConfig.INSTANCE.LASER_DESIGNATOR_RANGE.get()).withStyle(ChatFormatting.GRAY))
 		.withStyle(ChatFormatting.DARK_GRAY));
     }

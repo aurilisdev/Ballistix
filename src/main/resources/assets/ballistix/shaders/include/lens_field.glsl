@@ -1,5 +1,7 @@
 // Shared by the single-lens and multi-plane paths. Distances in screen heights.
 const float REACH = 3.5;
+// Radius of the black core. Must stay in step with GravitationalLens.SHADOW, which
+// computes the orbiting-debris radius from the same figure via shadowRadius().
 const float SHADOW = 0.36;
 const vec3 RIM = vec3(1.0, 0.17, 0.19);
 

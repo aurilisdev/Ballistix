@@ -403,7 +403,7 @@ public abstract class GenericTileTurret extends GenericTile {
     @Override
     protected void loadAdditional(CompoundTag compound, HolderLookup.Provider registries) {
 	super.loadAdditional(compound, registries);
-	movementCooldown = compound.getInt("turncooldown");
+	movementCooldown = compound.getIntOr("turncooldown", 0);
     }
 
     public static double getXZAngleRadians(Vec3 vector) {

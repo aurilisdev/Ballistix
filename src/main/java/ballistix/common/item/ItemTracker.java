@@ -1,7 +1,7 @@
 package ballistix.common.item;
 
-import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 import javax.annotation.Nullable;
 
@@ -29,11 +29,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -103,7 +105,8 @@ public class ItemTracker extends ItemElectric {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+	    Consumer<Component> tooltipAdder, TooltipFlag flagIn) {
 
 	Component name = BallistixTextUtils.tooltip("tracker.none");
 
@@ -120,29 +123,28 @@ public class ItemTracker extends ItemElectric {
 	    }
 	}
 
-	tooltip.add(BallistixTextUtils.tooltip("tracker.tracking", name.copy().withStyle(ChatFormatting.GRAY))
+	tooltipAdder.accept(BallistixTextUtils.tooltip("tracker.tracking", name.copy().withStyle(ChatFormatting.GRAY))
 		.withStyle(ChatFormatting.DARK_GRAY));
 
-	super.appendHoverText(stack, context, tooltip, flagIn);
+	super.appendHoverText(stack, context, display, tooltipAdder, flagIn);
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity holder, int slot, boolean selected) {
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity holder, @Nullable EquipmentSlot slot) {
 
-	super.inventoryTick(stack, level, holder, slot, selected);
+	super.inventoryTick(stack, level, holder, slot);
 
-	if (!(level instanceof ServerLevel serverLevel) || !(holder instanceof Player)
-		|| !stack.has(BallistixDataComponentTypes.TRACKER_UUID)) {
+	if (!(holder instanceof Player) || !stack.has(BallistixDataComponentTypes.TRACKER_UUID)) {
 	    return;
 	}
 
 	UUID targetUuid = stack.get(BallistixDataComponentTypes.TRACKER_UUID);
 
-	if (targetUuid == null || !isTrackerValid(stack, serverLevel)) {
+	if (targetUuid == null || !isTrackerValid(stack, level)) {
 	    return;
 	}
 
-	Entity target = findTrackedEntity(serverLevel.getServer(), targetUuid);
+	Entity target = findTrackedEntity(level.getServer(), targetUuid);
 
 	if (target == null) {
 	    /*
@@ -162,7 +164,7 @@ public class ItemTracker extends ItemElectric {
 	 * lookup. The UUID remains the real identity.
 	 */
 
-	if (target.level() == serverLevel) {
+	if (target.level() == level) {
 	    stack.set(BallistixDataComponentTypes.TRACKER_ID, target.getId());
 	} else {
 	    stack.remove(BallistixDataComponentTypes.TRACKER_ID);

@@ -164,7 +164,7 @@ public class BlastExothermic extends BlastLasting implements IHasCustomRender {
 		double velX = deltaX * inverseMag * BallistixConfig.INSTANCE.EXPLOSIVE_EXOTHERMIC_VELOCITY.get();
 		double velY = deltaY * inverseMag * BallistixConfig.INSTANCE.EXPLOSIVE_EXOTHERMIC_VELOCITY.get();
 		double velZ = deltaZ * inverseMag * BallistixConfig.INSTANCE.EXPLOSIVE_EXOTHERMIC_VELOCITY.get();
-		entity.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 10000), owner);
+		entity.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 10000), owner);
 		entity.igniteForTicks(10000);
 		// entity.addEffect(new MobEffectInstance(BallistixEffects.FROSTBITE, 10000));
 		entity.setDeltaMovement(entity.getDeltaMovement().add(velX, velY, velZ));

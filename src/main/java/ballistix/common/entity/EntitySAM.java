@@ -171,10 +171,11 @@ public class EntitySAM extends Entity {
 	    setRemoved(RemovalReason.DISCARDED);
 	}
 
-	UUIDUtil.CODEC.decode(NbtOps.INSTANCE, compound.getCompound("id")).ifSuccess(pair -> id = pair.getFirst());
+	UUIDUtil.CODEC.decode(NbtOps.INSTANCE, compound.getCompoundOrEmpty("id"))
+		.ifSuccess(pair -> id = pair.getFirst());
 
-	speed = compound.getFloat("speed");
-	variant = compound.getInt("variant");
+	speed = compound.getFloatOr("speed", 0.0F);
+	variant = compound.getIntOr("variant", 0);
     }
 
     @Override

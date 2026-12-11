@@ -7,8 +7,6 @@ import ballistix.api.entity.IDefusable;
 import ballistix.common.blast.util.Blast;
 import ballistix.registers.BallistixEntities;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -20,6 +18,8 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class EntityGrenade extends ThrowableProjectile implements IDefusable {
 
@@ -113,18 +113,17 @@ public class EntityGrenade extends ThrowableProjectile implements IDefusable {
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {
-	super.addAdditionalSaveData(compound);
-	compound.putInt("Fuse", fuse);
-	ResourceLocation.CODEC.encodeStart(NbtOps.INSTANCE, blastId).ifSuccess(tag -> compound.put("type", tag));
+    protected void addAdditionalSaveData(ValueOutput output) {
+	super.addAdditionalSaveData(output);
+	output.putInt("Fuse", fuse);
+	output.store("type", ResourceLocation.CODEC, blastId);
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compound) {
-	super.readAdditionalSaveData(compound);
-	fuse = compound.getIntOr("Fuse", 0);
-	ResourceLocation.CODEC.decode(NbtOps.INSTANCE, compound.get("type"))
-		.ifSuccess(pair -> blastId = pair.getFirst());
+    protected void readAdditionalSaveData(ValueInput input) {
+	super.readAdditionalSaveData(input);
+	fuse = input.getIntOr("Fuse", 0);
+	input.read("type", ResourceLocation.CODEC).ifPresent(value -> blastId = value);
     }
 
 }

@@ -119,15 +119,15 @@ public class ScreenRailgunTurret extends ScreenPlayerWhitelistTurret<ContainerRa
 
 		float remHeight = (height - height * scale) / 2.0F;
 
-		graphics.pose().pushPose();
+		graphics.pose().pushMatrix();
 
-		graphics.pose().translate(x, y + remHeight, 0);
+		graphics.pose().translate(x, y + remHeight);
 
-		graphics.pose().scale(scale, scale, scale);
+		graphics.pose().scale(scale, scale);
 
 		graphics.drawString(getFontRenderer(), radar, 0, 0, Color.WHITE.color(), false);
 
-		graphics.pose().popPose();
+		graphics.pose().popMatrix();
 	    });
 
 	}));
@@ -207,7 +207,7 @@ public class ScreenRailgunTurret extends ScreenPlayerWhitelistTurret<ContainerRa
 				    .withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
 			}
 
-			graphics.renderComponentTooltip(getFontRenderer(), tooltips, xAxis, yAxis);
+			graphics.setComponentTooltipForNextFrame(getFontRenderer(), tooltips, xAxis, yAxis);
 		    });
 
 		}).setIcon(BallistixIconTypes.TARGET_ONLY_PLAYERS));

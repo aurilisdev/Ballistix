@@ -104,7 +104,7 @@ public class ScreenProximityDetector extends GenericScreen<ContainerProximityDet
 			    tooltips.add(BallistixTextUtils.tooltip("turret.targetmodenone")
 				    .withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
 			}
-			graphics.renderComponentTooltip(getFontRenderer(), tooltips, xAxis, yAxis);
+			graphics.setComponentTooltipForNextFrame(getFontRenderer(), tooltips, xAxis, yAxis);
 		    });
 		}).setIcon(BallistixIconTypes.TARGET_ONLY_PLAYERS));
 

@@ -76,7 +76,7 @@ public class WrapperPlayerWhitelistTurret {
 				.withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
 		    }
 
-		    graphics.renderComponentTooltip(screen.getFontRenderer(), tooltips, xAxis, yAxis);
+		    graphics.setComponentTooltipForNextFrame(screen.getFontRenderer(), tooltips, xAxis, yAxis);
 
 		}).setIcon(BallistixIconTypes.PLAYER_WHITELIST));
 
@@ -123,8 +123,9 @@ public class WrapperPlayerWhitelistTurret {
 			tile.whitelistedPlayers.removeValue(player.getName());
 
 		    })
-		    .onTooltip((graphics, button, xAxis, yAxis) -> graphics.renderTooltip(screen.getFontRenderer(),
-			    BallistixTextUtils.tooltip("radar.frequencymanager.delete"), xAxis, yAxis))
+		    .onTooltip((graphics, button, xAxis, yAxis) -> graphics.setTooltipForNextFrame(
+			    screen.getFontRenderer(), BallistixTextUtils.tooltip("radar.frequencymanager.delete"),
+			    xAxis, yAxis))
 		    .setIcon(BallistixIconTypes.DELETE);
 	}
 

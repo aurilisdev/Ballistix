@@ -14,8 +14,7 @@ import ballistix.common.block.subtype.SubtypeBlast;
 import ballistix.common.packet.type.client.particle.PacketStartBlastEffects;
 import ballistix.registers.BallistixEntities;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -27,11 +26,12 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.TraceableEntity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
 import net.neoforged.neoforge.common.world.chunk.TicketController;
-import voltaic.prefab.utilities.NBTUtils;
 
 public class EntityBlast extends Entity implements TraceableEntity {
     private static final EntityDataAccessor<Integer> CALLCOUNT = SynchedEntityData.defineId(EntityBlast.class,
@@ -372,43 +372,49 @@ public class EntityBlast extends Entity implements TraceableEntity {
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {
-	ResourceLocation.CODEC.encodeStart(NbtOps.INSTANCE, blastId).ifSuccess(tag -> compound.put("type", tag));
-	compound.putInt("callcount", callcount);
-	compound.putInt("persistanceticks", persistanceTicks);
-	compound.putInt("tickspersisted", ticksPersisted);
-	compound.putInt("ticksatmaturity", ticksAtMaturity);
-	compound.putInt("movementticks", movementTicks);
-	compound.putInt("ticksmoving", ticksMoving);
-	compound.putBoolean("moivng", moving);
-	compound.putBoolean("shouldpersist", shouldPersist);
-	compound.putBoolean("hasmatured", hasMatured);
-	compound.putBoolean("visualsSent", visualsSent);
+    protected void addAdditionalSaveData(ValueOutput output) {
+	output.storeNullable("type", ResourceLocation.CODEC, blastId);
+	output.putInt("callcount", callcount);
+	output.putInt("persistanceticks", persistanceTicks);
+	output.putInt("tickspersisted", ticksPersisted);
+	output.putInt("ticksatmaturity", ticksAtMaturity);
+	output.putInt("movementticks", movementTicks);
+	output.putInt("ticksmoving", ticksMoving);
+	// 1.21.5 wrote "moivng" here while the loader reads "moving"; the mismatch is
+	// preserved so
+	// existing saves keep behaving exactly as they did before the upgrade.
+	output.putBoolean("moivng", moving);
+	output.putBoolean("shouldpersist", shouldPersist);
+	output.putBoolean("hasmatured", hasMatured);
+	output.putBoolean("visualsSent", visualsSent);
 	if (ownerUUID != null) {
-	    NBTUtils.putUUID(compound, "Owner", ownerUUID);
+	    // Volt's putUUID writes a four element int array rather than the int list that
+	    // UUIDUtil.CODEC produces. putIntArray keeps that exact shape so owners stored
+	    // before the upgrade still resolve.
+	    output.putIntArray("Owner", UUIDUtil.uuidToIntArray(ownerUUID));
 	}
 
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compound) {
-	ResourceLocation.CODEC.decode(NbtOps.INSTANCE, compound.get("type"))
-		.ifSuccess(pair -> blastId = pair.getFirst());
-	callcount = compound.getIntOr("callcount", 0);
+    protected void readAdditionalSaveData(ValueInput input) {
+	blastId = input.read("type", ResourceLocation.CODEC).orElse(blastId);
+	callcount = input.getIntOr("callcount", 0);
 	if (blastId != null) {
 	    setBlastType(getBlastType());
 	}
-	persistanceTicks = compound.getIntOr("persistanceticks", 0);
-	ticksPersisted = compound.getIntOr("tickspersisted", 0);
-	ticksAtMaturity = compound.getIntOr("ticksatmaturity", 0);
-	shouldPersist = compound.getBooleanOr("shouldpersist", false);
-	hasMatured = compound.getBooleanOr("hasmatured", false);
-	visualsSent = compound.getBooleanOr("visualsSent", false);
-	movementTicks = compound.getIntOr("movementticks", 0);
-	moving = compound.getBooleanOr("moving", false);
-	ticksMoving = compound.getIntOr("ticksmoving", 0);
-	if (NBTUtils.hasUUID(compound, "Owner")) {
-	    ownerUUID = NBTUtils.getUUID(compound, "Owner");
+	persistanceTicks = input.getIntOr("persistanceticks", 0);
+	ticksPersisted = input.getIntOr("tickspersisted", 0);
+	ticksAtMaturity = input.getIntOr("ticksatmaturity", 0);
+	shouldPersist = input.getBooleanOr("shouldpersist", false);
+	hasMatured = input.getBooleanOr("hasmatured", false);
+	visualsSent = input.getBooleanOr("visualsSent", false);
+	movementTicks = input.getIntOr("movementticks", 0);
+	moving = input.getBooleanOr("moving", false);
+	ticksMoving = input.getIntOr("ticksmoving", 0);
+	int[] owner = input.getIntArray("Owner").filter(data -> data.length == 4).orElse(null);
+	if (owner != null) {
+	    ownerUUID = UUIDUtil.uuidFromIntArray(owner);
 	    cachedOwner = null;
 	}
     }

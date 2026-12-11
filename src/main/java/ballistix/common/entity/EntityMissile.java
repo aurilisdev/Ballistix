@@ -12,8 +12,6 @@ import ballistix.registers.BallistixEntities;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -26,6 +24,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import voltaic.Voltaic;
 import voltaic.prefab.utilities.BlockEntityUtils;
@@ -344,33 +344,31 @@ public class EntityMissile extends Entity {
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {
+    protected void addAdditionalSaveData(ValueOutput output) {
 	if (level() instanceof ServerLevel server
 		&& (!server.isPositionEntityTicking(blockPosition()) || !server.hasChunkAt(blockPosition()))) {
 	    setRemoved(RemovalReason.DISCARDED);
 	}
-	compound.putInt("range", missileType);
+	output.putInt("range", missileType);
 	if (id != null) {
-	    UUIDUtil.CODEC.encode(id, NbtOps.INSTANCE, new CompoundTag()).ifSuccess(tag -> compound.put("id", tag));
+	    output.store("id", UUIDUtil.CODEC, id);
 	}
-	BlockPos.CODEC.encode(target, NbtOps.INSTANCE, new CompoundTag()).ifSuccess(tag -> compound.put("target", tag));
-	compound.putFloat("startx", startX);
-	compound.putFloat("startz", startZ);
-	compound.putInt("flightpath", flightPath);
-	compound.putBoolean("hasignited", hasIgnighted);
+	output.store("target", BlockPos.CODEC, target);
+	output.putFloat("startx", startX);
+	output.putFloat("startz", startZ);
+	output.putInt("flightpath", flightPath);
+	output.putBoolean("hasignited", hasIgnighted);
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compound) {
-	missileType = compound.getIntOr("range", 0);
-	UUIDUtil.CODEC.decode(NbtOps.INSTANCE, compound.getCompoundOrEmpty("id"))
-		.ifSuccess(pair -> id = pair.getFirst());
-	BlockPos.CODEC.decode(NbtOps.INSTANCE, compound.getCompoundOrEmpty("target"))
-		.ifSuccess(pair -> target = pair.getFirst());
-	startX = compound.getFloatOr("startx", 0.0F);
-	startZ = compound.getFloatOr("startz", 0.0F);
-	flightPath = compound.getIntOr("flightpath", 0);
-	hasIgnighted = compound.getBooleanOr("hasignited", false);
+    protected void readAdditionalSaveData(ValueInput input) {
+	missileType = input.getIntOr("range", 0);
+	id = input.read("id", UUIDUtil.CODEC).orElse(id);
+	target = input.read("target", BlockPos.CODEC).orElse(target);
+	startX = input.getFloatOr("startx", 0.0F);
+	startZ = input.getFloatOr("startz", 0.0F);
+	flightPath = input.getIntOr("flightpath", 0);
+	hasIgnighted = input.getBooleanOr("hasignited", false);
     }
 
     @Override

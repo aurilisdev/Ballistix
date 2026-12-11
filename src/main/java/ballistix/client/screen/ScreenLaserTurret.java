@@ -3,10 +3,6 @@ package ballistix.client.screen;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.joml.Matrix4f;
-
-import com.mojang.blaze3d.vertex.VertexConsumer;
-
 import ballistix.client.screen.util.ScreenPlayerWhitelistTurret;
 import ballistix.common.inventory.container.ContainerLaserTurret;
 import ballistix.common.settings.BallistixConfig;
@@ -15,7 +11,6 @@ import ballistix.prefab.BallistixIconTypes;
 import ballistix.prefab.screen.WrapperPlayerWhitelistTurret;
 import ballistix.prefab.utils.BallistixTextUtils;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
@@ -125,15 +120,15 @@ public class ScreenLaserTurret extends ScreenPlayerWhitelistTurret<ContainerLase
 
 		float remHeight = (height - height * scale) / 2.0F;
 
-		graphics.pose().pushPose();
+		graphics.pose().pushMatrix();
 
-		graphics.pose().translate(x, y + remHeight, 0);
+		graphics.pose().translate(x, y + remHeight);
 
-		graphics.pose().scale(scale, scale, scale);
+		graphics.pose().scale(scale, scale);
 
 		graphics.drawString(getFontRenderer(), radar, 0, 0, Color.WHITE.color(), false);
 
-		graphics.pose().popPose();
+		graphics.pose().popMatrix();
 	    });
 
 	}));
@@ -194,23 +189,27 @@ public class ScreenLaserTurret extends ScreenPlayerWhitelistTurret<ContainerLase
 
 		graphics.fill(x, y, x + 156, y + 12, Color.TEXT_GRAY.color());
 
-		// 1.21.4 removed GuiGraphics.bufferSource(); drawSpecial hands out the same GUI
-		// buffer
-		// source and ends the batch afterwards, so the quad renders exactly as before.
+		// 1.21.8 removed both GuiGraphics.bufferSource() and drawSpecial, so the hand
+		// rolled quad is gone. GuiGraphics.fillGradient is the remaining gradient
+		// primitive, but ColoredRectangleRenderState.buildVertices runs it top to
+		// bottom
+		// while this bar reads left to right. Rotating the pose by -90 degrees makes
+		// the
+		// two axes line up: a drawn point (u, v) maps to screen (v, -u), so feeding the
+		// rectangle as (-(y + 11), x + 1) to (-(y + 1), x + maxX) lands it on
+		// (x + 1, y + 1)-(x + maxX, y + 11) with the start colour on the left edge and
+		// the
+		// end colour on the right edge, exactly as the original quad did.
 		final Color heatStart = start;
 		final Color heatEnd = end;
-		graphics.drawSpecial(source -> {
-		    VertexConsumer vertex = source.getBuffer(RenderType.gui());
-		    Matrix4f matrix4f = graphics.pose().last().pose();
-		    vertex.addVertex(matrix4f, x + 1, y + 1, 0).setColor(heatStart.color());
-		    vertex.addVertex(matrix4f, x + 1, y + 11, 0).setColor(heatStart.color());
-		    vertex.addVertex(matrix4f, x + maxX, y + 11, 0).setColor(heatEnd.color());
-		    vertex.addVertex(matrix4f, x + maxX, y + 1, 0).setColor(heatEnd.color());
-		});
-	    });
+		graphics.pose().pushMatrix();
 
-	    // graphics.fillGradient(x + 1, y + 1, x + maxX, y + 11, start.color(),
-	    // end.color());
+		graphics.pose().rotate(-(float) (Math.PI / 2));
+
+		graphics.fillGradient(-(y + 11), x + 1, -(y + 1), x + maxX, heatStart.color(), heatEnd.color());
+
+		graphics.pose().popMatrix();
+	    });
 
 	}));
 
@@ -246,7 +245,7 @@ public class ScreenLaserTurret extends ScreenPlayerWhitelistTurret<ContainerLase
 				    .withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
 			}
 
-			graphics.renderComponentTooltip(getFontRenderer(), tooltips, xAxis, yAxis);
+			graphics.setComponentTooltipForNextFrame(getFontRenderer(), tooltips, xAxis, yAxis);
 		    });
 
 		}).setIcon(BallistixIconTypes.TARGET_ONLY_PLAYERS));

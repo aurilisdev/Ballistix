@@ -109,8 +109,11 @@ public class RenderLaserTurret extends AbstractTileRenderer<TileTurretLaser> {
 
     }
 
+    // 1.21.8: BlockEntityRenderer.shouldRenderOffScreen lost its BlockEntity
+    // parameter and is now nullary,
+    // so the override drops it. Same as Electrodynamics' RenderElectrolosisChamber.
     @Override
-    public boolean shouldRenderOffScreen(TileTurretLaser blockEntity) {
+    public boolean shouldRenderOffScreen() {
 	return true;
     }
 

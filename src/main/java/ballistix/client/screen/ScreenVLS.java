@@ -72,7 +72,7 @@ public class ScreenVLS extends GenericScreen<ContainerVLS> {
 	    menu.getSafeHost().ifPresent(silo -> silo.shouldLaunch.setValue(true));
 
 	}).setColor(new Color(255, 0, 0, 255)).onTooltip((graphics, component, mouseX, mouseY) -> graphics
-		.renderTooltip(getFontRenderer(), BallistixTextUtils.tooltip("silo.launch"), mouseX, mouseY)));
+		.setTooltipForNextFrame(getFontRenderer(), BallistixTextUtils.tooltip("silo.launch"), mouseX, mouseY)));
 
     }
 

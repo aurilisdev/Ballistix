@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
     id 'idea'
     id 'maven-publish'
-    alias(libs.plugins.userdev)
+    alias(libs.plugins.moddev)
 }
 
 tasks.named('wrapper', Wrapper).configure {
@@ -22,14 +22,14 @@ var loader_version_range = libs.versions.loaderRange.get()
 group = mod_group_id
 version = "${minecraft_version}-" + mod_version
 
-libsDirName = "../output"
-distsDirName = "../output"
-
 repositories {
     mavenLocal()
 }
 
 base {
+    libsDirectory = layout.projectDirectory.dir('output')
+    distsDirectory = libsDirectory
+
     archivesName = mod_id
 }
 
@@ -41,37 +41,45 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 
-minecraft.accessTransformers.file rootProject.file('src/main/resources/META-INF/accesstransformer.cfg')
+// ModDevGradle. NeoForge is placed on the compile/runtime classpath automatically from
+// `neoForge.version`; access transformers are auto-detected from
+// src/main/resources/META-INF/accesstransformer.cfg, so the old
+// minecraft.accessTransformers.file wiring is gone.
+neoForge {
+    version = neo_version
 
-runs {
+    runs {
 
-    configureEach {
+        configureEach {
 
-        systemProperty 'forge.logging.markers', 'REGISTRIES'
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
 
-        systemProperty 'forge.logging.console.level', 'debug'
+            // NeoForge 21.8 removed runtime member-stripping for @OnlyIn and raises a
+            // blocking mod-loading warnings dialog for any mod that still uses it, halting
+            // the dev client before the main menu. These mods use @OnlyIn only as a dist
+            // marker and never relied on the stripped behaviour, so hide the dialog via the
+            // loader flag; diagnostics still log to file (see OnlyInWarningsHandler).
+            systemProperty 'neoforge.warnings.onlyin.hide', 'true'
 
-        modSource project.sourceSets.main
-    }
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
 
-    client {
+        client {
+            client()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
 
-        systemProperty 'forge.enabledGameTestNamespaces', project.mod_id
+        server {
+            server()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            //programArgument '--nogui'
 
-    }
+        }
 
-    server {
-
-        systemProperty 'forge.enabledGameTestNamespaces', project.mod_id
-        //programArgument '--nogui'
-
-    }
-
-    gameTestServer {
-
-        systemProperty 'forge.enabledGameTestNamespaces', project.mod_id
-
-    }
+        gameTestServer {
+            type = "gameTestServer"
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
 
     // MC 1.21.4 split data generation in two. The old 'data' run type no longer exists;
     // it is replaced by clientData and serverData. NeoGradle infers the run type from the
@@ -87,15 +95,19 @@ runs {
     // NOTE: '--existing-mod' had to be dropped. MC 1.21.4's net.minecraft.client.data.Main
     // only accepts help/client/all/output/existing/gameDir/mod/flat/assetIndex/assetsDir/
     // validate, so joptsimple aborts the whole run before any provider executes.
-    clientData {
+    //
+    // ModDevGradle names this run "data", so the task is `gradlew runData` (the 1.21.5
+    // NeoGradle port exposed `runClientData`).
+    data {
+        clientData()
+        programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
+    }
+}
 
-        arguments.addAll(
-                '--mod', project.mod_id,
-                '--all',
-                '--output', file('src/generated/resources/').getAbsolutePath(),
-                '--existing', file('src/main/resources/').getAbsolutePath()
-        )
-
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
     }
 }
 
@@ -106,20 +118,22 @@ configurations {
 }
 
 dependencies {
-    implementation "voltaic:Voltaic:1.21.5-1.2.4"
-    implementation "electrodynamics:Electrodynamics:1.21.5-1.1.1"
+    implementation "voltaic:Voltaic:1.21.8-1.2.4"
+    implementation "electrodynamics:Electrodynamics:1.21.8-1.1.1"
     // Nuclear Science and Modular Forcefields are hard compile+runtime deps here
     // (BlastAntimatter/BlastDarkmatter/Blast read FortronFieldData, Blast reads MFFSConfig and
     // DynamicRay checks ModularForcefieldsBlocks, and the NS compat package touches
     // NuclearScienceBlocks). They must be published to mavenLocal from their 1.21.5 ports first:
     // the stale 1.21.4 jars still compile (Ballistix only touches a few members) but crash at
     // mod construction with NoClassDefFoundError ModelEvent$RegisterAdditional on NeoForge 21.5.
-    implementation "nuclearscience:Nuclear-Science:1.21.5-0.10.0"
-    implementation "modularforcefields:Modular-Forcefields:1.21.5-0.6.1"
+    // For the 1.21.8 port both were re-published to mavenLocal under their canonical coordinates
+    // (nuclearscience:Nuclear-Science, modularforcefields:Modular-Forcefields) after their own ports.
+    implementation "nuclearscience:Nuclear-Science:1.21.8-0.10.0"
+    implementation "modularforcefields:Modular-Forcefields:1.21.8-0.6.1"
 
     compileOnly group: 'com.griefdefender', name: 'api', version: '2.1.1-SNAPSHOT'
 
-    implementation libs.neo.neoforge
+    // NeoForge is supplied by the ModDevGradle `neoForge { version }` block, not an explicit dep.
     compileOnly libs.bundles.jeiApi
     localRuntime libs.jei
 }
@@ -135,9 +149,8 @@ tasks.register('deobfJar', Jar).configure {
     archiveClassifier = 'deobf'
 }
 
-tasks.named('publish').configure {
-    dependsOn 'reobfJar'
-}
+// ModDevGradle produces the mod jar directly (no separate reobfJar task as in NeoGradle),
+// so publish no longer needs to depend on a reobfuscation step.
 
 
 tasks.withType(ProcessResources).configureEach {
@@ -183,10 +196,8 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
 }
 
-// Populate the IDE's NeoForge sources archive alongside normal build outputs.
-tasks.named('build') {
-    dependsOn "selectSourceArtifactNg_dummy_ng.net.neoforged_neoforge_${neo_version}"
-}
+// ModDevGradle wires IDE source/javadoc downloads via the `idea {}` block below; the
+// NeoGradle-only `selectSourceArtifactNg_...` task does not exist here.
 
 idea {
     module {

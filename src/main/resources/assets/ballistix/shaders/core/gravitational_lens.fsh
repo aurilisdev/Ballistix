@@ -8,23 +8,38 @@
 uniform sampler2D Scene;
 uniform sampler2D SceneDepth;
 
-uniform vec4 Lens;    // xy: centre (uv), z: Einstein radius (uv, in screen heights), w: depth of the lens
-uniform vec4 Params;  // x: strength 0..1, y: aspect ratio (width / height)
-uniform float GameTime;
+/*
+ * 1.21.8: blaze3d no longer has typed scalar uniforms - UniformType is only UNIFORM_BUFFER and
+ * TEXEL_BUFFER, and GlProgram.setupUniforms resolves each pipeline uniform by GLSL block name with
+ * glGetUniformBlockIndex before binding it via glBindBufferRange. Every non-sampler uniform is now a
+ * std140 uniform block whose name must match the name given to RenderPipeline.Builder.withUniform.
+ * Each member is a vec4 so the std140 offsets are unambiguous; unused components are zero filled.
+ */
+uniform Lens {
+    vec4 lens; // xy: centre (uv), z: Einstein radius (uv, in screen heights), w: depth of the lens
+};
+
+uniform Params {
+    vec4 params; // x: strength 0..1, y: aspect ratio (width / height)
+};
+
+uniform GameTime {
+    vec4 game_time; // .x: level game time in ticks, drives the shimmer in lens_field.glsl
+};
 #moj_import <ballistix:lens_field.glsl>
 
 in vec2 texCoord;
 out vec4 fragColor;
 
 void main() {
-    vec2 aspect = vec2(Params.y, 1.0);
-    vec2 offset = (texCoord - Lens.xy) * aspect;
+    vec2 aspect = vec2(params.y, 1.0);
+    vec2 offset = (texCoord - lens.xy) * aspect;
     float r = length(offset);
-    float einstein = Lens.z * Params.x;
+    float einstein = lens.z * params.x;
     float reach = REACH * einstein;
 
     // Nothing is bent past the edge of the lens, and anything in front of the lens stays as it is.
-    if (r >= reach || texture(SceneDepth, texCoord).r < Lens.w) {
+    if (r >= reach || texture(SceneDepth, texCoord).r < lens.w) {
         discard;
     }
 
@@ -34,9 +49,9 @@ void main() {
     // Each colour channel bends a little differently, which fringes the Einstein ring.
     vec3 colour;
     for (int channel = 0; channel < 3; channel++) {
-        vec2 source = mirror(lensSource(Lens.xy, offset, aspect, r, einstein, window, channel));
+        vec2 source = mirror(lensSource(lens.xy, offset, aspect, r, einstein, window, channel));
         // A foreground object must not be dragged into the lens.
-        bool behind = texture(SceneDepth, source).r >= Lens.w;
+        bool behind = texture(SceneDepth, source).r >= lens.w;
         colour[channel] = behind ? texture(Scene, source)[channel] : here[channel];
     }
 

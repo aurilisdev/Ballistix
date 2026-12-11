@@ -19,7 +19,12 @@ public class BallistixTagsProvider {
 	    CompletableFuture<HolderLookup.Provider> lookupProvider) {
 	BallistixBlockTagsProvider blockProvider = new BallistixBlockTagsProvider(output, lookupProvider);
 	event.addProvider(blockProvider);
-	event.addProvider(new BallistixItemTagsProvider(output, lookupProvider, blockProvider));
+	// 1.21.8: NeoForge's ItemTagsProvider resolves the block-tag side on its own,
+	// so the block
+	// provider is no longer threaded into the item provider. Registering it first
+	// keeps the historical
+	// ordering.
+	event.addProvider(new BallistixItemTagsProvider(output, lookupProvider));
 	event.addProvider(new BallistixDamageTagsProvider(output, lookupProvider));
     }
 

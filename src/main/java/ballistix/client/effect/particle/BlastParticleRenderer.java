@@ -9,7 +9,12 @@ import java.util.OptionalInt;
 
 import javax.annotation.Nullable;
 
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+import org.joml.Vector4f;
+
 import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
@@ -18,7 +23,8 @@ import com.mojang.blaze3d.platform.DestFactor;
 import com.mojang.blaze3d.platform.SourceFactor;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.systems.ScissorState;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -38,7 +44,6 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage;
 import net.neoforged.neoforge.event.GameShuttingDownEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 
@@ -96,13 +101,29 @@ public class BlastParticleRenderer {
 	}
     }
 
+    /*
+     * 1.21.8: RenderLevelStageEvent became abstract and lost getStage() plus the
+     * Stage enum, so each render stage is its own event subclass. The fabulous
+     * check that used to pick between AFTER_PARTICLES and AFTER_WEATHER is now
+     * encoded in which subclass fires; re-checking it here keeps a batch from being
+     * drawn twice if the setting changes mid-frame.
+     */
     @SubscribeEvent
-    public static void onRenderLevel(RenderLevelStageEvent event) {
-	if (PARTICLES.isEmpty())
-	    return;
+    public static void onRenderAfterParticles(RenderLevelStageEvent.AfterParticles event) {
+	if (Minecraft.useShaderTransparency()) {
+	    onRenderLevel(event, true);
+	}
+    }
 
-	boolean fabulous = Minecraft.useShaderTransparency();
-	if (event.getStage() != (fabulous ? Stage.AFTER_PARTICLES : Stage.AFTER_WEATHER))
+    @SubscribeEvent
+    public static void onRenderAfterWeather(RenderLevelStageEvent.AfterWeather event) {
+	if (!Minecraft.useShaderTransparency()) {
+	    onRenderLevel(event, false);
+	}
+    }
+
+    private static void onRenderLevel(RenderLevelStageEvent event, boolean fabulous) {
+	if (PARTICLES.isEmpty())
 	    return;
 
 	Minecraft minecraft = Minecraft.getInstance();
@@ -150,7 +171,7 @@ public class BlastParticleRenderer {
 	    boolean fabulous) {
 	// These immediate buffers belong to the vertex format, not to this renderer.
 	// Upload both before opening the pass, following CompositeRenderType.draw.
-	GpuTexture color = target.getColorTexture();
+	GpuTextureView color = target.getColorTextureView();
 	if (color == null)
 	    return;
 	GpuBuffer vertices = DefaultVertexFormat.PARTICLE.uploadImmediateVertexBuffer(mesh.vertexBuffer());
@@ -169,18 +190,41 @@ public class BlastParticleRenderer {
 	    indices = sequential.getBuffer(mesh.drawState().indexCount());
 	    indexType = sequential.type();
 	}
-	try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(color,
-		OptionalInt.empty(), target.getDepthTexture(), OptionalDouble.empty())) {
+	// 1.21.8: pipelines built from RenderPipelines.PARTICLE_SNIPPET declare a
+	// DynamicTransforms
+	// UNIFORM_BUFFER that blaze3d validates at draw time, so this raw pass must
+	// bind it explicitly
+	// like every vanilla world-space renderer (CloudRenderer/SkyRenderer). Vertices
+	// are camera-facing
+	// billboards in world space, so the model view is the current camera matrix;
+	// tint, offset and
+	// texture matrix stay neutral because each particle already carries its own
+	// vertex colour.
+	GpuBufferSlice dynamicTransforms = RenderSystem.getDynamicUniforms().writeTransform(
+		RenderSystem.getModelViewMatrix(), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f(),
+		0.0F);
+	// 1.21.8: attachments and samplers are GpuTextureViews, createRenderPass wants
+	// a debug label
+	// first, and the global scissor state moved to a per-draw-call helper with
+	// plain int accessors.
+	try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
+		() -> "Ballistix blast particles", color, OptionalInt.empty(), target.getDepthTextureView(),
+		OptionalDouble.empty())) {
 	    // Fabulous requires accumulated alpha and depth writes in the PARTICLES target.
 	    pass.setPipeline(fabulous ? RenderPipelines.WEATHER_DEPTH_WRITE : PARTICLES_MAIN);
-	    pass.bindSampler("Sampler0", atlas.getTexture());
-	    pass.bindSampler("Sampler2", minecraft.gameRenderer.lightTexture().getTarget());
+	    RenderSystem.bindDefaultUniforms(pass);
+	    pass.setUniform("DynamicTransforms", dynamicTransforms);
+	    pass.bindSampler("Sampler0", atlas.getTextureView());
+	    pass.bindSampler("Sampler2", minecraft.gameRenderer.lightTexture().getTextureView());
 	    pass.setVertexBuffer(0, vertices);
 	    // A ring emits 192 vertices; the particle cap does not imply 16-bit indices.
 	    pass.setIndexBuffer(indices, indexType);
-	    if (RenderSystem.SCISSOR_STATE.isEnabled())
-		pass.enableScissor(RenderSystem.SCISSOR_STATE);
-	    pass.drawIndexed(0, mesh.drawState().indexCount());
+	    ScissorState scissor = RenderSystem.getScissorStateForRenderTypeDraws();
+	    if (scissor.enabled()) {
+		pass.enableScissor(scissor.x(), scissor.y(), scissor.width(), scissor.height());
+	    }
+	    // drawIndexed(baseVertex, firstIndex, indexCount, instanceCount) in 1.21.8.
+	    pass.drawIndexed(0, 0, mesh.drawState().indexCount(), 1);
 	}
     }
 

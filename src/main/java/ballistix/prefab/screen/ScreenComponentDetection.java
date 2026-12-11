@@ -70,15 +70,15 @@ public class ScreenComponentDetection extends ScreenComponentGeneric {
 	    y += (int) ((font.lineHeight - font.lineHeight * scale) / 2.0F);
 	}
 
-	graphics.pose().pushPose();
+	graphics.pose().pushMatrix();
 
-	graphics.pose().translate(guiWidth + x, guiHeight + y, 0);
+	graphics.pose().translate(guiWidth + x, guiHeight + y);
 
-	graphics.pose().scale(scale, scale, 0);
+	graphics.pose().scale(scale, scale);
 
 	graphics.drawString(font, text, 0, 0, Color.TEXT_GRAY.color(), false);
 
-	graphics.pose().popPose();
+	graphics.pose().popMatrix();
 
 	y = yLocation + 15;
 
@@ -112,19 +112,23 @@ public class ScreenComponentDetection extends ScreenComponentGeneric {
 		y += (int) ((font.lineHeight - font.lineHeight * scale) / 2.0F);
 	    }
 
-	    graphics.pose().pushPose();
+	    graphics.pose().pushMatrix();
 
-	    graphics.pose().translate(guiWidth + x, guiHeight + y, 0);
+	    graphics.pose().translate(guiWidth + x, guiHeight + y);
 
-	    graphics.pose().scale(scale, scale, 0);
+	    graphics.pose().scale(scale, scale);
 
 	    graphics.drawString(font, text, 0, 0, Color.TEXT_GRAY.color(), false);
 
-	    graphics.pose().popPose();
+	    graphics.pose().popMatrix();
 
 	} else {
+	    // 1.21.8: GuiGraphics.drawString skips colours with zero alpha, and Color.BLACK
+	    // is
+	    // new Color(0,0,0,0) (alpha 0), so this used to render nothing. Use opaque
+	    // black.
 	    graphics.drawString(font, BallistixTextUtils.gui("radar.bearingunknown"), guiWidth + x, guiHeight + y,
-		    Color.BLACK.color(), false);
+		    new Color(0, 0, 0, 255).color(), false);
 	}
 
     }

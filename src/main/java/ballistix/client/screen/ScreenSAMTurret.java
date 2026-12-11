@@ -84,15 +84,15 @@ public class ScreenSAMTurret extends GenericScreen<ContainerSAMTurret> {
 
 		float remHeight = (height - height * scale) / 2.0F;
 
-		graphics.pose().pushPose();
+		graphics.pose().pushMatrix();
 
-		graphics.pose().translate(x, y + remHeight, 0);
+		graphics.pose().translate(x, y + remHeight);
 
-		graphics.pose().scale(scale, scale, scale);
+		graphics.pose().scale(scale, scale);
 
 		graphics.drawString(getFontRenderer(), radar, 0, 0, Color.WHITE.color(), false);
 
-		graphics.pose().popPose();
+		graphics.pose().popMatrix();
 	    });
 
 	}));

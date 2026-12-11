@@ -12,7 +12,6 @@ import voltaic.prefab.screen.component.ScreenComponentGeneric;
 import voltaic.prefab.tile.components.IComponentType;
 import voltaic.prefab.tile.components.type.ComponentTickable;
 import voltaic.prefab.utilities.math.Color;
-import voltaic.prefab.utilities.math.MathUtils;
 
 public class ScreenComponentRadarGrid extends ScreenComponentGeneric {
 
@@ -106,18 +105,18 @@ public class ScreenComponentRadarGrid extends ScreenComponentGeneric {
 
 	float extra = hyp - center;
 
-	graphics.pose().pushPose();
+	graphics.pose().pushMatrix();
 
-	graphics.pose().translate(x + center, y + center, 0);
-
-	graphics.pose().mulPose(MathUtils.rotQuaternionDeg(0, 0, theta));
-
-	graphics.pose().translate(-x - center, -y - center, 0);
+	// Rotating about the pivot in 3D (translate + quaternion about Z +
+	// translate-back) collapses to a
+	// 2D rotateAbout now that GuiGraphics exposes an org.joml.Matrix3x2fStack
+	// instead of a PoseStack.
+	graphics.pose().rotateAbout((float) (theta / 180.0F * Math.PI), x + center, y + center);
 
 	graphics.fill((int) Math.floor(x + 1 - extra - 2), (int) Math.floor(y + center - 1),
 		(int) Math.ceil(x + center), (int) Math.ceil(y + center + 1), RADAR_PULSE_GREEN.color());
 
-	graphics.pose().popPose();
+	graphics.pose().popMatrix();
 
 	// OUTLINE
 

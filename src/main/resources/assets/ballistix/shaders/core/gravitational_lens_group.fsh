@@ -3,9 +3,23 @@
 uniform sampler2D Scene;
 uniform sampler2D SceneDepth;
 uniform sampler2D LensData;
-uniform int LensCount;
-uniform float Aspect;
-uniform float GameTime;
+
+/*
+ * 1.21.8: every non-sampler uniform is a std140 uniform block now, resolved by block name (see the
+ * note in gravitational_lens.fsh). Each member is a vec4 so the offsets are unambiguous; the scalar
+ * values live in .x and the remaining components are zero filled.
+ */
+uniform LensCount {
+    vec4 lens_count; // .x: number of lens planes packed into LensData
+};
+
+uniform Aspect {
+    vec4 aspect_ratio; // .x: width / height
+};
+
+uniform GameTime {
+    vec4 game_time; // .x: level game time in ticks, drives the shimmer in lens_field.glsl
+};
 #moj_import <ballistix:lens_field.glsl>
 
 in vec2 texCoord;
@@ -24,7 +38,7 @@ float lensFloat(int index, int width) {
 }
 
 void main() {
-    vec2 aspect = vec2(Aspect, 1.0);
+    vec2 aspect = vec2(aspect_ratio.x, 1.0);
     int width = textureSize(LensData, 0).x;
     float terrain = texture(SceneDepth, texCoord).r;
     vec3 here = texture(Scene, texCoord).rgb;
@@ -34,7 +48,7 @@ void main() {
         vec2 offset = vec2(0.0), bend = vec2(0.0);
         float lastRange = 0.0, frontDepth = 0.0;
         float transmission = 1.0, localGlow = 0.0, escapedGlow = 0.0;
-        for (int i = 0; i < LensCount; ++i) {
+        for (int i = 0; i < int(lens_count.x); ++i) {
             int address = 5*i;
             vec4 lens = vec4(lensFloat(address, width), lensFloat(address + 1, width),
                              lensFloat(address + 2, width), lensFloat(address + 3, width));

@@ -13,14 +13,13 @@ import ballistix.registers.BallistixEntities;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
@@ -29,6 +28,10 @@ import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -93,16 +96,20 @@ public class EntityBallistixFallingBlock extends ThrowableProjectile implements 
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
-	super.addAdditionalSaveData(tag);
-	tag.put("BlockState", NbtUtils.writeBlockState(blockState));
-	tag.putInt("Time", time);
-	tag.putBoolean("DropItem", dropItem);
-	tag.putBoolean("HurtEntities", hurtEntities);
-	tag.putFloat("FallHurtAmount", fallDamageAmount);
-	tag.putInt("FallHurtMax", fallDamageMax);
+    protected void addAdditionalSaveData(ValueOutput output) {
+	super.addAdditionalSaveData(output);
+	// 1.21.8: Vanilla's own FallingBlockEntity stores this with BlockState.CODEC,
+	// which emits the
+	// same Name/Properties shape NbtUtils.writeBlockState produced, so stored data
+	// stays readable.
+	output.store("BlockState", BlockState.CODEC, blockState);
+	output.putInt("Time", time);
+	output.putBoolean("DropItem", dropItem);
+	output.putBoolean("HurtEntities", hurtEntities);
+	output.putFloat("FallHurtAmount", fallDamageAmount);
+	output.putInt("FallHurtMax", fallDamageMax);
 	if (blockData != null) {
-	    tag.put("TileEntityData", blockData);
+	    output.store("TileEntityData", CompoundTag.CODEC, blockData);
 	}
     }
 
@@ -143,25 +150,28 @@ public class EntityBallistixFallingBlock extends ThrowableProjectile implements 
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
-	super.readAdditionalSaveData(tag);
-	BlockState.CODEC.decode(NbtOps.INSTANCE, tag.get("BlockState")).ifSuccess(pair -> blockState = pair.getFirst());
-	time = tag.getIntOr("Time", 0);
-	if (tag.contains("HurtEntities")) {
-	    hurtEntities = tag.getBooleanOr("HurtEntities", false);
-	    fallDamageAmount = tag.getFloatOr("FallHurtAmount", 0.0F);
-	    fallDamageMax = tag.getIntOr("FallHurtMax", 0);
+    protected void readAdditionalSaveData(ValueInput input) {
+	super.readAdditionalSaveData(input);
+	blockState = input.read("BlockState", BlockState.CODEC).orElse(blockState);
+	time = input.getIntOr("Time", 0);
+	// ValueInput has no contains(); keySet() keeps the original "only apply what
+	// was written"
+	// behaviour, which matters because dropItem defaults to false here but true as
+	// a field.
+	Set<String> keys = input.keySet();
+	if (keys.contains("HurtEntities")) {
+	    hurtEntities = input.getBooleanOr("HurtEntities", false);
+	    fallDamageAmount = input.getFloatOr("FallHurtAmount", 0.0F);
+	    fallDamageMax = input.getIntOr("FallHurtMax", 0);
 	} else if (blockState.is(BlockTags.ANVIL)) {
 	    hurtEntities = true;
 	}
 
-	if (tag.contains("DropItem")) {
-	    dropItem = tag.getBooleanOr("DropItem", false);
+	if (keys.contains("DropItem")) {
+	    dropItem = input.getBooleanOr("DropItem", false);
 	}
 
-	if (tag.contains("TileEntityData")) {
-	    blockData = tag.getCompoundOrEmpty("TileEntityData");
-	}
+	blockData = input.read("TileEntityData", CompoundTag.CODEC).orElse(blockData);
 
 	if (blockState.isAir()) {
 	    blockState = Blocks.SAND.defaultBlockState();
@@ -199,16 +209,20 @@ public class EntityBallistixFallingBlock extends ThrowableProjectile implements 
 
     @Override
     public void writeSpawnData(RegistryFriendlyByteBuf buffer) {
-	CompoundTag tag = new CompoundTag();
-	addAdditionalSaveData(tag);
-	buffer.writeNbt(tag);
+	// The spawn packet still carries NBT, so build it through a tag backed
+	// ValueOutput to keep the
+	// wire format identical to what readAdditionalSaveData expects.
+	TagValueOutput output = TagValueOutput.createWithContext(new ProblemReporter.Collector(), registryAccess());
+	addAdditionalSaveData(output);
+	buffer.writeNbt(output.buildResult());
     }
 
     @Override
     public void readSpawnData(RegistryFriendlyByteBuf buffer) {
 	CompoundTag tag = buffer.readNbt();
-	if (tag != null)
-	    readAdditionalSaveData(tag);
+	if (tag != null) {
+	    readAdditionalSaveData(TagValueInput.create(new ProblemReporter.Collector(), registryAccess(), tag));
+	}
     }
 
     @Override

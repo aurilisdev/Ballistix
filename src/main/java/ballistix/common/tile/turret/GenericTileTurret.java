@@ -10,8 +10,6 @@ import ballistix.common.settings.BallistixConfig;
 import ballistix.common.tags.BallistixTags;
 import ballistix.common.tile.radar.TileFireControlRadar;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
@@ -24,6 +22,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -395,15 +395,15 @@ public abstract class GenericTileTurret extends GenericTile {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag compound, HolderLookup.Provider registries) {
-	super.saveAdditional(compound, registries);
-	compound.putInt("turncooldown", movementCooldown);
+    protected void saveAdditional(ValueOutput output) {
+	super.saveAdditional(output);
+	output.putInt("turncooldown", movementCooldown);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag compound, HolderLookup.Provider registries) {
-	super.loadAdditional(compound, registries);
-	movementCooldown = compound.getIntOr("turncooldown", 0);
+    protected void loadAdditional(ValueInput input) {
+	super.loadAdditional(input);
+	movementCooldown = input.getIntOr("turncooldown", 0);
     }
 
     public static double getXZAngleRadians(Vec3 vector) {

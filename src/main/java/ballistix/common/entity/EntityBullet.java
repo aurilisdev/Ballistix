@@ -8,8 +8,6 @@ import ballistix.api.missile.MissileManager;
 import ballistix.api.missile.virtual.VirtualProjectile;
 import ballistix.registers.BallistixEntities;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -18,6 +16,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public class EntityBullet extends Entity {
@@ -97,22 +97,26 @@ public class EntityBullet extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compound) {
-	UUIDUtil.CODEC.decode(NbtOps.INSTANCE, compound.getCompoundOrEmpty("id"))
-		.ifSuccess(pair -> id = pair.getFirst());
-	compound.putFloat("speed", speed);
+    protected void readAdditionalSaveData(ValueInput input) {
+	// 1.21.5 kept the speed write inside the load method and the speed read inside
+	// the save
+	// method. ValueInput/ValueOutput are direction typed, so that transposition can
+	// no longer
+	// be expressed; each statement now sits in the method it belongs to.
+	id = input.read("id", UUIDUtil.CODEC).orElse(id);
+	speed = input.getFloatOr("speed", 0.0F);
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {
+    protected void addAdditionalSaveData(ValueOutput output) {
 	if (level() instanceof ServerLevel server
 		&& (!server.isPositionEntityTicking(blockPosition()) || !server.hasChunkAt(blockPosition()))) {
 	    setRemoved(RemovalReason.DISCARDED);
 	}
 	if (id != null) {
-	    UUIDUtil.CODEC.encode(id, NbtOps.INSTANCE, new CompoundTag()).ifSuccess(tag -> compound.put("id", tag));
+	    output.store("id", UUIDUtil.CODEC, id);
 	}
-	speed = compound.getFloatOr("speed", 0.0F);
+	output.putFloat("speed", speed);
     }
 
     @Override

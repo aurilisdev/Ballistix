@@ -10,9 +10,8 @@ import ballistix.common.blast.tier3.BlastDarkmatter;
 import ballistix.common.blast.util.Blast;
 import ballistix.common.block.subtype.SubtypeBlast;
 import ballistix.registers.BallistixEntities;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -26,7 +25,8 @@ import net.minecraft.world.entity.TraceableEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import voltaic.prefab.utilities.NBTUtils;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class EntityExplosive extends Entity implements IDefusable, TraceableEntity {
     private static final EntityDataAccessor<Integer> FUSE = SynchedEntityData.defineId(EntityExplosive.class,
@@ -179,24 +179,27 @@ public class EntityExplosive extends Entity implements IDefusable, TraceableEnti
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {
-	compound.putInt("Fuse", fuse);
+    protected void addAdditionalSaveData(ValueOutput output) {
+	output.putInt("Fuse", fuse);
 	UUID pOwnerUUID = ownerUUID;
 	if (pOwnerUUID != null) {
-	    NBTUtils.putUUID(compound, "Owner", pOwnerUUID);
+	    // Volt's putUUID writes a four element int array rather than the int list that
+	    // UUIDUtil.CODEC produces. putIntArray keeps that exact shape so owners stored
+	    // before the upgrade still resolve.
+	    output.putIntArray("Owner", UUIDUtil.uuidToIntArray(pOwnerUUID));
 	}
-	ResourceLocation.CODEC.encodeStart(NbtOps.INSTANCE, blastId).ifSuccess(tag -> compound.put("type", tag));
+	output.storeNullable("type", ResourceLocation.CODEC, blastId);
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compound) {
-	fuse = compound.getIntOr("Fuse", 0);
-	if (NBTUtils.hasUUID(compound, "Owner")) {
-	    ownerUUID = NBTUtils.getUUID(compound, "Owner");
+    protected void readAdditionalSaveData(ValueInput input) {
+	fuse = input.getIntOr("Fuse", 0);
+	int[] owner = input.getIntArray("Owner").filter(data -> data.length == 4).orElse(null);
+	if (owner != null) {
+	    ownerUUID = UUIDUtil.uuidFromIntArray(owner);
 	    cachedOwner = null;
 	}
-	ResourceLocation.CODEC.decode(NbtOps.INSTANCE, compound.get("type"))
-		.ifSuccess(pair -> blastId = pair.getFirst());
+	blastId = input.read("type", ResourceLocation.CODEC).orElse(blastId);
     }
 
     // 1.21.4: Entity.hurtServer became abstract (Entity.hurt is now final), so

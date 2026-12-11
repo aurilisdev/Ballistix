@@ -74,15 +74,15 @@ public class ScreenComponentFireControlRadar extends ScreenComponentGeneric {
 	    y += (int) ((font.lineHeight - font.lineHeight * scale) / 2.0F);
 	}
 
-	graphics.pose().pushPose();
+	graphics.pose().pushMatrix();
 
-	graphics.pose().translate(guiWidth + x, guiHeight + y, 0);
+	graphics.pose().translate(guiWidth + x, guiHeight + y);
 
-	graphics.pose().scale(scale, scale, 0);
+	graphics.pose().scale(scale, scale);
 
 	graphics.drawString(font, text, 0, 0, Color.TEXT_GRAY.color(), false);
 
-	graphics.pose().popPose();
+	graphics.pose().popMatrix();
 
     }
 

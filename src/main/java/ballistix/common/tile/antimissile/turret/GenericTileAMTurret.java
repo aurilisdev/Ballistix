@@ -6,12 +6,12 @@ import ballistix.api.missile.virtual.VirtualMissile;
 import ballistix.common.tile.radar.TileFireControlRadar;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import voltaic.prefab.properties.types.PropertyTypes;
 import voltaic.prefab.properties.variant.SingleProperty;
@@ -20,7 +20,6 @@ import voltaic.prefab.tile.components.IComponentType;
 import voltaic.prefab.tile.components.type.ComponentElectrodynamic;
 import voltaic.prefab.tile.components.type.ComponentTickable;
 import voltaic.prefab.utilities.BlockEntityUtils;
-import voltaic.prefab.utilities.NBTUtils;
 import voltaic.registers.VoltaicCapabilities;
 
 public abstract class GenericTileAMTurret extends GenericTile {
@@ -173,15 +172,23 @@ public abstract class GenericTileAMTurret extends GenericTile {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag compound, HolderLookup.Provider registries) {
-	super.saveAdditional(compound, registries);
-	compound.put("bound", NBTUtils.writeBlockPos(boundFireControl));
+    protected void saveAdditional(ValueOutput output) {
+	super.saveAdditional(output);
+	// Volt's historical encoding for a bound position is a three element int array.
+	// The
+	// codec based replacements write an int list instead, which would silently drop
+	// every
+	// binding stored before this upgrade, so keep the array form here too.
+	output.putIntArray("bound",
+		new int[] { boundFireControl.getX(), boundFireControl.getY(), boundFireControl.getZ() });
     }
 
     @Override
-    protected void loadAdditional(CompoundTag compound, HolderLookup.Provider registries) {
-	super.loadAdditional(compound, registries);
-	boundFireControl = NBTUtils.readBlockPos(compound, "bound").orElse(BlockEntityUtils.OUT_OF_REACH);
+    protected void loadAdditional(ValueInput input) {
+	super.loadAdditional(input);
+	int[] bound = input.getIntArray("bound").orElse(null);
+	boundFireControl = bound != null && bound.length == 3 ? new BlockPos(bound[0], bound[1], bound[2])
+		: BlockEntityUtils.OUT_OF_REACH;
     }
 
     public abstract void fireTickServer();

@@ -9,9 +9,8 @@ import ballistix.api.entity.IDefusable;
 import ballistix.common.blast.util.Blast;
 import ballistix.registers.BallistixEntities;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -36,7 +35,8 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
-import voltaic.prefab.utilities.NBTUtils;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class EntityMinecart extends AbstractMinecart implements IDefusable, TraceableEntity {
 
@@ -267,25 +267,27 @@ public class EntityMinecart extends AbstractMinecart implements IDefusable, Trac
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {
-	super.addAdditionalSaveData(compound);
-	compound.putInt("Fuse", fuse);
-	compound.putInt("Fuse", fuse);
+    protected void addAdditionalSaveData(ValueOutput output) {
+	super.addAdditionalSaveData(output);
+	output.putInt("Fuse", fuse);
 	if (ownerUUID != null) {
-	    NBTUtils.putUUID(compound, "Owner", ownerUUID);
+	    // Volt's putUUID writes a four element int array rather than the int list that
+	    // UUIDUtil.CODEC produces. putIntArray keeps that exact shape so owners stored
+	    // before the upgrade still resolve.
+	    output.putIntArray("Owner", UUIDUtil.uuidToIntArray(ownerUUID));
 	}
-	ResourceLocation.CODEC.encodeStart(NbtOps.INSTANCE, blastId).ifSuccess(tag -> compound.put("type", tag));
+	output.storeNullable("type", ResourceLocation.CODEC, blastId);
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compound) {
-	super.readAdditionalSaveData(compound);
-	fuse = compound.getIntOr("Fuse", 0);
-	if (NBTUtils.hasUUID(compound, "Owner")) {
-	    ownerUUID = NBTUtils.getUUID(compound, "Owner");
+    protected void readAdditionalSaveData(ValueInput input) {
+	super.readAdditionalSaveData(input);
+	fuse = input.getIntOr("Fuse", 0);
+	int[] owner = input.getIntArray("Owner").filter(data -> data.length == 4).orElse(null);
+	if (owner != null) {
+	    ownerUUID = UUIDUtil.uuidFromIntArray(owner);
 	    cachedOwner = null;
 	}
-	ResourceLocation.CODEC.decode(NbtOps.INSTANCE, compound.get("type"))
-		.ifSuccess(pair -> blastId = pair.getFirst());
+	blastId = input.read("type", ResourceLocation.CODEC).orElse(blastId);
     }
 }

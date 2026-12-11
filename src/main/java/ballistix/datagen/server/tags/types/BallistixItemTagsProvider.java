@@ -8,16 +8,22 @@ import ballistix.registers.BallistixItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.data.PackOutput;
-import net.minecraft.data.tags.ItemTagsProvider;
-import net.neoforged.neoforge.common.data.BlockTagsProvider;
+import net.neoforged.neoforge.common.data.ItemTagsProvider;
 
 public class BallistixItemTagsProvider extends ItemTagsProvider {
 
     // 1.21.4: trailing ExistingFileHelper constructor argument is gone along with
     // the helper.
-    public BallistixItemTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider,
-	    BlockTagsProvider provider) {
-	super(output, lookupProvider, provider.contentsGetter(), Ballistix.ID);
+    //
+    // 1.21.8: net.minecraft.data.tags.ItemTagsProvider no longer exists -
+    // NeoForge's own
+    // net.neoforged.neoforge.common.data.ItemTagsProvider replaces it and reads the
+    // block-tag side
+    // itself, so the BlockTagsProvider/contentsGetter argument is gone too (same as
+    // Nuclear Science
+    // and Modular Forcefields).
+    public BallistixItemTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+	super(output, lookupProvider, Ballistix.ID);
     }
 
     @Override

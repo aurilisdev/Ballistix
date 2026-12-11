@@ -12,7 +12,7 @@ vec2 mirror(vec2 uv) {
 vec2 lensSource(vec2 centre, vec2 offset, vec2 aspect, float r, float e, float window, int channel) {
     float theta = max(r, 0.02 * e);
     float twist = 0.55 * e * e / (r * r + e * e) * window
-            * (1.0 + 0.12 * sin(GameTime * 24000.0 * 0.07));
+            * (1.0 + 0.12 * sin(game_time.x * 24000.0 * 0.07));
     vec2 dir = offset / max(r, 1e-5);
     float s = sin(twist), c = cos(twist);
     dir = vec2(c * dir.x - s * dir.y, s * dir.x + c * dir.y);

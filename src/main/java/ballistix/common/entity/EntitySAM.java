@@ -10,8 +10,6 @@ import ballistix.client.particle.ParticleOptionsMissileSmoke;
 import ballistix.registers.BallistixEntities;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -23,6 +21,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import voltaic.Voltaic;
 
@@ -165,27 +165,26 @@ public class EntitySAM extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compound) {
+    protected void readAdditionalSaveData(ValueInput input) {
 	if (level() instanceof ServerLevel server
 		&& (!server.isPositionEntityTicking(blockPosition()) || !server.hasChunkAt(blockPosition()))) {
 	    setRemoved(RemovalReason.DISCARDED);
 	}
 
-	UUIDUtil.CODEC.decode(NbtOps.INSTANCE, compound.getCompoundOrEmpty("id"))
-		.ifSuccess(pair -> id = pair.getFirst());
+	id = input.read("id", UUIDUtil.CODEC).orElse(id);
 
-	speed = compound.getFloatOr("speed", 0.0F);
-	variant = compound.getIntOr("variant", 0);
+	speed = input.getFloatOr("speed", 0.0F);
+	variant = input.getIntOr("variant", 0);
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {
+    protected void addAdditionalSaveData(ValueOutput output) {
 	if (id != null) {
-	    UUIDUtil.CODEC.encode(id, NbtOps.INSTANCE, new CompoundTag()).ifSuccess(tag -> compound.put("id", tag));
+	    output.store("id", UUIDUtil.CODEC, id);
 	}
 
-	compound.putFloat("speed", speed);
-	compound.putInt("variant", variant);
+	output.putFloat("speed", speed);
+	output.putInt("variant", variant);
     }
 
     @Override

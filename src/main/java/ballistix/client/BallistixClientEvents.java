@@ -30,12 +30,28 @@ public class BallistixClientEvents {
 	LEVEL_STAGE_RENDER_HANDLERS.add(HandlerDetectorLines.INSTANCE);
     }
 
+    /*
+     * 1.21.8: RenderLevelStageEvent became abstract, lost getStage() and the Stage
+     * enum, and every render stage is now its own event subclass. Stage gating
+     * therefore moved from shouldRender(Stage) into per-subclass subscription:
+     * HandlerDetectorLines used to filter on AFTER_TRIPWIRE_BLOCKS, so it is
+     * invoked from that subclass only. Same pattern as Electrodynamics and
+     * Nuclear-Science client events. See PORTING_NOTES_1.21.8.md.
+     */
     @SubscribeEvent
-    public static void handleRenderEvents(RenderLevelStageEvent event) {
+    public static void handleRenderAfterTripwireBlocks(RenderLevelStageEvent.AfterTripwireBlocks event) {
 	LEVEL_STAGE_RENDER_HANDLERS.forEach(handler -> {
-	    if (handler.shouldRender(event.getStage())) {
+	    if (handler.shouldRender()) {
+		// TODO(1.21.8-open-question): RenderLevelStageEvent.getProjectionMatrix() was
+		// removed in 1.21.8; only
+		// getModelViewMatrix() remains on the event. HandlerDetectorLines draws line
+		// boxes through the event
+		// PoseStack and does not consume this matrix, so the substitution is expected
+		// to preserve behaviour, but
+		// visual parity is unverified (a fresh world has no detector lines to exercise
+		// it).
 		handler.render(event.getCamera(), event.getFrustum(), event.getLevelRenderer(), event.getPoseStack(),
-			event.getProjectionMatrix(), Minecraft.getInstance(), event.getRenderTick(),
+			event.getModelViewMatrix(), Minecraft.getInstance(), event.getRenderTick(),
 			event.getPartialTick());
 	    }
 	});

@@ -6,7 +6,6 @@ import javax.annotation.Nullable;
 
 import ballistix.registers.BallistixDamageTypes;
 import ballistix.registers.BallistixEntities;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -19,6 +18,8 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.Level.ExplosionInteraction;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 
 public class EntityShrapnel extends ThrowableProjectile {
@@ -73,9 +74,9 @@ public class EntityShrapnel extends ThrowableProjectile {
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {
-	super.addAdditionalSaveData(compound);
-	compound.putBoolean("type", isExplosive);
+    protected void addAdditionalSaveData(ValueOutput output) {
+	super.addAdditionalSaveData(output);
+	output.putBoolean("type", isExplosive);
     }
 
     @Override
@@ -93,9 +94,9 @@ public class EntityShrapnel extends ThrowableProjectile {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compound) {
-	super.readAdditionalSaveData(compound);
-	isExplosive = compound.getBooleanOr("type", false);
+    protected void readAdditionalSaveData(ValueInput input) {
+	super.readAdditionalSaveData(input);
+	isExplosive = input.getBooleanOr("type", false);
     }
 
 }

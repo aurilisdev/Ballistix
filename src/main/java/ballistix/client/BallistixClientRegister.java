@@ -63,7 +63,9 @@ import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
 import net.minecraft.client.renderer.blockentity.BeaconRenderer;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
@@ -79,7 +81,7 @@ import net.neoforged.neoforge.client.event.ModelEvent.RegisterStandalone;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
-import net.neoforged.neoforge.client.model.standalone.StandaloneModelBaker;
+import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 import voltaic.client.guidebook.ScreenGuidebook;
 import voltaic.prefab.utilities.RenderingUtils;
@@ -98,27 +100,27 @@ public class BallistixClientRegister {
     public static final ResourceLocation TEXTURE_MISSILELONGRANGE = Ballistix.rl("textures/model/missilelongrange.png");
 
     public static final StandaloneModelKey<SimpleModelWrapper> MODEL_RADARDISH = new StandaloneModelKey<>(
-	    Ballistix.rl("block/radardish"));
+	    () -> Ballistix.rl("block/radardish").toString());
     public static final StandaloneModelKey<SimpleModelWrapper> MODEL_FIRECONTROLRADARDISH = new StandaloneModelKey<>(
-	    Ballistix.rl("block/firecontrolradardish"));
+	    () -> Ballistix.rl("block/firecontrolradardish").toString());
     public static final StandaloneModelKey<SimpleModelWrapper> MODEL_MISSILETIER1 = new StandaloneModelKey<>(
-	    Ballistix.rl("entity/missiles/missiletier1"));
+	    () -> Ballistix.rl("entity/missiles/missiletier1").toString());
     public static final StandaloneModelKey<SimpleModelWrapper> MODEL_MISSILETIER2 = new StandaloneModelKey<>(
-	    Ballistix.rl("entity/missiles/missiletier2"));
+	    () -> Ballistix.rl("entity/missiles/missiletier2").toString());
     public static final StandaloneModelKey<SimpleModelWrapper> MODEL_MISSILETIER3 = new StandaloneModelKey<>(
-	    Ballistix.rl("entity/missiles/missiletier3"));
+	    () -> Ballistix.rl("entity/missiles/missiletier3").toString());
     public static final StandaloneModelKey<SimpleModelWrapper> MODEL_MISSILECLUSTER = new StandaloneModelKey<>(
-	    Ballistix.rl("entity/missiles/missilecluster"));
+	    () -> Ballistix.rl("entity/missiles/missilecluster").toString());
     public static final StandaloneModelKey<SimpleModelWrapper> MODEL_MISSILECLUSTERSHARD = new StandaloneModelKey<>(
-	    Ballistix.rl("entity/missiles/missileclustershard"));
+	    () -> Ballistix.rl("entity/missiles/missileclustershard").toString());
     public static final StandaloneModelKey<SimpleModelWrapper> MODEL_DARKMATTERDISK = new StandaloneModelKey<>(
-	    Ballistix.rl("entity/darkmatterdisk"));
+	    () -> Ballistix.rl("entity/darkmatterdisk").toString());
     public static final StandaloneModelKey<SimpleModelWrapper> MODEL_FIREBALL = new StandaloneModelKey<>(
-	    Ballistix.rl("entity/explosionsphere"));
+	    () -> Ballistix.rl("entity/explosionsphere").toString());
     public static final StandaloneModelKey<SimpleModelWrapper> MODEL_EMP = new StandaloneModelKey<>(
-	    Ballistix.rl("entity/emp"));
+	    () -> Ballistix.rl("entity/emp").toString());
     public static final StandaloneModelKey<SimpleModelWrapper> MODEL_BLACKHOLECUBE = new StandaloneModelKey<>(
-	    Ballistix.rl("entity/blackhole"));
+	    () -> Ballistix.rl("entity/blackhole").toString());
     /**
      * Einstein radius of the black hole's lens, in blocks, once the blast's ball
      * has reached its full size.
@@ -131,29 +133,29 @@ public class BallistixClientRegister {
     private static final float LEGACY_CORE_RADIUS_PER_SCALE = 3;
 
     public static final StandaloneModelKey<SimpleModelWrapper> MODEL_AAMISSILE = new StandaloneModelKey<>(
-	    Ballistix.rl("entity/aamissile"));
+	    () -> Ballistix.rl("entity/aamissile").toString());
     public static final StandaloneModelKey<SimpleModelWrapper> MODEL_AAMISSILE_MK2 = new StandaloneModelKey<>(
-	    Ballistix.rl("entity/missileantiballistic"));
+	    () -> Ballistix.rl("entity/missileantiballistic").toString());
     public static final StandaloneModelKey<SimpleModelWrapper> MODEL_SAMTURRET_BALLJOINT = new StandaloneModelKey<>(
-	    Ballistix.rl("block/samturretballjoint"));
+	    () -> Ballistix.rl("block/samturretballjoint").toString());
     public static final StandaloneModelKey<SimpleModelWrapper> MODEL_SAMTURRET_RAIL = new StandaloneModelKey<>(
-	    Ballistix.rl("block/samturretrail"));
+	    () -> Ballistix.rl("block/samturretrail").toString());
     public static final StandaloneModelKey<SimpleModelWrapper> MODEL_ESMTOWER = new StandaloneModelKey<>(
-	    Ballistix.rl("block/esmtower"));
+	    () -> Ballistix.rl("block/esmtower").toString());
     public static final StandaloneModelKey<SimpleModelWrapper> MODEL_CIWSTURRET_BALLJOINT = new StandaloneModelKey<>(
-	    Ballistix.rl("block/ciwsturretballjoint"));
+	    () -> Ballistix.rl("block/ciwsturretballjoint").toString());
     public static final StandaloneModelKey<SimpleModelWrapper> MODEL_CIWSTURRET_HEAD = new StandaloneModelKey<>(
-	    Ballistix.rl("block/ciwsturrethead"));
+	    () -> Ballistix.rl("block/ciwsturrethead").toString());
     public static final StandaloneModelKey<SimpleModelWrapper> MODEL_CIWSTURRET_BARREL = new StandaloneModelKey<>(
-	    Ballistix.rl("block/ciwsturretbarrel"));
+	    () -> Ballistix.rl("block/ciwsturretbarrel").toString());
     public static final StandaloneModelKey<SimpleModelWrapper> MODEL_LASERTURRET_BALLJOINT = new StandaloneModelKey<>(
-	    Ballistix.rl("block/laserturretballjoint"));
+	    () -> Ballistix.rl("block/laserturretballjoint").toString());
     public static final StandaloneModelKey<SimpleModelWrapper> MODEL_LASERTURRET_HEAD = new StandaloneModelKey<>(
-	    Ballistix.rl("block/laserturrethead"));
+	    () -> Ballistix.rl("block/laserturrethead").toString());
     public static final StandaloneModelKey<SimpleModelWrapper> MODEL_RAILGUNTURRET_BALLJOINT = new StandaloneModelKey<>(
-	    Ballistix.rl("block/railgunturretballjoint"));
+	    () -> Ballistix.rl("block/railgunturretballjoint").toString());
     public static final StandaloneModelKey<SimpleModelWrapper> MODEL_RAILGUNTURRET_HEAD = new StandaloneModelKey<>(
-	    Ballistix.rl("block/railgunturretgun"));
+	    () -> Ballistix.rl("block/railgunturretgun").toString());
 
     /**
      * 1.21.5 bakes every model registered through {@link RegisterStandalone} into a
@@ -221,29 +223,50 @@ public class BallistixClientRegister {
 
     @SubscribeEvent
     public static void onModelEvent(RegisterStandalone event) {
-	event.register(MODEL_RADARDISH, StandaloneModelBaker.simpleModelWrapper());
-	event.register(MODEL_FIRECONTROLRADARDISH, StandaloneModelBaker.simpleModelWrapper());
-	event.register(MODEL_MISSILETIER1, StandaloneModelBaker.simpleModelWrapper());
-	event.register(MODEL_MISSILETIER2, StandaloneModelBaker.simpleModelWrapper());
-	event.register(MODEL_MISSILETIER3, StandaloneModelBaker.simpleModelWrapper());
-	event.register(MODEL_MISSILECLUSTER, StandaloneModelBaker.simpleModelWrapper());
-	event.register(MODEL_MISSILECLUSTERSHARD, StandaloneModelBaker.simpleModelWrapper());
-	event.register(MODEL_DARKMATTERDISK, StandaloneModelBaker.simpleModelWrapper());
-	event.register(MODEL_FIREBALL, StandaloneModelBaker.simpleModelWrapper());
-	event.register(MODEL_EMP, StandaloneModelBaker.simpleModelWrapper());
-	event.register(MODEL_BLACKHOLECUBE, StandaloneModelBaker.simpleModelWrapper());
-	event.register(MODEL_AAMISSILE, StandaloneModelBaker.simpleModelWrapper());
-	event.register(MODEL_AAMISSILE_MK2, StandaloneModelBaker.simpleModelWrapper());
-	event.register(MODEL_SAMTURRET_BALLJOINT, StandaloneModelBaker.simpleModelWrapper());
-	event.register(MODEL_SAMTURRET_RAIL, StandaloneModelBaker.simpleModelWrapper());
-	event.register(MODEL_ESMTOWER, StandaloneModelBaker.simpleModelWrapper());
-	event.register(MODEL_CIWSTURRET_BALLJOINT, StandaloneModelBaker.simpleModelWrapper());
-	event.register(MODEL_CIWSTURRET_HEAD, StandaloneModelBaker.simpleModelWrapper());
-	event.register(MODEL_CIWSTURRET_BARREL, StandaloneModelBaker.simpleModelWrapper());
-	event.register(MODEL_LASERTURRET_BALLJOINT, StandaloneModelBaker.simpleModelWrapper());
-	event.register(MODEL_LASERTURRET_HEAD, StandaloneModelBaker.simpleModelWrapper());
-	event.register(MODEL_RAILGUNTURRET_BALLJOINT, StandaloneModelBaker.simpleModelWrapper());
-	event.register(MODEL_RAILGUNTURRET_HEAD, StandaloneModelBaker.simpleModelWrapper());
+	event.register(MODEL_RADARDISH,
+		SimpleUnbakedStandaloneModel.simpleModelWrapper(Ballistix.rl("block/radardish")));
+	event.register(MODEL_FIRECONTROLRADARDISH,
+		SimpleUnbakedStandaloneModel.simpleModelWrapper(Ballistix.rl("block/firecontrolradardish")));
+	event.register(MODEL_MISSILETIER1,
+		SimpleUnbakedStandaloneModel.simpleModelWrapper(Ballistix.rl("entity/missiles/missiletier1")));
+	event.register(MODEL_MISSILETIER2,
+		SimpleUnbakedStandaloneModel.simpleModelWrapper(Ballistix.rl("entity/missiles/missiletier2")));
+	event.register(MODEL_MISSILETIER3,
+		SimpleUnbakedStandaloneModel.simpleModelWrapper(Ballistix.rl("entity/missiles/missiletier3")));
+	event.register(MODEL_MISSILECLUSTER,
+		SimpleUnbakedStandaloneModel.simpleModelWrapper(Ballistix.rl("entity/missiles/missilecluster")));
+	event.register(MODEL_MISSILECLUSTERSHARD,
+		SimpleUnbakedStandaloneModel.simpleModelWrapper(Ballistix.rl("entity/missiles/missileclustershard")));
+	event.register(MODEL_DARKMATTERDISK,
+		SimpleUnbakedStandaloneModel.simpleModelWrapper(Ballistix.rl("entity/darkmatterdisk")));
+	event.register(MODEL_FIREBALL,
+		SimpleUnbakedStandaloneModel.simpleModelWrapper(Ballistix.rl("entity/explosionsphere")));
+	event.register(MODEL_EMP, SimpleUnbakedStandaloneModel.simpleModelWrapper(Ballistix.rl("entity/emp")));
+	event.register(MODEL_BLACKHOLECUBE,
+		SimpleUnbakedStandaloneModel.simpleModelWrapper(Ballistix.rl("entity/blackhole")));
+	event.register(MODEL_AAMISSILE,
+		SimpleUnbakedStandaloneModel.simpleModelWrapper(Ballistix.rl("entity/aamissile")));
+	event.register(MODEL_AAMISSILE_MK2,
+		SimpleUnbakedStandaloneModel.simpleModelWrapper(Ballistix.rl("entity/missileantiballistic")));
+	event.register(MODEL_SAMTURRET_BALLJOINT,
+		SimpleUnbakedStandaloneModel.simpleModelWrapper(Ballistix.rl("block/samturretballjoint")));
+	event.register(MODEL_SAMTURRET_RAIL,
+		SimpleUnbakedStandaloneModel.simpleModelWrapper(Ballistix.rl("block/samturretrail")));
+	event.register(MODEL_ESMTOWER, SimpleUnbakedStandaloneModel.simpleModelWrapper(Ballistix.rl("block/esmtower")));
+	event.register(MODEL_CIWSTURRET_BALLJOINT,
+		SimpleUnbakedStandaloneModel.simpleModelWrapper(Ballistix.rl("block/ciwsturretballjoint")));
+	event.register(MODEL_CIWSTURRET_HEAD,
+		SimpleUnbakedStandaloneModel.simpleModelWrapper(Ballistix.rl("block/ciwsturrethead")));
+	event.register(MODEL_CIWSTURRET_BARREL,
+		SimpleUnbakedStandaloneModel.simpleModelWrapper(Ballistix.rl("block/ciwsturretbarrel")));
+	event.register(MODEL_LASERTURRET_BALLJOINT,
+		SimpleUnbakedStandaloneModel.simpleModelWrapper(Ballistix.rl("block/laserturretballjoint")));
+	event.register(MODEL_LASERTURRET_HEAD,
+		SimpleUnbakedStandaloneModel.simpleModelWrapper(Ballistix.rl("block/laserturrethead")));
+	event.register(MODEL_RAILGUNTURRET_BALLJOINT,
+		SimpleUnbakedStandaloneModel.simpleModelWrapper(Ballistix.rl("block/railgunturretballjoint")));
+	event.register(MODEL_RAILGUNTURRET_HEAD,
+		SimpleUnbakedStandaloneModel.simpleModelWrapper(Ballistix.rl("block/railgunturretgun")));
     }
 
     @SubscribeEvent
@@ -338,7 +361,7 @@ public class BallistixClientRegister {
 	matrixStack.mulPose(MathUtils.rotVectorQuaternionRad(-animationRadians, MathUtils.YP));
 	matrixStack.mulPose(MathUtils.rotVectorQuaternionRad(-animationRadians, MathUtils.XP));
 	matrixStack.mulPose(MathUtils.rotVectorQuaternionRad(-animationRadians, MathUtils.ZP));
-	RenderingUtils.renderModel(modelSphere, RenderType.solid(), matrixStack, bufferIn, packedLightIn,
+	RenderingUtils.renderModel(modelSphere, ChunkSectionLayer.SOLID, matrixStack, bufferIn, packedLightIn,
 		packedLightIn);
 	matrixStack.popPose();
 
@@ -347,7 +370,12 @@ public class BallistixClientRegister {
 	matrixStack.scale(scale, scale, scale);
 	matrixStack.mulPose(MathUtils.rotVectorQuaternionRad(-animationRadians, MathUtils.YP));
 	matrixStack.scale(1.25f, 1.25f, 1.25f);
-	RenderingUtils.renderModel(modelDisk, RenderType.translucent(), matrixStack, bufferIn, packedLightIn,
+	// TODO(1.21.8-open-question): RenderType.translucent() is gone;
+	// ChunkSectionLayer.TRANSLUCENT is the
+	// layer enum equivalent and RenderingUtils.renderModel converts it via
+	// RenderTypeHelper.getEntityRenderType.
+	// Translucency parity for this entity-rendered accretion disk is unverified.
+	RenderingUtils.renderModel(modelDisk, ChunkSectionLayer.TRANSLUCENT, matrixStack, bufferIn, packedLightIn,
 		packedLightIn);
 	matrixStack.popPose();
 
@@ -381,7 +409,13 @@ public class BallistixClientRegister {
 	     * hence singlePartModel below.
 	     */
 	    SimpleModelWrapper modelSphere = (SimpleModelWrapper) standaloneModel(MODEL_EMP);
-	    ModelBlockRenderer.renderModel(matrixStack.last(), bufferIn.getBuffer(RenderType.translucent()),
+	    // TODO(1.21.8-open-question): RenderType.translucent() is gone;
+	    // entityTranslucent over the block
+	    // atlas is the campaign-agreed stand-in (same choice Electrodynamics made for
+	    // its tank renderers).
+	    // Translucency parity for this EMP sphere is unverified.
+	    ModelBlockRenderer.renderModel(matrixStack.last(),
+		    bufferIn.getBuffer(RenderType.entityTranslucent(TextureAtlas.LOCATION_BLOCKS)),
 		    singlePartModel(modelSphere), 1, 1, 1, 0, OverlayTexture.NO_OVERLAY);
 
 	});

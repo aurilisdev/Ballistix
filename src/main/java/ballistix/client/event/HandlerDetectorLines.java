@@ -19,7 +19,6 @@ import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import voltaic.client.event.AbstractLevelStageHandler;
 
 public class HandlerDetectorLines extends AbstractLevelStageHandler {
@@ -28,9 +27,17 @@ public class HandlerDetectorLines extends AbstractLevelStageHandler {
 
     private final HashMap<BlockPos, AABB> outlines = new HashMap<>();
 
+    /*
+     * 1.21.8: RenderLevelStageEvent.Stage is gone - each render stage is now its
+     * own event subclass, so the enum gate has nowhere to live. This handler used
+     * to filter on AFTER_TRIPWIRE_BLOCKS, so it is invoked from
+     * BallistixClientEvents.handleRenderAfterTripwireBlocks and needs no state of
+     * its own here. Same pattern as Nuclear-Science's HandlerCloudChamber. See
+     * PORTING_NOTES_1.21.8.md.
+     */
     @Override
-    public boolean shouldRender(RenderLevelStageEvent.Stage stage) {
-	return stage == RenderLevelStageEvent.Stage.AFTER_TRIPWIRE_BLOCKS;
+    public boolean shouldRender() {
+	return true;
     }
 
     @Override

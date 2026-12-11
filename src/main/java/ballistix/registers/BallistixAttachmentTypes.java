@@ -6,8 +6,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
 
-import javax.annotation.Nullable;
-
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
 
@@ -15,13 +13,15 @@ import ballistix.Ballistix;
 import ballistix.api.missile.virtual.VirtualMissile;
 import ballistix.api.missile.virtual.VirtualProjectile;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.attachment.IAttachmentHolder;
 import net.neoforged.neoforge.attachment.IAttachmentSerializer;
@@ -45,10 +45,11 @@ public class BallistixAttachmentTypes {
 	    .register("silofrequencies",
 		    () -> AttachmentType
 			    .<HashMap<Integer, HashSet<BlockPos>>>builder(BallistixAttachmentTypes::newHashMap)
-			    .serialize(new IAttachmentSerializer<CompoundTag, HashMap<Integer, HashSet<BlockPos>>>() {
+			    .serialize(new IAttachmentSerializer<HashMap<Integer, HashSet<BlockPos>>>() {
 				@Override
 				public HashMap<Integer, HashSet<BlockPos>> read(IAttachmentHolder holder,
-					CompoundTag tag, HolderLookup.Provider provider) {
+					ValueInput input) {
+				    CompoundTag tag = readLegacyTag(input);
 				    HashMap<Integer, HashSet<BlockPos>> data = newHashMap();
 				    int size = tag.getIntOr(SIZE, 0);
 
@@ -69,8 +70,8 @@ public class BallistixAttachmentTypes {
 				}
 
 				@Override
-				public @Nullable CompoundTag write(HashMap<Integer, HashSet<BlockPos>> attachment,
-					HolderLookup.Provider provider) {
+				public boolean write(HashMap<Integer, HashSet<BlockPos>> attachment,
+					ValueOutput output) {
 				    CompoundTag data = new CompoundTag();
 				    data.putInt(SIZE, attachment.size());
 
@@ -88,7 +89,8 @@ public class BallistixAttachmentTypes {
 					data.put(Integer.toString(i++), stored);
 				    }
 
-				    return data;
+				    output.store(data);
+				    return true;
 				}
 			    }).build());
 
@@ -121,12 +123,12 @@ public class BallistixAttachmentTypes {
 			    .serialize(virtualMapSerializer(VirtualProjectile.VirtualSAM.CODEC, sam -> sam.id))
 			    .build());
 
-    private static <T> IAttachmentSerializer<CompoundTag, HashMap<ResourceKey<Level>, HashMap<UUID, T>>> virtualMapSerializer(
+    private static <T> IAttachmentSerializer<HashMap<ResourceKey<Level>, HashMap<UUID, T>>> virtualMapSerializer(
 	    Codec<T> codec, Function<T, UUID> idGetter) {
 	return new IAttachmentSerializer<>() {
 	    @Override
-	    public HashMap<ResourceKey<Level>, HashMap<UUID, T>> read(IAttachmentHolder holder, CompoundTag tag,
-		    HolderLookup.Provider provider) {
+	    public HashMap<ResourceKey<Level>, HashMap<UUID, T>> read(IAttachmentHolder holder, ValueInput input) {
+		CompoundTag tag = readLegacyTag(input);
 		HashMap<ResourceKey<Level>, HashMap<UUID, T>> data = newHashMap();
 		int size = tag.getIntOr(SIZE, 0);
 
@@ -148,8 +150,7 @@ public class BallistixAttachmentTypes {
 	    }
 
 	    @Override
-	    public @Nullable CompoundTag write(HashMap<ResourceKey<Level>, HashMap<UUID, T>> attachment,
-		    HolderLookup.Provider provider) {
+	    public boolean write(HashMap<ResourceKey<Level>, HashMap<UUID, T>> attachment, ValueOutput output) {
 		CompoundTag data = new CompoundTag();
 		data.putInt(SIZE, attachment.size());
 
@@ -167,13 +168,31 @@ public class BallistixAttachmentTypes {
 		    data.put(Integer.toString(i++), stored);
 		}
 
-		return data;
+		output.store(data);
+		return true;
 	    }
 	};
     }
 
     private static <K, V> HashMap<K, V> newHashMap() {
 	return new HashMap<>();
+    }
+
+    // 1.21.8: IAttachmentSerializer now has a single type parameter and read/write
+    // take ValueInput /
+    // ValueOutput instead of a CompoundTag plus a HolderLookup.Provider; write
+    // reports success rather
+    // than returning a tag. These attachments were saved as one CompoundTag each,
+    // so the incoming tag
+    // is reconstructed from the value input to keep the historical layout - and
+    // therefore already
+    // saved worlds - working. Same bridge Nuclear Science uses.
+    private static CompoundTag readLegacyTag(ValueInput input) {
+	CompoundTag compound = new CompoundTag();
+	for (String key : input.keySet()) {
+	    input.read(key, ExtraCodecs.NBT).ifPresent(tag -> compound.put(key, tag));
+	}
+	return compound;
     }
 
     private static Tag getRequired(CompoundTag tag, String key) {

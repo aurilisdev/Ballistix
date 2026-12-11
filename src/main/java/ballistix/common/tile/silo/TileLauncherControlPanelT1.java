@@ -13,8 +13,6 @@ import ballistix.registers.BallistixDataComponentTypes;
 import ballistix.registers.BallistixItems;
 import ballistix.registers.BallistixTiles;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -25,6 +23,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -221,15 +221,15 @@ public class TileLauncherControlPanelT1 extends GenericTile implements ILauncher
     }
 
     @Override
-    protected void saveAdditional(CompoundTag compound, HolderLookup.Provider registries) {
-	super.saveAdditional(compound, registries);
-	compound.putInt("silocooldown", cooldown);
+    protected void saveAdditional(ValueOutput output) {
+	super.saveAdditional(output);
+	output.putInt("silocooldown", cooldown);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag compound, HolderLookup.Provider registries) {
-	super.loadAdditional(compound, registries);
-	cooldown = compound.getIntOr("silocooldown", 0);
+    protected void loadAdditional(ValueInput input) {
+	super.loadAdditional(input);
+	cooldown = input.getIntOr("silocooldown", 0);
     }
 
     @Override

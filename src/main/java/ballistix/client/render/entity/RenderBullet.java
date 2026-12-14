@@ -4,7 +4,12 @@ import com.mojang.blaze3d.vertex.PoseStack;
 
 import ballistix.common.entity.EntityBullet;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -47,8 +52,11 @@ public class RenderBullet extends EntityRenderer<EntityBullet, RenderBullet.Rend
     }
 
     @Override
-    public void render(RenderBulletState state, PoseStack matrixStackIn, MultiBufferSource bufferIn,
-	    int packedLightIn) {
+    public void submit(RenderBulletState state, PoseStack matrixStackIn, SubmitNodeCollector collector,
+	    CameraRenderState camera) {
+	// MC 1.21.11 replaced render(...) with submit(...); super.submit keeps the
+	// vanilla leash and name-tag handling that used to happen around the old hook.
+	super.submit(state, matrixStackIn, collector, camera);
 	EntityBullet entity = state.entity;
 
 	if (entity.getDeltaMovement().length() <= 0) {
@@ -61,10 +69,15 @@ public class RenderBullet extends EntityRenderer<EntityBullet, RenderBullet.Rend
 
 	matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(entity.getYRot() + 90.0F, MathUtils.YP));
 	matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(90 - entity.getXRot(), MathUtils.ZP));
+	// RenderType.solid() was removed; entitySolid on the blocks atlas keeps the white
+	// sprite UVs valid, and packed light now comes from the render state.
+	RenderType bulletType = RenderTypes.entitySolid(TextureAtlas.LOCATION_BLOCKS);
+	MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
 
-	RenderingUtils.renderFilledBoxNoOverlay(matrixStackIn, bufferIn.getBuffer(RenderType.solid()), BOX,
+	RenderingUtils.renderFilledBoxNoOverlay(matrixStackIn, buffers.getBuffer(bulletType), BOX,
 		COLOR.rFloat(), COLOR.gFloat(), COLOR.bFloat(), COLOR.aFloat(), sprite.getU0(), sprite.getV0(),
-		sprite.getU1(), sprite.getV1(), packedLightIn, RenderingUtils.ALL_FACES);
+		sprite.getU1(), sprite.getV1(), state.lightCoords, RenderingUtils.ALL_FACES);
+	buffers.endBatch(bulletType);
 
 	matrixStackIn.popPose();
     }

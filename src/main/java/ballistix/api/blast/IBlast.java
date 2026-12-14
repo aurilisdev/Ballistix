@@ -6,7 +6,7 @@ import javax.annotation.Nullable;
 
 import ballistix.common.blast.util.Blast;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
@@ -54,7 +54,7 @@ public interface IBlast {
      * 
      * @return
      */
-    ResourceLocation id();
+    Identifier id();
 
     /**
      * Returns the explosive item of this blast

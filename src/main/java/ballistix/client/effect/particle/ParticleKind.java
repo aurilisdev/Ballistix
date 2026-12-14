@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 import ballistix.Ballistix;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 
 /**
@@ -20,9 +20,9 @@ public enum ParticleKind {
     SPARK(0.35f, 1, 0.35f, 0.95f, 0.65f, true),
     RING(3.8f, 0.75f, 0.06f, 1, 0, true);
 
-    private static final ResourceLocation GLOW_SPRITE = Ballistix.rl("blast_glow");
-    private static final ResourceLocation RING_SPRITE = Ballistix.rl("blast_ring");
-    private static final List<ResourceLocation> SMOKE_SPRITES = IntStream.range(0, 8)
+    private static final Identifier GLOW_SPRITE = Ballistix.rl("blast_glow");
+    private static final Identifier RING_SPRITE = Ballistix.rl("blast_ring");
+    private static final List<Identifier> SMOKE_SPRITES = IntStream.range(0, 8)
 	    .mapToObj(variant -> Ballistix.rl("blastsmoke_" + variant)).toList();
 
     /** Size multiplier reached at the end of the particle's life. */
@@ -47,7 +47,7 @@ public enum ParticleKind {
 	return this == SMOKE || this == FIRE || this == DUST;
     }
 
-    public ResourceLocation pickSprite(RandomSource random) {
+    public Identifier pickSprite(RandomSource random) {
 	return switch (this) {
 	case GLOW, SPARK -> GLOW_SPRITE;
 	case RING -> RING_SPRITE;

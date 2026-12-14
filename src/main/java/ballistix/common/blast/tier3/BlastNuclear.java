@@ -49,7 +49,7 @@ public class BlastNuclear extends BlastLasting implements IHasCustomRender {
 
     @Override
     public void doPreExplode() {
-	if (!world.isClientSide) {
+	if (!world.isClientSide()) {
 	    threadRay = new ThreadDynamicRaycastBlast(world, position,
 		    (int) BallistixConfig.INSTANCE.EXPLOSIVE_NUCLEAR_SIZE.getAsDouble(),
 		    (float) BallistixConfig.INSTANCE.EXPLOSIVE_NUCLEAR_ENERGY.getAsDouble(), null);
@@ -91,7 +91,7 @@ public class BlastNuclear extends BlastLasting implements IHasCustomRender {
     public boolean doExplode(int callCount) {
 	super.doExplode(callCount);
 	if (threadRay == null) {
-	    return !world.isClientSide;
+	    return !world.isClientSide();
 	}
 	ServerExplosion ex = new ServerExplosion((ServerLevel) world, blastEntity,
 		world.damageSources().explosion(blastEntity, owner), null,
@@ -243,7 +243,7 @@ public class BlastNuclear extends BlastLasting implements IHasCustomRender {
 
     @Override
     public boolean isDoneCalculating() {
-	if (world.isClientSide) {
+	if (world.isClientSide()) {
 	    return shouldRenderCustomClient;
 	}
 	return threadRay == null || threadRay.isComplete;

@@ -10,11 +10,10 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import ballistix.prefab.utils.BallistixColors;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.particle.TextureSheetParticle;
+import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -24,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
  * by the particle engine, so that blast particles can be depth sorted together
  * and exceed the engine's particle cap.
  */
-public class BlastParticle extends TextureSheetParticle {
+public class BlastParticle extends SingleQuadParticle {
 
     /**
      * Fraction of the haze sprite's size that sits below the floor-following
@@ -41,7 +40,7 @@ public class BlastParticle extends TextureSheetParticle {
     private static final int LIGHT_REFRESH_MASK = 7;
 
     private final ParticleKind kind;
-    private final ResourceLocation sprite;
+    private final Identifier spriteId;
     private final float size;
     private final int hotColor;
     private final int coolColor;
@@ -55,13 +54,16 @@ public class BlastParticle extends TextureSheetParticle {
 
     public BlastParticle(ClientLevel level, ParticleKind kind, Vec3 pos, Vec3 velocity, float size, int lifetime,
 	    int hotColor, int coolColor) {
-	super(level, pos.x, pos.y, pos.z);
+	// The engine never extracts this particle (BlastParticleRenderer draws it directly), so the sprite
+	// is resolved from spriteId at render time and handed to setSprite(); a null placeholder satisfies
+	// the SingleQuadParticle constructor without touching the texture atlas here.
+	super(level, pos.x, pos.y, pos.z, null);
 	this.kind = kind;
 	this.size = size;
 	this.lifetime = lifetime;
 	this.hotColor = hotColor;
 	this.coolColor = coolColor;
-	sprite = kind.pickSprite(level.random);
+	spriteId = kind.pickSprite(level.random);
 	heatTicks = lifetime;
 	brightness = kind.selfLit ? 1 : 0.8f + level.random.nextFloat() * 0.2f;
 	xd = velocity.x;
@@ -98,8 +100,10 @@ public class BlastParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-	return ParticleRenderType.NO_RENDER;
+    protected Layer getLayer() {
+	// Unused: BlastParticleRenderer submits these billboards itself, so the particle engine never
+	// extracts them. Satisfying the abstract contract is all that is required here.
+	return Layer.TRANSLUCENT;
     }
 
     @Override
@@ -180,18 +184,42 @@ public class BlastParticle extends TextureSheetParticle {
     }
 
     public void render(VertexConsumer buffer, Camera camera, float partialTick, TextureAtlas atlas) {
-	setSprite(atlas.getSprite(sprite));
-	super.render(buffer, camera, partialTick);
+	setSprite(atlas.getSprite(spriteId));
+
+	// 1.21.11: particles no longer render through the engine's VertexConsumer path; BlastParticleRenderer
+	// draws this billboard directly. Replicate SingleQuadParticle.extract()'s camera-facing orientation,
+	// roll and camera-relative position, then hand off to the existing quad dispatch below.
+	Quaternionf rotation = new Quaternionf();
+	rotation.set(camera.rotation());
+	if (roll != 0.0F) {
+	    rotation.rotateZ(Mth.lerp(partialTick, oRoll, roll));
+	}
+	Vec3 cameraPos = camera.position();
+	float rx = (float) (Mth.lerp((double) partialTick, xo, x) - cameraPos.x());
+	float ry = (float) (Mth.lerp((double) partialTick, yo, y) - cameraPos.y());
+	float rz = (float) (Mth.lerp((double) partialTick, zo, z) - cameraPos.z());
+	renderRotatedQuad(buffer, rotation, rx, ry, rz, partialTick);
     }
 
-    @Override
+    /**
+     * Draws a camera-facing textured quad, replacing the 1.21.8 base-class renderRotatedQuad()
+     * billboard now that particles are no longer extracted through the engine.
+     */
+    private void renderBillboard(VertexConsumer buffer, Quaternionf rotation, float x, float y, float z, float partialTick) {
+	int light = getLightColor(partialTick);
+	Vector3f corner = new Vector3f();
+	addHazeVertex(buffer, corner.set(-quadSize, -quadSize, 0).rotate(rotation), x, y, z, getU1(), getV1(), light);
+	addHazeVertex(buffer, corner.set(-quadSize, quadSize, 0).rotate(rotation), x, y, z, getU1(), getV0(), light);
+	addHazeVertex(buffer, corner.set(quadSize, quadSize, 0).rotate(rotation), x, y, z, getU0(), getV0(), light);
+	addHazeVertex(buffer, corner.set(quadSize, -quadSize, 0).rotate(rotation), x, y, z, getU0(), getV1(), light);
+    }
+
     public AABB getRenderBoundingBox(float partialTick) {
 	return new AABB(x - renderExtent, y - renderExtent, z - renderExtent, x + renderExtent, y + renderExtent,
 		z + renderExtent);
     }
 
-    @Override
-    protected void renderRotatedQuad(VertexConsumer buffer, Quaternionf rotation, float x, float y, float z,
+    private void renderRotatedQuad(VertexConsumer buffer, Quaternionf rotation, float x, float y, float z,
 	    float partialTick) {
 	float progress = lifeProgress(partialTick);
 	float fade = 1 - Mth.clamp((progress - kind.fadeStart) / (1 - kind.fadeStart), 0, 1);
@@ -208,7 +236,7 @@ public class BlastParticle extends TextureSheetParticle {
 	switch (kind) {
 	case RING -> renderRing(buffer, x, y, z);
 	case HAZE -> renderHaze(buffer, rotation, x, y, z, partialTick, fade);
-	default -> super.renderRotatedQuad(buffer, rotation, x, y, z, partialTick);
+	default -> renderBillboard(buffer, rotation, x, y, z, partialTick);
 	}
     }
 

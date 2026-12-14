@@ -1,5 +1,7 @@
 package ballistix.client.screen.util;
 
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.KeyEvent;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import ballistix.common.tile.turret.GenericTileTurret;
@@ -56,32 +58,32 @@ public abstract class ScreenPlayerWhitelistTurret<T extends GenericContainerBloc
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 	if (whitelistSlider != null && whitelistSlider.isVisible()) {
-	    whitelistSlider.mouseClicked(mouseX, mouseY, button);
+	    whitelistSlider.mouseClicked(event, doubleClick);
 	}
-	return super.mouseClicked(mouseX, mouseY, button);
+	return super.mouseClicked(event, doubleClick);
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(MouseButtonEvent event) {
 	if (whitelistSlider != null && whitelistSlider.isVisible()) {
-	    whitelistSlider.mouseReleased(mouseX, mouseY, button);
+	    whitelistSlider.mouseReleased(event);
 	}
-	return super.mouseReleased(mouseX, mouseY, button);
+	return super.mouseReleased(event);
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
 	if (whitelistSlider.isVisible()) {
-	    return whitelistSlider.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+	    return whitelistSlider.mouseDragged(event, dragX, dragY);
 	}
-	return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+	return super.mouseDragged(event, dragX, dragY);
     }
 
     @Override
-    public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
-	InputConstants.Key mouseKey = InputConstants.getKey(pKeyCode, pScanCode);
+    public boolean keyPressed(KeyEvent event) {
+	InputConstants.Key mouseKey = InputConstants.getKey(event);
 	Minecraft minecraft = this.minecraft;
 	if (minecraft != null) {
 	    if (minecraft.options.keyInventory.isActiveAndMatches(mouseKey) && whitelistWrapper.addEditBox.isVisible()
@@ -89,7 +91,7 @@ public abstract class ScreenPlayerWhitelistTurret<T extends GenericContainerBloc
 		return false;
 	    }
 	}
-	return super.keyPressed(pKeyCode, pScanCode, pModifiers);
+	return super.keyPressed(event);
     }
 
 }

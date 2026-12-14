@@ -6,14 +6,14 @@ import java.util.List;
 import java.util.Map;
 
 import ballistix.common.blast.util.Blast;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.Event;
 import net.neoforged.fml.event.IModBusEvent;
 
 public class RegisterBlastEvent extends Event implements IModBusEvent {
 
-    private final HashMap<ResourceLocation, IBlast> registeredBlasts = new HashMap<>();
+    private final HashMap<Identifier, IBlast> registeredBlasts = new HashMap<>();
     private final HashMap<IBlast, Item> registeredMinecarts = new HashMap<>();
     private final HashMap<IBlast, Item> registeredGrenades = new HashMap<>();
     private final List<Runnable> threadsToCache = new ArrayList<>();
@@ -38,7 +38,7 @@ public class RegisterBlastEvent extends Event implements IModBusEvent {
 	Blast.BLAST_MAP.clear();
 	Blast.BLAST_MAP.putAll(registeredBlasts);
 	Blast.ITEM_TO_BLAST_MAP.clear();
-	for (Map.Entry<ResourceLocation, IBlast> entry : registeredBlasts.entrySet()) {
+	for (Map.Entry<Identifier, IBlast> entry : registeredBlasts.entrySet()) {
 	    Blast.ITEM_TO_BLAST_MAP.put(entry.getValue().getExplosiveItem().get(), entry.getValue());
 	}
 	Blast.BLAST_TO_GRENADE_MAP.clear();

@@ -22,7 +22,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -52,7 +52,7 @@ public class ItemTracker extends ItemElectric {
 
     public static final double USAGE = 150;
 
-    public ItemTracker(ResourceLocation id) {
+    public ItemTracker(Identifier id) {
 	super((ElectricItemProperties) new ElectricItemProperties().capacity(1666666.66667)
 		.receive(TransferPack.joulesVoltage(1666666.66667 / (120.0 * 20.0), 120))
 		.extract(TransferPack.joulesVoltage(1666666.66667 / (120.0 * 20.0), 120)).stacksTo(1)
@@ -223,7 +223,7 @@ public class ItemTracker extends ItemElectric {
 	    extractPower(stack, USAGE, false);
 	}
 
-	return player.level().isClientSide ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
+	return player.level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
     }
 
     @SubscribeEvent

@@ -12,7 +12,7 @@ import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
@@ -31,7 +31,7 @@ public class ItemMinecart extends ItemVoltaic {
 
     private final IBlast blast;
 
-    public ItemMinecart(IBlast blast, ResourceLocation id) {
+    public ItemMinecart(IBlast blast, Identifier id) {
 	super(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1),
 		BallistixCreativeTabs.MAIN);
 	this.blast = blast;
@@ -47,7 +47,7 @@ public class ItemMinecart extends ItemVoltaic {
 	    return InteractionResult.FAIL;
 	}
 	ItemStack itemstack = context.getItemInHand();
-	if (!level.isClientSide) {
+	if (!level.isClientSide()) {
 	    @SuppressWarnings("null")
 	    RailShape railshape = blockstate.getBlock() instanceof BaseRailBlock rail
 		    ? rail.getRailDirection(blockstate, level, blockpos, null)
@@ -69,7 +69,7 @@ public class ItemMinecart extends ItemVoltaic {
 	}
 
 	itemstack.shrink(1);
-	return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.CONSUME);
+	return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME);
     }
 
     private static final DispenseItemBehavior DISPENSE_ITEM_BEHAVIOR = new DefaultDispenseItemBehavior() {

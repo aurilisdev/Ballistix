@@ -302,9 +302,9 @@ public class BallistixLangKeyProvider extends BaseLangKeyProvider {
 	    addSubtitle(BallistixSounds.SOUND_RAILGUNKINETIC, "Railgun Turret Fires");
 	    addSubtitle(BallistixSounds.SOUND_VLSLAUNCH, "VLS Fires");
 	    addSubtitle(BallistixSounds.SOUND_AIRRAIDSIREN, "Air Raid Siren sounds");
-	    addDimension(Level.OVERWORLD.location().getPath(), "The Overworld");
-	    addDimension(Level.NETHER.location().getPath(), "The Nether");
-	    addDimension(Level.END.location().getPath(), "The End");
+	    addDimension(Level.OVERWORLD.identifier().getPath(), "The Overworld");
+	    addDimension(Level.NETHER.identifier().getPath(), "The Nether");
+	    addDimension(Level.END.identifier().getPath(), "The End");
 	    addGuidebook(Ballistix.ID, "Ballistix");
 	    addGuidebook("chapter.explosives", "Explosives");
 	    addGuidebook("chapter.explosives.l1",
@@ -954,9 +954,9 @@ public class BallistixLangKeyProvider extends BaseLangKeyProvider {
 	    addSubtitle(BallistixSounds.SOUND_RAILGUNKINETIC, "Railgun Turret Fires");
 	    addSubtitle(BallistixSounds.SOUND_VLSLAUNCH, "VLS Fires");
 	    addSubtitle(BallistixSounds.SOUND_AIRRAIDSIREN, "Air Raid Siren sounds");
-	    addDimension(Level.OVERWORLD.location().getPath(), "The Overworld");
-	    addDimension(Level.NETHER.location().getPath(), "The Nether");
-	    addDimension(Level.END.location().getPath(), "The End");
+	    addDimension(Level.OVERWORLD.identifier().getPath(), "The Overworld");
+	    addDimension(Level.NETHER.identifier().getPath(), "The Nether");
+	    addDimension(Level.END.identifier().getPath(), "The End");
 	    addGuidebook(Ballistix.ID, "Ballistix");
 	    addGuidebook("chapter.explosives", "Explosives");
 	    addGuidebook("chapter.explosives.l1",

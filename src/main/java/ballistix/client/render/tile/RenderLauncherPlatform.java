@@ -10,7 +10,7 @@ import ballistix.common.item.ItemMissile;
 import ballistix.registers.BallistixItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.item.ItemStack;
@@ -78,7 +78,7 @@ public class RenderLauncherPlatform<T extends GenericTile & ILauncherPlatform> e
 
 	    Minecraft.getInstance().getBlockRenderer().getModelRenderer().tesselateBlock(level, List.of(model),
 		    tileEntityIn.getBlockState(), tileEntityIn.getBlockPos(), matrixStackIn,
-		    bufferIn.getBuffer(RenderType.solid()), false, 0);
+		    bufferIn.getBuffer(Sheets.solidBlockSheet()), false, 0);
 
 	    matrixStackIn.popPose();
 
@@ -93,7 +93,7 @@ public class RenderLauncherPlatform<T extends GenericTile & ILauncherPlatform> e
 
 	    Minecraft.getInstance().getBlockRenderer().getModelRenderer().tesselateBlock(level, List.of(model),
 		    tileEntityIn.getBlockState(), tileEntityIn.getBlockPos(), matrixStackIn,
-		    bufferIn.getBuffer(RenderType.solid()), false, 0);
+		    bufferIn.getBuffer(Sheets.solidBlockSheet()), false, 0);
 
 	    matrixStackIn.popPose();
 

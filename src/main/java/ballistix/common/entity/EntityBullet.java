@@ -121,7 +121,7 @@ public class EntityBullet extends Entity {
 
     @Override
     public void remove(RemovalReason reason) {
-	if (!level().isClientSide) {
+	if (!level().isClientSide()) {
 	    if (id != null) {
 		VirtualProjectile.VirtualBullet missile = MissileManager.getBullet(level().dimension(), id);
 		if (missile != null)

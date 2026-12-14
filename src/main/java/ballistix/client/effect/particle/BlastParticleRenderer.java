@@ -24,6 +24,7 @@ import com.mojang.blaze3d.platform.SourceFactor;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.systems.ScissorState;
+import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
@@ -127,7 +128,9 @@ public class BlastParticleRenderer {
 	    return;
 
 	Minecraft minecraft = Minecraft.getInstance();
-	if (level == null || minecraft.level != level || event.getLevel() != level || !(minecraft.getTextureManager()
+	// 1.21.11: RenderLevelStageEvent lost getLevel(); rendering always targets minecraft.level, which
+	// the check below already pins, so the per-event level comparison is no longer needed.
+	if (level == null || minecraft.level != level || !(minecraft.getTextureManager()
 		.getTexture(TextureAtlas.LOCATION_PARTICLES) instanceof TextureAtlas atlas))
 	    return;
 
@@ -138,7 +141,12 @@ public class BlastParticleRenderer {
 	if (target == null)
 	    return;
 
-	try (MeshData mesh = buildMesh(event, atlas)) {
+	// 1.21.11: the event no longer exposes getCamera()/getPartialTick(); source them from the game
+	// renderer and delta tracker instead.
+	Camera camera = minecraft.gameRenderer.getMainCamera();
+	float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+
+	try (MeshData mesh = buildMesh(camera, partialTick, atlas)) {
 	    if (mesh == null)
 		return;
 	    // Capture the scratch buffer in a local: clear() may null the field between
@@ -150,19 +158,22 @@ public class BlastParticleRenderer {
 	    }
 	    // Sort emitted quad centres (including all 48 ring segments), not particles
 	    // or radial distances. Positions are camera-relative, as in the archive.
-	    mesh.sortQuads(scratch, VertexSorting.byDistance(event.getCamera().getLookVector()::dot));
+	    // forwardVector() returns a Vector3fc, so wrap it to keep the Vector3f::dot depth sort.
+	    Vector3f look = new Vector3f(camera.forwardVector());
+	    mesh.sortQuads(scratch, VertexSorting.byDistance(look::dot));
 	    draw(mesh, minecraft, atlas, target, fabulous);
 	}
     }
 
     @Nullable
-    private static MeshData buildMesh(RenderLevelStageEvent event, TextureAtlas atlas) {
-	Camera camera = event.getCamera();
-	float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+    private static MeshData buildMesh(Camera camera, float partialTick, TextureAtlas atlas) {
 	BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
 	for (BlastParticle particle : PARTICLES) {
-	    if (event.getFrustum().isVisible(particle.getRenderBoundingBox(partialTick)))
-		particle.render(buffer, camera, partialTick, atlas);
+	    // 1.21.11: the event no longer exposes a frustum, and rebuilding a matching camera-relative
+	    // culling frustum from the remaining accessors risks hiding visible particles. Drawing every live
+	    // blast particle is visually identical (the GPU clips off-screen geometry) and bounded by
+	    // MAX_PARTICLES, so the per-particle cull test is intentionally omitted here.
+	    particle.render(buffer, camera, partialTick, atlas);
 	}
 	return buffer.build();
     }
@@ -201,8 +212,7 @@ public class BlastParticleRenderer {
 	// texture matrix stay neutral because each particle already carries its own
 	// vertex colour.
 	GpuBufferSlice dynamicTransforms = RenderSystem.getDynamicUniforms().writeTransform(
-		RenderSystem.getModelViewMatrix(), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f(),
-		0.0F);
+		RenderSystem.getModelViewMatrix(), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f());
 	// 1.21.8: attachments and samplers are GpuTextureViews, createRenderPass wants
 	// a debug label
 	// first, and the global scissor state moved to a per-draw-call helper with
@@ -214,8 +224,12 @@ public class BlastParticleRenderer {
 	    pass.setPipeline(fabulous ? RenderPipelines.WEATHER_DEPTH_WRITE : PARTICLES_MAIN);
 	    RenderSystem.bindDefaultUniforms(pass);
 	    pass.setUniform("DynamicTransforms", dynamicTransforms);
-	    pass.bindSampler("Sampler0", atlas.getTextureView());
-	    pass.bindSampler("Sampler2", minecraft.gameRenderer.lightTexture().getTextureView());
+	    // 1.21.11: bindSampler(name, view) became bindTexture(name, view, sampler); the lightmap has no
+	    // attached sampler, so bind a NEAREST/clamp-to-edge one from the cache (light levels must not
+	    // interpolate), matching the atlas sampler filtering.
+	    pass.bindTexture("Sampler0", atlas.getTextureView(), atlas.getSampler());
+	    pass.bindTexture("Sampler2", minecraft.gameRenderer.lightTexture().getTextureView(),
+	    RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
 	    pass.setVertexBuffer(0, vertices);
 	    // A ring emits 192 vertices; the particle cap does not imply 16-bit indices.
 	    pass.setIndexBuffer(indices, indexType);

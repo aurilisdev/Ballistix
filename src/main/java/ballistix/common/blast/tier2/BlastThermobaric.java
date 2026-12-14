@@ -42,7 +42,7 @@ public class BlastThermobaric extends BlastLasting implements IHasCustomRender {
 
     @Override
     public void doPreExplode() {
-	if (!world.isClientSide) {
+	if (!world.isClientSide()) {
 	    ThreadDynamicRaycastBlast thread = this.thread = new ThreadDynamicRaycastBlast(world, position,
 		    (int) BallistixConfig.INSTANCE.EXPLOSIVE_THERMOBARIC_SIZE.getAsDouble(),
 		    (float) BallistixConfig.INSTANCE.EXPLOSIVE_THERMOBARIC_ENERGY.getAsDouble(), null);
@@ -70,7 +70,7 @@ public class BlastThermobaric extends BlastLasting implements IHasCustomRender {
 	super.doExplode(callCount);
 	ThreadDynamicRaycastBlast thread = this.thread;
 	if (thread == null) {
-	    return !world.isClientSide;
+	    return !world.isClientSide();
 	}
 	if (callCount % 2 == 0) {
 	    ServerExplosion ex = new ServerExplosion((ServerLevel) world, blastEntity,
@@ -162,7 +162,7 @@ public class BlastThermobaric extends BlastLasting implements IHasCustomRender {
 
     @Override
     public boolean isDoneCalculating() {
-	if (world.isClientSide) {
+	if (world.isClientSide()) {
 	    return shouldRenderCustomClient;
 	}
 	ThreadDynamicRaycastBlast thread = this.thread;

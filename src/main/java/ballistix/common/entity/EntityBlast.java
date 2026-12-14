@@ -18,7 +18,7 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -63,7 +63,7 @@ public class EntityBlast extends Entity implements TraceableEntity {
 	    EntityDataSerializers.FLOAT);
 
     private Blast blast;
-    public ResourceLocation blastId;
+    public Identifier blastId;
     public int callcount = 0;
     public boolean shouldRenderCustom = false;
     public int ticksWhenCustomRender;
@@ -175,13 +175,13 @@ public class EntityBlast extends Entity implements TraceableEntity {
     public void tick() {
 	tickCount++;
 	if (detonated /* || tickCount > 1000 */) {
-	    if (!level().isClientSide && tickCount > 20) {
+	    if (!level().isClientSide() && tickCount > 20) {
 		remove(RemovalReason.DISCARDED);
 	    }
 	    return;
 	}
 
-	if (!level().isClientSide) {
+	if (!level().isClientSide()) {
 	    if (blastId != null) {
 		entityData.set(TYPE, blastId.toString());
 	    }
@@ -201,7 +201,7 @@ public class EntityBlast extends Entity implements TraceableEntity {
 	} else {
 	    String str = entityData.get(TYPE);
 	    if (!str.isEmpty()) {
-		blastId = ResourceLocation.parse(str);
+		blastId = Identifier.parse(str);
 	    }
 	    callcount = entityData.get(CALLCOUNT);
 	    if (!shouldRenderCustom && entityData.get(SHOULDSTARTCUSTOMRENDER)) {
@@ -269,7 +269,7 @@ public class EntityBlast extends Entity implements TraceableEntity {
 			    blast.preExplode();
 			} else if (blast.explode(callcount)) {
 			    blast.postExplode();
-			    if (!level().isClientSide) {
+			    if (!level().isClientSide()) {
 				double dX = level().random.nextDouble() * (level().random.nextBoolean() ? 1 : -1);
 				double dY = level().random.nextDouble() * (level().random.nextBoolean() ? 1 : -1);
 				double dZ = level().random.nextDouble() * (level().random.nextBoolean() ? 1 : -1);
@@ -363,7 +363,7 @@ public class EntityBlast extends Entity implements TraceableEntity {
 
     @Override
     public void remove(RemovalReason reason) {
-	if (!level().isClientSide && reason == RemovalReason.DISCARDED && !hasMatured) {
+	if (!level().isClientSide() && reason == RemovalReason.DISCARDED && !hasMatured) {
 	    ChunkPos pos = level().getChunk(blockPosition()).getPos();
 	    ChunkloaderManager.TICKET_CONTROLLER.forceChunk((ServerLevel) level(), blockPosition(), pos.x, pos.z, false,
 		    true);
@@ -373,7 +373,7 @@ public class EntityBlast extends Entity implements TraceableEntity {
 
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
-	output.storeNullable("type", ResourceLocation.CODEC, blastId);
+	output.storeNullable("type", Identifier.CODEC, blastId);
 	output.putInt("callcount", callcount);
 	output.putInt("persistanceticks", persistanceTicks);
 	output.putInt("tickspersisted", ticksPersisted);
@@ -398,7 +398,7 @@ public class EntityBlast extends Entity implements TraceableEntity {
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
-	blastId = input.read("type", ResourceLocation.CODEC).orElse(blastId);
+	blastId = input.read("type", Identifier.CODEC).orElse(blastId);
 	callcount = input.getIntOr("callcount", 0);
 	if (blastId != null) {
 	    setBlastType(getBlastType());

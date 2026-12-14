@@ -6,6 +6,8 @@ import ballistix.api.blast.IBlast;
 import ballistix.common.blast.util.Blast;
 import ballistix.common.entity.EntityGrenade;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.minecraft.client.renderer.entity.ItemEntityRenderer;
@@ -51,8 +53,8 @@ public class RenderGrenade extends EntityRenderer<EntityGrenade, RenderGrenade.R
     }
 
     @Override
-    public void render(RenderGrenadeState state, PoseStack matrixStackIn, MultiBufferSource bufferIn,
-	    int packedLightIn) {
+    public void submit(RenderGrenadeState state, PoseStack matrixStackIn, SubmitNodeCollector collector,
+	    CameraRenderState camera) {
 	EntityGrenade entityIn = state.entity;
 	float partialTicks = state.partialTick;
 	IBlast blast = entityIn.getExplosiveType();
@@ -66,10 +68,11 @@ public class RenderGrenade extends EntityRenderer<EntityGrenade, RenderGrenade.R
 	    matrixStackIn.translate(0, -0.5 / 16.0, 0);
 	    // 1.21.4: ItemEntityRenderer.render now takes an extracted item render state
 	    ItemEntityRenderState itemState = itemRenderer.createRenderState(itemEntity, partialTicks);
-	    itemRenderer.render(itemState, matrixStackIn, bufferIn, packedLightIn);
+	    itemState.lightCoords = state.lightCoords;
+	    itemRenderer.submit(itemState, matrixStackIn, collector, camera);
 	    matrixStackIn.popPose();
 	}
-	super.render(state, matrixStackIn, bufferIn, packedLightIn);
+	super.submit(state, matrixStackIn, collector, camera);
     }
 
     // 1.21.4: EntityRenderer.getTextureLocation is gone. The grenade draws through

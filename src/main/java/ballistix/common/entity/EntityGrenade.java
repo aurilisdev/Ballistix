@@ -10,7 +10,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
@@ -27,7 +27,7 @@ public class EntityGrenade extends ThrowableProjectile implements IDefusable {
 	    EntityDataSerializers.INT);
     private static final EntityDataAccessor<String> TYPE = SynchedEntityData.defineId(EntityGrenade.class,
 	    EntityDataSerializers.STRING);
-    private ResourceLocation blastId = null;
+    private Identifier blastId = null;
     private int fuse = 80;
 
     public EntityGrenade(EntityType<? extends EntityGrenade> type, Level worldIn) {
@@ -73,7 +73,7 @@ public class EntityGrenade extends ThrowableProjectile implements IDefusable {
 
     @Override
     public void tick() {
-	if (!level().isClientSide) {
+	if (!level().isClientSide()) {
 	    if (blastId != null) {
 		entityData.set(TYPE, blastId.toString());
 	    }
@@ -81,7 +81,7 @@ public class EntityGrenade extends ThrowableProjectile implements IDefusable {
 	} else {
 	    String str = entityData.get(TYPE);
 	    if (!str.isEmpty()) {
-		blastId = ResourceLocation.parse(str);
+		blastId = Identifier.parse(str);
 	    }
 	    fuse = entityData.get(FUSE);
 	}
@@ -106,7 +106,7 @@ public class EntityGrenade extends ThrowableProjectile implements IDefusable {
 	    }
 	} else {
 	    updateInWaterStateAndDoFluidPushing();
-	    if (level().isClientSide) {
+	    if (level().isClientSide()) {
 		level().addParticle(ParticleTypes.SMOKE, getX(), getY() + 0.5D, getZ(), 0.0D, 0.0D, 0.0D);
 	    }
 	}
@@ -116,14 +116,14 @@ public class EntityGrenade extends ThrowableProjectile implements IDefusable {
     protected void addAdditionalSaveData(ValueOutput output) {
 	super.addAdditionalSaveData(output);
 	output.putInt("Fuse", fuse);
-	output.store("type", ResourceLocation.CODEC, blastId);
+	output.store("type", Identifier.CODEC, blastId);
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
 	super.readAdditionalSaveData(input);
 	fuse = input.getIntOr("Fuse", 0);
-	input.read("type", ResourceLocation.CODEC).ifPresent(value -> blastId = value);
+	input.read("type", Identifier.CODEC).ifPresent(value -> blastId = value);
     }
 
 }

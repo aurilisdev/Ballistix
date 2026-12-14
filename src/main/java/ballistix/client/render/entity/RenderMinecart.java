@@ -4,17 +4,20 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import ballistix.common.entity.EntityMinecart;
-import net.minecraft.client.model.MinecartModel;
+import net.minecraft.client.model.object.cart.MinecartModel;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.MinecartRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.vehicle.MinecartBehavior;
-import net.minecraft.world.entity.vehicle.OldMinecartBehavior;
+import net.minecraft.world.entity.vehicle.minecart.MinecartBehavior;
+import net.minecraft.world.entity.vehicle.minecart.OldMinecartBehavior;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -23,7 +26,7 @@ import voltaic.prefab.utilities.math.Color;
 import voltaic.prefab.utilities.math.MathUtils;
 
 public class RenderMinecart extends EntityRenderer<EntityMinecart, RenderMinecart.RenderMinecartState> {
-    private static final ResourceLocation MINECART_LOCATION = Voltaic.vanillarl("textures/entity/minecart.png");
+    private static final Identifier MINECART_LOCATION = Voltaic.vanillarl("textures/entity/minecart.png");
     protected final MinecartModel model;
 
     /**
@@ -76,11 +79,13 @@ public class RenderMinecart extends EntityRenderer<EntityMinecart, RenderMinecar
     }
 
     @Override
-    public void render(RenderMinecartState state, PoseStack stack, MultiBufferSource source, int light) {
+    public void submit(RenderMinecartState state, PoseStack stack, SubmitNodeCollector collector, CameraRenderState camera) {
 	EntityMinecart entity = state.entity;
 	float yaw = state.yaw;
 	float partial = state.partialTick;
-	super.render(state, stack, source, light);
+	int light = state.lightCoords;
+	MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+	super.submit(state, stack, collector, camera);
 	stack.pushPose();
 	long i = entity.getId() * 493286711L;
 	i = i * i * 4392167121L + i * 98761L;
@@ -134,7 +139,7 @@ public class RenderMinecart extends EntityRenderer<EntityMinecart, RenderMinecar
 		    stack.translate(-0.5D, (j - 8) / 16.0F, 0.5D);
 		    stack.mulPose(MathUtils.rotVectorQuaternionDeg(90.0F, MathUtils.YP));
 		    // stack.mulPose(Vector3f.YP.rotationDegrees(90.0F));
-		    renderMinecartContents(entity, partial, blockstate, stack, source, light);
+		    renderMinecartContents(entity, partial, blockstate, stack, buffers, light);
 		    stack.popPose();
 		}
 	    }
@@ -142,8 +147,9 @@ public class RenderMinecart extends EntityRenderer<EntityMinecart, RenderMinecar
 
 	stack.scale(-1.0F, -1.0F, 1.0F);
 	model.setupAnim(state);
-	VertexConsumer vertexconsumer = source.getBuffer(model.renderType(MINECART_LOCATION));
+	VertexConsumer vertexconsumer = buffers.getBuffer(model.renderType(MINECART_LOCATION));
 	model.renderToBuffer(stack, vertexconsumer, light, OverlayTexture.NO_OVERLAY, Color.WHITE.color());
+	buffers.endBatch();
 	stack.popPose();
     }
 

@@ -1,19 +1,18 @@
 package ballistix.client.particle;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
-
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
-import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.client.particle.ParticleResources;
+import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.state.QuadParticleRenderState;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 
-public class ParticleShockwave extends TextureSheetParticle {
+public class ParticleShockwave extends SingleQuadParticle {
     private final SpriteSet sprites;
     private double friction = 0.95;
     private final float startQuadSize;
@@ -21,7 +20,7 @@ public class ParticleShockwave extends TextureSheetParticle {
 
     public ParticleShockwave(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed,
 	    double zSpeed, ParticleOptionsShockwave type, SpriteSet set) {
-	super(level, x, y, z, 0.0, 0.0, 0.0);
+	super(level, x, y, z, 0.0, 0.0, 0.0, set.first());
 	friction = 0.96F;
 	speedUpWhenYMotionIsBlocked = true;
 	sprites = set;
@@ -50,8 +49,9 @@ public class ParticleShockwave extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-	return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    public Layer getLayer() {
+	// 1.21.8 ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT
+	return Layer.TRANSLUCENT;
     }
 
     @Override
@@ -68,15 +68,17 @@ public class ParticleShockwave extends TextureSheetParticle {
     }
 
     @Override
-    public void render(VertexConsumer buffer, Camera renderInfo, float partialTicks) {
+    public void extract(QuadParticleRenderState renderState, Camera renderInfo, float partialTicks) {
+	// 1.21.11 extracts quads to a render state instead of drawing directly, so the old per-frame
+	// render() animation stays here; super.extract() submits the quad using the fields set below.
 	float lifeProgress = Mth.clamp((age + partialTicks) / lifetime, 0f, 1f);
 	quadSize = startQuadSize * (0.65f + lifeProgress * 0.65f);
 	alpha = startAlpha * (1f - lifeProgress) * (1f - lifeProgress);
-	super.render(buffer, renderInfo, partialTicks);
+	super.extract(renderState, renderInfo, partialTicks);
     }
 
     public static class Factory implements ParticleProvider<ParticleOptionsShockwave>,
-	    ParticleEngine.SpriteParticleRegistration<ParticleOptionsShockwave> {
+	    ParticleResources.SpriteParticleRegistration<ParticleOptionsShockwave> {
 
 	private final SpriteSet sprites;
 
@@ -86,7 +88,7 @@ public class ParticleShockwave extends TextureSheetParticle {
 
 	@Override
 	public Particle createParticle(ParticleOptionsShockwave type, ClientLevel level, double x, double y, double z,
-		double xSpeed, double ySpeed, double zSpeed) {
+		double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
 	    return new ParticleShockwave(level, x, y, z, xSpeed, ySpeed, zSpeed, type, sprites);
 	}
 

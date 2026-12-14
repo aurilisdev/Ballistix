@@ -15,7 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -37,7 +37,7 @@ public class ItemLaserDesignator extends ItemElectric {
 
     public static final double USAGE = 150.0;
 
-    public ItemLaserDesignator(ResourceLocation id) {
+    public ItemLaserDesignator(Identifier id) {
 	super((ElectricItemProperties) new ElectricItemProperties().capacity(1666666.66667)
 		.receive(TransferPack.joulesVoltage(1666666.66667 / (120.0 * 20.0), 120))
 		.extract(TransferPack.joulesVoltage(1666666.66667 / (120.0 * 20.0), 120)).stacksTo(1)
@@ -54,7 +54,7 @@ public class ItemLaserDesignator extends ItemElectric {
 		silo = c;
 	    }
 	}
-	if (silo != null && !context.getLevel().isClientSide) {
+	if (silo != null && !context.getLevel().isClientSide()) {
 	    Player player = context.getPlayer();
 	    if (player != null) {
 		player.displayClientMessage(
@@ -70,7 +70,7 @@ public class ItemLaserDesignator extends ItemElectric {
     @Override
     public InteractionResult use(Level worldIn, Player playerIn, InteractionHand handIn) {
 
-	if (worldIn.isClientSide) {
+	if (worldIn.isClientSide()) {
 	    return super.use(worldIn, playerIn, handIn);
 	}
 

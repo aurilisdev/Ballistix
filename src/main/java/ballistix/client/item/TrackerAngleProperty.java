@@ -10,9 +10,10 @@ import ballistix.registers.BallistixDataComponentTypes;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -41,21 +42,25 @@ import net.neoforged.api.distmarker.OnlyIn;
  */
 @OnlyIn(Dist.CLIENT)
 public class TrackerAngleProperty implements RangeSelectItemModelProperty {
-    public static final ResourceLocation ID = Ballistix.rl("tracker_angle");
+    public static final Identifier ID = Ballistix.rl("tracker_angle");
 
     public static final MapCodec<TrackerAngleProperty> MAP_CODEC = MapCodec.unit(new TrackerAngleProperty());
 
     @Override
-    public float get(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity, int seed) {
-	Entity sourceEntity = entity != null ? entity : stack.getEntityRepresentation();
+    public float get(ItemStack stack, @Nullable ClientLevel level, @Nullable ItemOwner owner, int seed) {
+	// 1.21.11: RangeSelectItemModelProperty now passes a single nullable ItemOwner instead of the
+	// old LivingEntity holder. Entity implements ItemOwner, so recover the concrete entity exactly as
+	// before (the getEntityRepresentation fallback is unchanged); a non-entity owner has no angle.
+	ItemOwner source = owner != null ? owner : stack.getEntityRepresentation();
+	Entity sourceEntity = source instanceof Entity entity ? entity : null;
 	ItemTracker.Target target = stack.get(BallistixDataComponentTypes.TRACKER_TARGET);
 	if (sourceEntity == null || target == null) {
 	    return 0F;
 	}
 
 	double angleOfSource = 0.0D;
-	if (entity instanceof Player player && player.isLocalPlayer()) {
-	    angleOfSource = entity.getYRot();
+	if (source instanceof Player player && player.isLocalPlayer()) {
+	    angleOfSource = player.getYRot();
 	} else if (sourceEntity instanceof ItemFrame itemFrameEntity) {
 	    Direction direction = itemFrameEntity.getDirection();
 	    int j = direction.getAxis().isVertical() ? 90 * direction.getAxisDirection().getStep() : 0;
@@ -66,8 +71,8 @@ public class TrackerAngleProperty implements RangeSelectItemModelProperty {
 	    // exactly
 	    // what vanilla folds into getVisualRotationYInDegrees for dropped items.
 	    angleOfSource = item.getVisualRotationYInDegrees();
-	} else if (entity != null) {
-	    angleOfSource = entity.yBodyRot;
+	} else if (sourceEntity instanceof LivingEntity livingEntity) {
+	    angleOfSource = livingEntity.yBodyRot;
 	}
 
 	double rawAngleToTarget = Math.atan2(target.z() - sourceEntity.getZ(), target.x() - sourceEntity.getX())

@@ -29,13 +29,15 @@ import modularforcefields.common.tile.TileFortronFieldProjector;
 import modularforcefields.common.world.FortronFieldData;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ExplosionParticleInfo;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundExplodePacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
@@ -77,7 +79,7 @@ public abstract class Blast {
 	return FakePlayerFactory.get(level, BALLISTIX_PROFILE);
     }
 
-    public static final HashMap<ResourceLocation, IBlast> BLAST_MAP = new HashMap<>();
+    public static final HashMap<Identifier, IBlast> BLAST_MAP = new HashMap<>();
     public static final HashMap<Item, IBlast> ITEM_TO_BLAST_MAP = new HashMap<>();
     public static final HashMap<IBlast, Item> BLAST_TO_GRENADE_MAP = new HashMap<>();
     public static final HashMap<IBlast, Item> BLAST_TO_MINECART_MAP = new HashMap<>();
@@ -162,7 +164,7 @@ public abstract class Blast {
     }
 
     public boolean doExplode(int callCount) {
-	if (world.isClientSide && (shouldRenderCustomClient || isInstantaneous())
+	if (world.isClientSide() && (shouldRenderCustomClient || isInstantaneous())
 		&& this instanceof IHasCustomRender renderer) {
 	    renderer.produceParticles();
 	}
@@ -249,7 +251,7 @@ public abstract class Blast {
 		doPreExplode();
 		doExplode(0);
 		doPostExplode();
-	    } else if (!world.isClientSide) {
+	    } else if (!world.isClientSide()) {
 		EntityBlast entity = new EntityBlast(world, owner);
 		entity.setPos(position.getX() + 0.5, position.getY() + 0.5, position.getZ() + 0.5);
 		entity.setBlastType(getBlastType());
@@ -273,8 +275,8 @@ public abstract class Blast {
      * so the same radius threshold vanilla uses stays here.
      */
     protected static ClientboundExplodePacket explodePacket(Vec3 center, @Nullable Vec3 knockback, float size) {
-	return new ClientboundExplodePacket(center, Optional.ofNullable(knockback),
-		size <= 2.0F ? ParticleTypes.EXPLOSION : ParticleTypes.EXPLOSION_EMITTER, SoundEvents.GENERIC_EXPLODE);
+	return new ClientboundExplodePacket(center, size, 0, Optional.ofNullable(knockback),
+		size <= 2.0F ? ParticleTypes.EXPLOSION : ParticleTypes.EXPLOSION_EMITTER, SoundEvents.GENERIC_EXPLODE, WeightedList.<ExplosionParticleInfo>builder().build());
     }
 
     protected void attackEntities(float size, boolean useRaytrace, Explosion explosion) {

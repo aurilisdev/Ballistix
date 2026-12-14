@@ -1,7 +1,7 @@
 package ballistix.prefab.screen;
 
 import ballistix.Ballistix;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import voltaic.api.screen.ITexture;
 
 public enum RadarTextures implements ITexture {
@@ -13,10 +13,10 @@ public enum RadarTextures implements ITexture {
     private final int textureV;
     private final int imageWidth;
     private final int imageHeight;
-    private final ResourceLocation loc;
+    private final Identifier loc;
 
     private RadarTextures(int textureWidth, int textureHeight, int textureU, int textureV, int imageWidth,
-	    int imageHeight, ResourceLocation loc) {
+	    int imageHeight, Identifier loc) {
 	this.textureWidth = textureWidth;
 	this.textureHeight = textureHeight;
 	this.textureU = textureU;
@@ -27,7 +27,7 @@ public enum RadarTextures implements ITexture {
     }
 
     @Override
-    public ResourceLocation getLocation() {
+    public Identifier getLocation() {
 	return loc;
     }
 

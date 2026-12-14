@@ -67,7 +67,7 @@ public class TileVerticalLaunchSilo extends GenericTile
 	    new SingleProperty<>(getPropertyManager(), PropertyTypes.INTEGER, "frequency", 0)
 		    .onChange((prop, prevFreq) -> {
 			Level level = this.level;
-			if (level == null || level.isClientSide) {
+			if (level == null || level.isClientSide()) {
 			    return;
 			}
 
@@ -158,7 +158,7 @@ public class TileVerticalLaunchSilo extends GenericTile
 
     @Override
     public void onBlockDestroyed(Level level) {
-	if (level.isClientSide) {
+	if (level.isClientSide()) {
 	    return;
 	}
 	SiloRegistry.unregisterSilo(frequency.getValue(), this);
@@ -175,7 +175,7 @@ public class TileVerticalLaunchSilo extends GenericTile
     @Override
     public void onPlace(Level level, BlockState oldState, boolean isMoving) {
 	super.onPlace(level, oldState, isMoving);
-	if (level.isClientSide) {
+	if (level.isClientSide()) {
 	    return;
 	}
 	ChunkPos chunkPos = level.getChunk(worldPosition).getPos();
@@ -258,7 +258,7 @@ public class TileVerticalLaunchSilo extends GenericTile
 	if (level == null)
 	    return;
 
-	if (!level.isClientSide) {
+	if (!level.isClientSide()) {
 	    SiloRegistry.registerSilo(frequency.getValue(), this);
 	}
     }

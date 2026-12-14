@@ -1,5 +1,7 @@
 package ballistix.client.screen;
 
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.Minecraft;
 import ballistix.common.inventory.container.ContainerAirRaidSiren;
 import ballistix.common.tile.TileAirRaidSiren;
 import ballistix.prefab.utils.BallistixTextUtils;
@@ -247,7 +249,7 @@ public class ScreenAirRaidSiren extends GenericScreen<ContainerAirRaidSiren> {
 	    // scroll down
 	    scroll = -0.1;
 	}
-	if (Screen.hasControlDown()) {
+	if (Minecraft.getInstance().hasControlDown()) {
 	    scroll *= 10;
 	}
 	final double finalScroll = scroll;
@@ -287,54 +289,60 @@ public class ScreenAirRaidSiren extends GenericScreen<ContainerAirRaidSiren> {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+	final double mouseX = event.x();
+	final double mouseY = event.y();
 	if (volumeSlider != null && isPointInRegion(volumeSlider.xLocation, volumeSlider.yLocation,
 		mouseX - getGuiWidth(), mouseY - getGuiHeight(), volumeSlider.width, volumeSlider.height)) {
-	    volumeSlider.mouseClicked(mouseX, mouseY, button);
+	    volumeSlider.mouseClicked(event, doubleClick);
 	}
 	if (pitchSlider != null && isPointInRegion(pitchSlider.xLocation, pitchSlider.yLocation, mouseX - getGuiWidth(),
 		mouseY - getGuiHeight(), pitchSlider.width, pitchSlider.height)) {
-	    pitchSlider.mouseClicked(mouseX, mouseY, button);
+	    pitchSlider.mouseClicked(event, doubleClick);
 	}
 	if (rangeSlider != null && isPointInRegion(rangeSlider.xLocation, rangeSlider.yLocation, mouseX - getGuiWidth(),
 		mouseY - getGuiHeight(), rangeSlider.width, rangeSlider.height)) {
-	    rangeSlider.mouseClicked(mouseX, mouseY, button);
+	    rangeSlider.mouseClicked(event, doubleClick);
 	}
-	return super.mouseClicked(mouseX, mouseY, button);
+	return super.mouseClicked(event, doubleClick);
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(MouseButtonEvent event) {
+	final double mouseX = event.x();
+	final double mouseY = event.y();
 	if (volumeSlider != null && isPointInRegion(volumeSlider.xLocation, volumeSlider.yLocation,
 		mouseX - getGuiWidth(), mouseY - getGuiHeight(), volumeSlider.width, volumeSlider.height)) {
-	    volumeSlider.mouseReleased(mouseX, mouseY, button);
+	    volumeSlider.mouseReleased(event);
 	}
 	if (pitchSlider != null && isPointInRegion(pitchSlider.xLocation, pitchSlider.yLocation, mouseX - getGuiWidth(),
 		mouseY - getGuiHeight(), pitchSlider.width, pitchSlider.height)) {
-	    pitchSlider.mouseReleased(mouseX, mouseY, button);
+	    pitchSlider.mouseReleased(event);
 	}
 	if (rangeSlider != null && isPointInRegion(rangeSlider.xLocation, rangeSlider.yLocation, mouseX - getGuiWidth(),
 		mouseY - getGuiHeight(), rangeSlider.width, rangeSlider.height)) {
-	    rangeSlider.mouseReleased(mouseX, mouseY, button);
+	    rangeSlider.mouseReleased(event);
 	}
-	return super.mouseReleased(mouseX, mouseY, button);
+	return super.mouseReleased(event);
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+	final double mouseX = event.x();
+	final double mouseY = event.y();
 	if (isPointInRegion(volumeSlider.xLocation, volumeSlider.yLocation, mouseX - getGuiWidth(),
 		mouseY - getGuiHeight(), volumeSlider.width, volumeSlider.height)) {
-	    return volumeSlider.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+	    return volumeSlider.mouseDragged(event, dragX, dragY);
 	}
 	if (isPointInRegion(pitchSlider.xLocation, pitchSlider.yLocation, mouseX - getGuiWidth(),
 		mouseY - getGuiHeight(), pitchSlider.width, pitchSlider.height)) {
-	    return pitchSlider.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+	    return pitchSlider.mouseDragged(event, dragX, dragY);
 	}
 	if (isPointInRegion(rangeSlider.xLocation, rangeSlider.yLocation, mouseX - getGuiWidth(),
 		mouseY - getGuiHeight(), rangeSlider.width, rangeSlider.height)) {
-	    return rangeSlider.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+	    return rangeSlider.mouseDragged(event, dragX, dragY);
 	}
-	return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+	return super.mouseDragged(event, dragX, dragY);
     }
 
     private static double round(double value, int precision) {

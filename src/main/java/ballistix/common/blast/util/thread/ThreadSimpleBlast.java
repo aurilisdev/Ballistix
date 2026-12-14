@@ -14,7 +14,7 @@ import javax.annotation.Nullable;
 import ballistix.common.block.subtype.SubtypeBlast;
 import ballistix.common.settings.BallistixConfig;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import voltaic.Voltaic;
@@ -28,21 +28,21 @@ public class ThreadSimpleBlast extends ThreadBlast {
 	    .comparingLong(ThreadSimpleBlast::distanceSq).thenComparingInt(BlockPos::getX)
 	    .thenComparingInt(BlockPos::getY).thenComparingInt(BlockPos::getZ);
 
-    private final ResourceLocation id;
+    private final Identifier id;
     private final boolean sortBasedOnDistance;
 
     public double strictnessAtEdges = 1.85;
 
-    private record CacheKey(int radius, ResourceLocation id, boolean sorted, long strictness) {
+    private record CacheKey(int radius, Identifier id, boolean sorted, long strictness) {
     }
 
     public ThreadSimpleBlast(@Nullable Level world, BlockPos position, int range, float energy, @Nullable Entity source,
-	    ResourceLocation id) {
+	    Identifier id) {
 	this(world, position, range, energy, source, id, false);
     }
 
     public ThreadSimpleBlast(@Nullable Level world, BlockPos position, int range, float energy, @Nullable Entity source,
-	    ResourceLocation id, boolean sortBasedOnDistance) {
+	    Identifier id, boolean sortBasedOnDistance) {
 	super(world, position, range, energy, source);
 	setName("Simple blast thread");
 	this.id = id;

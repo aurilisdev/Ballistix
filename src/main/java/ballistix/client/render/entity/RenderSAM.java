@@ -8,7 +8,11 @@ import ballistix.client.BallistixClientRegister;
 import ballistix.common.entity.EntitySAM;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -50,7 +54,7 @@ public class RenderSAM extends EntityRenderer<EntitySAM, RenderSAM.RenderSAMStat
     }
 
     @Override
-    public void render(RenderSAMState state, PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn) {
+    public void submit(RenderSAMState state, PoseStack matrixStackIn, SubmitNodeCollector collector, CameraRenderState camera) {
 	EntitySAM entity = state.entity;
 	float entityYaw = state.entityYaw;
 	float partialTicks = state.partialTick;
@@ -82,9 +86,12 @@ public class RenderSAM extends EntityRenderer<EntitySAM, RenderSAM.RenderSAMStat
 	    matrixStackIn.scale(1f, 1f, 1f);
 
 	}
+	MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+	RenderType samType = RenderTypes.entitySolid(TextureAtlas.LOCATION_BLOCKS);
 	Minecraft.getInstance().getBlockRenderer().getModelRenderer().tesselateWithoutAO(world, List.of(model),
 		Blocks.AIR.defaultBlockState(), entity.blockPosition(), matrixStackIn,
-		bufferIn.getBuffer(RenderType.solid()), false, 0);
+		buffers.getBuffer(samType), false, 0);
+	buffers.endBatch(samType);
 
 	matrixStackIn.popPose();
 

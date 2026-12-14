@@ -37,7 +37,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import voltaic.api.multiblock.subnodebased.TileMultiSubnode;
 import voltaic.api.multiblock.subnodebased.parent.IMultiblockParentBlock;
 import voltaic.api.multiblock.subnodebased.parent.IMultiblockParentTile;
@@ -341,7 +342,7 @@ public class TileLauncherPlatformT1 extends GenericTile implements ILauncherPlat
     }
 
     @Override
-    public @Nullable IItemHandler getSubnodeItemHandlerCapability(TileMultiSubnode subnode, @Nullable Direction side) {
+    public @Nullable ResourceHandler<ItemResource> getSubnodeItemHandlerCapability(TileMultiSubnode subnode, @Nullable Direction side) {
 	return getItemHandlerCapability(side);
     }
 

@@ -1,18 +1,17 @@
 package ballistix.client.particle;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
-
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
-import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.client.particle.ParticleResources;
+import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.client.particle.TextureSheetParticle;
+import net.minecraft.client.renderer.state.QuadParticleRenderState;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 
-public class ParticleBlastSmoke extends TextureSheetParticle {
+public class ParticleBlastSmoke extends SingleQuadParticle {
     private final SpriteSet sprites;
     private final boolean burning;
     private int burningTime;
@@ -53,7 +52,7 @@ public class ParticleBlastSmoke extends TextureSheetParticle {
 
     public ParticleBlastSmoke(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed,
 	    double zSpeed, ParticleOptionsBlastSmoke options, SpriteSet set) {
-	super(level, x, y, z, 0.0, 0.0, 0.0);
+	super(level, x, y, z, 0.0, 0.0, 0.0, set.first());
 	friction = 0.96F;
 	gravity = options.gravity;
 	speedUpWhenYMotionIsBlocked = true;
@@ -92,8 +91,9 @@ public class ParticleBlastSmoke extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-	return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    public Layer getLayer() {
+	// 1.21.8 ParticleRenderType.PARTICLE_SHEET_OPAQUE
+	return Layer.OPAQUE;
     }
 
     @Override
@@ -108,7 +108,9 @@ public class ParticleBlastSmoke extends TextureSheetParticle {
     }
 
     @Override
-    public void render(VertexConsumer buffer, Camera renderInfo, float partialTicks) {
+    public void extract(QuadParticleRenderState renderState, Camera renderInfo, float partialTicks) {
+	// 1.21.11 extracts quads to a render state instead of drawing directly; the per-frame
+	// colour/size animation stays here and super.extract() submits the quad afterwards.
 	float lifeProgress = (age + partialTicks) / lifetime;
 	if (lifeProgress <= 1 && lifeProgress >= 0) {
 	    if (burning) {
@@ -127,11 +129,11 @@ public class ParticleBlastSmoke extends TextureSheetParticle {
 	    quadSize = startQuadSize * Mth.cos((float) (Mth.PI / 2f * Math.pow(1 - lifeProgress - 1, 5)));
 
 	}
-	super.render(buffer, renderInfo, partialTicks);
+	super.extract(renderState, renderInfo, partialTicks);
     }
 
     public static class Factory implements ParticleProvider<ParticleOptionsBlastSmoke>,
-	    ParticleEngine.SpriteParticleRegistration<ParticleOptionsBlastSmoke> {
+	    ParticleResources.SpriteParticleRegistration<ParticleOptionsBlastSmoke> {
 
 	private final SpriteSet sprites;
 
@@ -141,7 +143,7 @@ public class ParticleBlastSmoke extends TextureSheetParticle {
 
 	@Override
 	public Particle createParticle(ParticleOptionsBlastSmoke type, ClientLevel level, double x, double y, double z,
-		double xSpeed, double ySpeed, double zSpeed) {
+		double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
 	    return new ParticleBlastSmoke(level, x, y, z, xSpeed, ySpeed, zSpeed, type, sprites);
 	}
 

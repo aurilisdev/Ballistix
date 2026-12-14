@@ -35,13 +35,12 @@ public class BlastRepulsive extends Blast implements IHasCustomRender {
     public boolean doExplode(int callCount) {
 	super.doExplode(callCount);
 	hasStarted = true;
-	if (!world.isClientSide) {
+	if (!world.isClientSide()) {
 
 	    world.explode(blastEntity, world.damageSources().explosion(blastEntity, owner), null, position.getX() + 0.5,
 		    position.getY() + 0.5, position.getZ() + 0.5,
 		    (float) BallistixConfig.INSTANCE.EXPLOSIVE_REPULSIVE_SIZE.getAsDouble(), false,
-		    ExplosionInteraction.BLOCK, ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER,
-		    SoundEvents.GENERIC_EXPLODE);
+		    ExplosionInteraction.BLOCK);
 	} else {
 	    produceParticles();
 	}

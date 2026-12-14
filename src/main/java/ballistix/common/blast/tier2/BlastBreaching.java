@@ -40,7 +40,7 @@ public class BlastBreaching extends BlastLasting implements IHasCustomRender {
 
     @Override
     public void doPreExplode() {
-	if (!world.isClientSide) {
+	if (!world.isClientSide()) {
 	    thread = new ThreadDynamicRaycastBlast(world, position,
 		    (int) BallistixConfig.INSTANCE.EXPLOSIVE_BREACHING_SIZE.getAsDouble(),
 		    (float) BallistixConfig.INSTANCE.EXPLOSIVE_BREACHING_ENERGY.getAsDouble(), null);
@@ -49,8 +49,7 @@ public class BlastBreaching extends BlastLasting implements IHasCustomRender {
 	    world.explode(blastEntity, world.damageSources().explosion(blastEntity, owner), null, position.getX() + 0.5,
 		    position.getY() + 0.5, position.getZ() + 0.5,
 		    (float) BallistixConfig.INSTANCE.EXPLOSIVE_BREACHING_SIZE.getAsDouble(), false,
-		    ExplosionInteraction.BLOCK, ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER,
-		    SoundEvents.GENERIC_EXPLODE);
+		    ExplosionInteraction.BLOCK);
 	    world.playSound(null, position, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 25, 1);
 	}
     }
@@ -60,7 +59,7 @@ public class BlastBreaching extends BlastLasting implements IHasCustomRender {
 	hasStarted = true;
 	super.doExplode(callCount);
 	ThreadDynamicRaycastBlast thread = this.thread;
-	if (thread == null || world.isClientSide || !thread.isComplete) {
+	if (thread == null || world.isClientSide() || !thread.isComplete) {
 	    return ticksSinceBlastStart > BallistixConfig.INSTANCE.EXPLOSIVE_BREACHING_SIZE.getAsDouble() * 3;
 	}
 	ServerExplosion ex = new ServerExplosion((ServerLevel) world, blastEntity,
@@ -128,7 +127,7 @@ public class BlastBreaching extends BlastLasting implements IHasCustomRender {
 
     @Override
     public boolean isDoneCalculating() {
-	if (world.isClientSide) {
+	if (world.isClientSide()) {
 	    return shouldRenderCustomClient;
 	}
 	return true;

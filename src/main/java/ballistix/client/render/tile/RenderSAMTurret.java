@@ -10,7 +10,7 @@ import ballistix.client.BallistixClientRegister;
 import ballistix.common.tile.turret.antimissile.TileTurretSAM;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.level.Level;
@@ -55,7 +55,7 @@ public class RenderSAMTurret extends AbstractTileRenderer<TileTurretSAM> {
 	// ((tileEntityIn.savedTickRotation + partial)), 0, true));
 	Minecraft.getInstance().getBlockRenderer().getModelRenderer().tesselateBlock(level, List.of(model),
 		tileEntityIn.getBlockState(), tileEntityIn.getBlockPos(), matrixStackIn,
-		bufferIn.getBuffer(RenderType.solid()), false, 0);
+		bufferIn.getBuffer(Sheets.solidBlockSheet()), false, 0);
 
 	matrixStackIn.popPose();
 
@@ -69,7 +69,7 @@ public class RenderSAMTurret extends AbstractTileRenderer<TileTurretSAM> {
 
 	Minecraft.getInstance().getBlockRenderer().getModelRenderer().tesselateBlock(level, List.of(model),
 		tileEntityIn.getBlockState(), tileEntityIn.getBlockPos(), matrixStackIn,
-		bufferIn.getBuffer(RenderType.solid()), false, 0);
+		bufferIn.getBuffer(Sheets.solidBlockSheet()), false, 0);
 
 	matrixStackIn.popPose();
 
@@ -95,7 +95,7 @@ public class RenderSAMTurret extends AbstractTileRenderer<TileTurretSAM> {
 	model = BallistixClientRegister.standaloneModel(BallistixClientRegister.MODEL_AAMISSILE);
 	Minecraft.getInstance().getBlockRenderer().getModelRenderer().tesselateBlock(level, List.of(model),
 		tileEntityIn.getBlockState(), tileEntityIn.getBlockPos(), matrixStackIn,
-		bufferIn.getBuffer(RenderType.solid()), false, 0);
+		bufferIn.getBuffer(Sheets.solidBlockSheet()), false, 0);
 
 	matrixStackIn.popPose();
 

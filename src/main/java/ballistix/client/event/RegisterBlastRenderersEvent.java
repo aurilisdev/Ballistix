@@ -7,14 +7,14 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import ballistix.api.blast.IBlast;
 import ballistix.client.render.entity.RenderBlast;
 import ballistix.common.entity.EntityBlast;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.Event;
 import net.neoforged.fml.event.IModBusEvent;
 
 public class RegisterBlastRenderersEvent extends Event implements IModBusEvent {
 
-    private final HashMap<ResourceLocation, BlastRenderer> renderers = new HashMap<>();
+    private final HashMap<Identifier, BlastRenderer> renderers = new HashMap<>();
 
     public void register(IBlast blast, BlastRenderer renderer) {
 	renderers.put(blast.id(), renderer);
@@ -28,7 +28,7 @@ public class RegisterBlastRenderersEvent extends Event implements IModBusEvent {
     public static interface BlastRenderer {
 
 	void render(EntityBlast entityIn, float entityYaw, float partialTicks, PoseStack matrixStack,
-		MultiBufferSource bufferIn, int packedLightIn);
+		SubmitNodeCollector collector, int packedLightIn);
     }
 
 }

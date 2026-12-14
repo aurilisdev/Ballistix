@@ -24,7 +24,7 @@ public class BlastIncendiary extends Blast implements IHasCustomRender {
 
     @Override
     public void doPreExplode() {
-	if (!world.isClientSide) {
+	if (!world.isClientSide()) {
 	    world.playSound(null, position, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 25, 1);
 	}
     }
@@ -33,7 +33,7 @@ public class BlastIncendiary extends Blast implements IHasCustomRender {
     public boolean doExplode(int callCount) {
 	super.doExplode(callCount);
 	hasStarted = true;
-	if (world.isClientSide) {
+	if (world.isClientSide()) {
 	    produceParticles();
 	    return true;
 	}

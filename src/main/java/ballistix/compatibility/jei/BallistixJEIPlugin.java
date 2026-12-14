@@ -5,15 +5,15 @@ import ballistix.compatibility.jei.util.psuedorecipes.BallistixPsuedoRecipes;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.registration.IRecipeRegistration;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @JeiPlugin
 public class BallistixJEIPlugin implements IModPlugin {
 
-    public static final ResourceLocation ID = Ballistix.rl("jei");
+    public static final Identifier ID = Ballistix.rl("jei");
 
     @Override
-    public ResourceLocation getPluginUid() {
+    public Identifier getPluginUid() {
 	return ID;
     }
 

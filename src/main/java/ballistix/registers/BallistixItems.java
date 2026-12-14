@@ -23,7 +23,7 @@ import ballistix.common.item.ItemTracker;
 import ballistix.common.settings.BallistixConfig;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
@@ -48,7 +48,7 @@ public class BallistixItems {
      * Function overload. Block items are exempt - Volt's BlockItemVoltaic derives
      * the item id from its block key.
      */
-    private static Item.Properties itemProps(ResourceLocation id) {
+    private static Item.Properties itemProps(Identifier id) {
 	return new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id));
     }
 

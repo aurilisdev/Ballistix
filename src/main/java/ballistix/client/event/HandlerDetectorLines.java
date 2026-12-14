@@ -13,10 +13,12 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.ARGB;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import voltaic.client.event.AbstractLevelStageHandler;
@@ -45,18 +47,18 @@ public class HandlerDetectorLines extends AbstractLevelStageHandler {
 	    Matrix4f matrix4f, Minecraft minecraft, int i, DeltaTracker deltaTracker) {
 
 	MultiBufferSource.BufferSource buffer = minecraft.renderBuffers().bufferSource();
-	VertexConsumer builder = buffer.getBuffer(RenderType.LINES);
-	Vec3 camPos = camera.getPosition();
+	VertexConsumer builder = buffer.getBuffer(RenderTypes.LINES);
+	Vec3 camPos = camera.position();
 
 	poseStack.pushPose();
 	poseStack.translate(-camPos.x, -camPos.y, -camPos.z);
 
 	for (Map.Entry<BlockPos, AABB> en : outlines.entrySet()) {
 	    AABB box = en.getValue().deflate(0.001);
-	    ShapeRenderer.renderLineBox(poseStack, builder, box, 1.0F, 1.0F, 1.0F, 1.0F);
+	    ShapeRenderer.renderShape(poseStack, builder, Block.box(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ), 0.0, 0.0, 0.0, ARGB.colorFromFloat(1.0F, 1.0F, 1.0F, 1.0F), 1.0F);
 	}
 
-	buffer.endBatch(RenderType.LINES);
+	buffer.endBatch(RenderTypes.LINES);
 	poseStack.popPose();
 
     }

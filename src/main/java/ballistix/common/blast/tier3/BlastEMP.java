@@ -26,6 +26,8 @@ import net.minecraft.world.phys.AABB;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import voltaic.api.electricity.ICapabilityElectrodynamic;
 import voltaic.api.item.IItemElectric;
@@ -39,7 +41,7 @@ public class BlastEMP extends Blast implements IHasCustomRender {
 
     @Override
     public void doPreExplode() {
-	if (!world.isClientSide) {
+	if (!world.isClientSide()) {
 	    thread = new ThreadSimpleBlast(world, position,
 		    (int) BallistixConfig.INSTANCE.EXPLOSIVE_EMP_RADIUS.getAsDouble(), Integer.MAX_VALUE, null,
 		    getBlastType().id());
@@ -62,7 +64,7 @@ public class BlastEMP extends Blast implements IHasCustomRender {
     @Override
     public boolean doExplode(int callCount) {
 	super.doExplode(callCount);
-	if (world.isClientSide) {
+	if (world.isClientSide()) {
 	    return false;
 	}
 	if (thread == null) {
@@ -97,7 +99,7 @@ public class BlastEMP extends Blast implements IHasCustomRender {
 		    if (electro != null) {
 			electro.setJoulesStored(0);
 		    } else {
-			IEnergyStorage fe = world.getCapability(Capabilities.EnergyStorage.BLOCK, p,
+			EnergyHandler fe = world.getCapability(Capabilities.Energy.BLOCK, p,
 				world.getBlockState(p), entity, dir);
 
 			drainEnergy(fe);
@@ -122,7 +124,7 @@ public class BlastEMP extends Blast implements IHasCustomRender {
 		    continue;
 		}
 
-		IEnergyStorage entityFE = entity.getCapability(Capabilities.EnergyStorage.ENTITY, null);
+		EnergyHandler entityFE = entity.getCapability(Capabilities.Energy.ENTITY, null);
 
 		if (entityFE != null)
 		    drainEnergy(entityFE);
@@ -137,7 +139,7 @@ public class BlastEMP extends Blast implements IHasCustomRender {
 			    continue;
 			}
 
-			IEnergyStorage itemFE = stack.getCapability(Capabilities.EnergyStorage.ITEM);
+			EnergyHandler itemFE = ItemAccess.forStack(stack).getCapability(Capabilities.Energy.ITEM);
 
 			drainEnergy(itemFE);
 
@@ -159,7 +161,11 @@ public class BlastEMP extends Blast implements IHasCustomRender {
 	return false;
     }
 
-    private static void drainEnergy(IEnergyStorage storage) {
+    private static void drainEnergy(EnergyHandler energy) {
+	if (energy == null) {
+		return;
+	}
+	IEnergyStorage storage = IEnergyStorage.of(energy);
 	if (!storage.canExtract()) {
 	    return;
 	}

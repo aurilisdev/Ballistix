@@ -35,7 +35,7 @@ public class BlastChemical extends Blast {
 
     @Override
     public void doPreExplode() {
-	if (!world.isClientSide) {
+	if (!world.isClientSide()) {
 	    world.playSound(null, position, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 25, 1);
 	}
     }
@@ -44,7 +44,7 @@ public class BlastChemical extends Blast {
     public boolean doExplode(int callCount) {
 	hasStarted = true;
 	int radius = (int) BallistixConfig.INSTANCE.EXPLOSIVE_CHEMICAL_SIZE.getAsDouble();
-	if (world.isClientSide && callCount % 3 == 0) {
+	if (world.isClientSide() && callCount % 3 == 0) {
 	    for (int x = -radius; x <= radius; x++) {
 		for (int y = -radius; y <= radius; y++) {
 		    for (int z = -radius; z <= radius; z++) {
@@ -63,7 +63,7 @@ public class BlastChemical extends Blast {
 		}
 	    }
 	}
-	if (!world.isClientSide) {
+	if (!world.isClientSide()) {
 
 	    float x = position.getX();
 	    float y = position.getY();

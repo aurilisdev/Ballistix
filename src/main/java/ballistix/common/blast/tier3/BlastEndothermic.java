@@ -44,7 +44,7 @@ public class BlastEndothermic extends BlastLasting implements IHasCustomRender {
 
     @Override
     public void doPreExplode() {
-	if (!world.isClientSide) {
+	if (!world.isClientSide()) {
 	    thread = new ThreadSimpleBlast(world, position,
 		    (int) BallistixConfig.INSTANCE.EXPLOSIVE_ENDOTHERMIC_RADIUS.getAsDouble(), Integer.MAX_VALUE, null,
 		    getBlastType().id(), true);
@@ -58,9 +58,9 @@ public class BlastEndothermic extends BlastLasting implements IHasCustomRender {
 	hasStarted = true;
 	super.doExplode(callCount);
 	if (thread == null) {
-	    return !world.isClientSide;
+	    return !world.isClientSide();
 	}
-	if (world.isClientSide || !thread.isComplete || ticksSinceBlastStart < 20) {
+	if (world.isClientSide() || !thread.isComplete || ticksSinceBlastStart < 20) {
 	    return false;
 	}
 	if (pertick == -1) {
@@ -167,7 +167,7 @@ public class BlastEndothermic extends BlastLasting implements IHasCustomRender {
 
     @Override
     public boolean isDoneCalculating() {
-	if (world.isClientSide) {
+	if (world.isClientSide()) {
 	    return shouldRenderCustomClient;
 	}
 	return thread == null || thread.isComplete;

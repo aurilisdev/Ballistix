@@ -16,7 +16,7 @@ import ballistix.common.tags.BallistixTags;
 import ballistix.registers.BallistixItems;
 import ballistix.registers.UnifiedBallistixRegister;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.IEventBus;
@@ -50,7 +50,7 @@ public final class Ballistix {
     public Ballistix(IEventBus bus, ModContainer container) {
 	BallistixConfig.INSTANCE = new BallistixConfig();
 	container.registerConfig(ModConfig.Type.COMMON, BallistixConfig.INSTANCE.SPEC);
-	if (FMLEnvironment.dist == Dist.CLIENT) {
+	if (FMLEnvironment.getDist() == Dist.CLIENT) {
 	    container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
 	}
 	BallistixVoxelShapes.init();
@@ -131,8 +131,8 @@ public final class Ballistix {
 	}
     }
 
-    public static final ResourceLocation rl(String path) {
-	return ResourceLocation.fromNamespaceAndPath(Ballistix.ID, path);
+    public static final Identifier rl(String path) {
+	return Identifier.fromNamespaceAndPath(Ballistix.ID, path);
     }
 
 }

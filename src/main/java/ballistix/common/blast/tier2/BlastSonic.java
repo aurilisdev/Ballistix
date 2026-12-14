@@ -38,7 +38,7 @@ public class BlastSonic extends BlastLasting {
 
     @Override
     public void doPreExplode() {
-	if (!world.isClientSide) {
+	if (!world.isClientSide()) {
 	    thread = new ThreadSimpleBlast(world, position,
 		    (int) BallistixConfig.INSTANCE.EXPLOSIVE_SONIC_RADIUS.getAsDouble(), Integer.MAX_VALUE, null,
 		    getBlastType().id(), true);
@@ -53,9 +53,9 @@ public class BlastSonic extends BlastLasting {
 	super.doExplode(callCount);
 	ThreadSimpleBlast thread = this.thread;
 	if (thread == null) {
-	    return !world.isClientSide;
+	    return !world.isClientSide();
 	}
-	if (world.isClientSide || !thread.isComplete) {
+	if (world.isClientSide() || !thread.isComplete) {
 	    return false;
 	}
 	if (pertick == -1) {
@@ -155,7 +155,7 @@ public class BlastSonic extends BlastLasting {
 
     @Override
     public boolean isDoneCalculating() {
-	if (world.isClientSide) {
+	if (world.isClientSide()) {
 	    return shouldRenderCustomClient;
 	}
 	ThreadSimpleBlast thread = this.thread;

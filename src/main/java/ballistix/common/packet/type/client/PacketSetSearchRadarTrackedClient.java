@@ -9,14 +9,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public class PacketSetSearchRadarTrackedClient implements CustomPacketPayload {
 
-    public static final ResourceLocation PACKET_SETSEARCHRADARTRACKEDCLIENT_PACKETID = NetworkHandler
+    public static final Identifier PACKET_SETSEARCHRADARTRACKEDCLIENT_PACKETID = NetworkHandler
 	    .id("packetsetsearchradartrackedclient");
     public static final Type<PacketSetSearchRadarTrackedClient> TYPE = new Type<>(
 	    PACKET_SETSEARCHRADARTRACKEDCLIENT_PACKETID);

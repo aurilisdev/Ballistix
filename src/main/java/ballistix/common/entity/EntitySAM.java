@@ -207,15 +207,15 @@ public class EntitySAM extends Entity {
 	if (player.isSecondaryUseActive()) {
 	    return InteractionResult.PASS;
 	}
-	if (!level().isClientSide) {
-	    return player.startRiding(this, true) ? InteractionResult.CONSUME : InteractionResult.PASS;
+	if (!level().isClientSide()) {
+	    return player.startRiding(this, true, true) ? InteractionResult.CONSUME : InteractionResult.PASS;
 	}
 	return InteractionResult.SUCCESS;
     }
 
     @Override
     public void remove(RemovalReason reason) {
-	if (!level().isClientSide) {
+	if (!level().isClientSide()) {
 	    if (id != null) {
 		VirtualProjectile.VirtualSAM missile = MissileManager.getSAM(level().dimension(), id);
 		if (missile != null)

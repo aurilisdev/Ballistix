@@ -118,8 +118,8 @@ configurations {
 }
 
 dependencies {
-    implementation "voltaic:Voltaic:1.21.8-1.2.4"
-    implementation "electrodynamics:Electrodynamics:1.21.8-1.1.1"
+    implementation "voltaic:Voltaic:1.21.11-1.2.4"
+    implementation "electrodynamics:Electrodynamics:1.21.11-1.1.1"
     // Nuclear Science and Modular Forcefields are hard compile+runtime deps here
     // (BlastAntimatter/BlastDarkmatter/Blast read FortronFieldData, Blast reads MFFSConfig and
     // DynamicRay checks ModularForcefieldsBlocks, and the NS compat package touches
@@ -127,9 +127,10 @@ dependencies {
     // the stale 1.21.4 jars still compile (Ballistix only touches a few members) but crash at
     // mod construction with NoClassDefFoundError ModelEvent$RegisterAdditional on NeoForge 21.5.
     // For the 1.21.8 port both were re-published to mavenLocal under their canonical coordinates
-    // (nuclearscience:Nuclear-Science, modularforcefields:Modular-Forcefields) after their own ports.
-    implementation "nuclearscience:Nuclear-Science:1.21.8-0.10.0"
-    implementation "modularforcefields:Modular-Forcefields:1.21.8-0.6.1"
+    // (nuclearscience:Nuclear-Science, modularforcefields:Modular-Forcefields) after their own ports;
+    // the 1.21.11 pins below follow the same pattern, published from their own 1.21.11 ports.
+    implementation "nuclearscience:Nuclear-Science:1.21.11-0.10.0"
+    implementation "modularforcefields:Modular-Forcefields:1.21.11-0.6.1"
 
     compileOnly group: 'com.griefdefender', name: 'api', version: '2.1.1-SNAPSHOT'
 
@@ -174,9 +175,10 @@ tasks.withType(ProcessResources).configureEach {
     }
 }
 
-artifacts {
-    archives sourcesJar
-    archives deobfJar
+// Gradle 9 deprecated the archives configuration for artifact declaration; wire the
+// extra jars as direct dependencies of assemble instead (same build-graph effect).
+tasks.named('assemble') {
+    dependsOn sourcesJar, deobfJar
 }
 
 publishing {
@@ -187,7 +189,7 @@ publishing {
     }
     repositories {
         maven {
-            url "file://${project.projectDir}/repo"
+            url = "file://${project.projectDir}/repo"
         }
     }
 }

@@ -15,7 +15,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -33,7 +33,7 @@ public class EntityExplosive extends Entity implements IDefusable, TraceableEnti
 	    EntityDataSerializers.INT);
     private static final EntityDataAccessor<String> TYPE = SynchedEntityData.defineId(EntityExplosive.class,
 	    EntityDataSerializers.STRING);
-    public ResourceLocation blastId = null;
+    public Identifier blastId = null;
     public int fuse = 80;
     @Nullable
     private UUID ownerUUID;
@@ -115,7 +115,7 @@ public class EntityExplosive extends Entity implements IDefusable, TraceableEnti
 
     @Override
     public void tick() {
-	if (!level().isClientSide) {
+	if (!level().isClientSide()) {
 	    if (blastId != null) {
 		entityData.set(TYPE, blastId.toString());
 	    }
@@ -123,7 +123,7 @@ public class EntityExplosive extends Entity implements IDefusable, TraceableEnti
 	} else {
 	    String str = entityData.get(TYPE);
 	    if (!str.isEmpty()) {
-		blastId = ResourceLocation.parse(str);
+		blastId = Identifier.parse(str);
 	    }
 	    fuse = entityData.get(FUSE);
 	}
@@ -137,7 +137,7 @@ public class EntityExplosive extends Entity implements IDefusable, TraceableEnti
 	    this.setDeltaMovement(getDeltaMovement().multiply(0.7D, -0.5D, 0.7D));
 	}
 
-	if (!level().isClientSide && blastId != null && Blast.BLAST_MAP.get(blastId) == SubtypeBlast.largeantimatter) {
+	if (!level().isClientSide() && blastId != null && Blast.BLAST_MAP.get(blastId) == SubtypeBlast.largeantimatter) {
 
 	    for (EntityBlast entity : level().getEntitiesOfClass(EntityBlast.class,
 		    getBoundingBox().inflate(getDeltaMovement().length()))) {
@@ -171,7 +171,7 @@ public class EntityExplosive extends Entity implements IDefusable, TraceableEnti
 	    }
 	} else {
 	    updateInWaterStateAndDoFluidPushing();
-	    if (level().isClientSide) {
+	    if (level().isClientSide()) {
 		level().addParticle(ParticleTypes.LAVA, getX(), getY() + 0.5D, getZ(), 0.0D, 0.0D, 0.0D);
 	    }
 	}
@@ -188,7 +188,7 @@ public class EntityExplosive extends Entity implements IDefusable, TraceableEnti
 	    // before the upgrade still resolve.
 	    output.putIntArray("Owner", UUIDUtil.uuidToIntArray(pOwnerUUID));
 	}
-	output.storeNullable("type", ResourceLocation.CODEC, blastId);
+	output.storeNullable("type", Identifier.CODEC, blastId);
     }
 
     @Override
@@ -199,7 +199,7 @@ public class EntityExplosive extends Entity implements IDefusable, TraceableEnti
 	    ownerUUID = UUIDUtil.uuidFromIntArray(owner);
 	    cachedOwner = null;
 	}
-	blastId = input.read("type", ResourceLocation.CODEC).orElse(blastId);
+	blastId = input.read("type", Identifier.CODEC).orElse(blastId);
     }
 
     // 1.21.4: Entity.hurtServer became abstract (Entity.hurt is now final), so

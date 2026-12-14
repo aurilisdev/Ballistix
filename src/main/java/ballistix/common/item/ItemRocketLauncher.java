@@ -15,7 +15,7 @@ import ballistix.registers.BallistixSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -35,7 +35,7 @@ import voltaic.registers.VoltaicDataComponentTypes;
 public class ItemRocketLauncher extends ItemVoltaic {
     public static final float ROCKET_LAUNCHER_SPEED = 2.5F;
 
-    public ItemRocketLauncher(ResourceLocation id) {
+    public ItemRocketLauncher(Identifier id) {
 	super(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1),
 		BallistixCreativeTabs.MAIN);
     }
@@ -73,7 +73,7 @@ public class ItemRocketLauncher extends ItemVoltaic {
 
     @Override
     public boolean releaseUsing(ItemStack usingStack, Level world, LivingEntity entityLiving, int timeLeft) {
-	if (world.isClientSide || !(entityLiving instanceof Player player)
+	if (world.isClientSide() || !(entityLiving instanceof Player player)
 		|| usingStack.getOrDefault(VoltaicDataComponentTypes.TIMER, 0) > 0) {
 	    return false;
 	}

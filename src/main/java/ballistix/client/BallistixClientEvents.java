@@ -3,20 +3,27 @@ package ballistix.client;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+
 import ballistix.api.silo.ILauncherControlPanel;
 import ballistix.client.event.HandlerDetectorLines;
 import ballistix.common.item.ItemLaserDesignator;
 import ballistix.common.item.ItemRadarGun;
 import ballistix.prefab.utils.BallistixTextUtils;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import voltaic.client.event.AbstractLevelStageHandler;
 import voltaic.prefab.utilities.math.MathUtils;
 import voltaic.prefab.utilities.object.Location;
@@ -40,6 +47,25 @@ public class BallistixClientEvents {
      */
     @SubscribeEvent
     public static void handleRenderAfterTripwireBlocks(RenderLevelStageEvent.AfterTripwireBlocks event) {
+	// MC 1.21.11 removed getCamera/getFrustum/getRenderTick/getPartialTick from
+	// RenderLevelStageEvent; only getLevelRenderer/getLevelRenderState/getPoseStack/
+	// getModelViewMatrix/getRenderableSections remain. Rebuild the culling inputs the
+	// way vanilla GameRenderer#renderLevel does, widening FOV to options*1.5 (the max
+	// fov-modifier clamp) so on-screen geometry is never wrongly culled. The render tick
+	// reads world game time from the level render state and the delta tracker the frame
+	// tracker; no current handler consumes either. Mirrors ElectrodynamicsClientEvents.
+	PoseStack poseStack = event.getPoseStack();
+	if (poseStack == null) {
+		return;
+	}
+	Minecraft minecraft = Minecraft.getInstance();
+	Camera camera = minecraft.gameRenderer.getMainCamera();
+	Frustum frustum = new Frustum(new Matrix4f().rotation(camera.rotation().conjugate(new Quaternionf())),
+		minecraft.gameRenderer.getProjectionMatrix(
+			Math.max(minecraft.options.fov().get().floatValue() * 1.5F, 90.0F)));
+	Vec3 cameraPosition = camera.position();
+	frustum.prepare(cameraPosition.x, cameraPosition.y, cameraPosition.z);
+	int renderTick = (int) event.getLevelRenderState().gameTime;
 	LEVEL_STAGE_RENDER_HANDLERS.forEach(handler -> {
 	    if (handler.shouldRender()) {
 		// TODO(1.21.8-open-question): RenderLevelStageEvent.getProjectionMatrix() was
@@ -50,9 +76,9 @@ public class BallistixClientEvents {
 		// to preserve behaviour, but
 		// visual parity is unverified (a fresh world has no detector lines to exercise
 		// it).
-		handler.render(event.getCamera(), event.getFrustum(), event.getLevelRenderer(), event.getPoseStack(),
-			event.getModelViewMatrix(), Minecraft.getInstance(), event.getRenderTick(),
-			event.getPartialTick());
+		handler.render(camera, frustum, event.getLevelRenderer(), poseStack,
+			event.getModelViewMatrix(), minecraft, renderTick,
+			minecraft.getDeltaTracker());
 	    }
 	});
     }

@@ -119,7 +119,7 @@ public class EntityBallistixFallingBlock extends ThrowableProjectile implements 
 	    BlockState state = level().getBlockState(result.getBlockPos());
 
 	    if (!state.isAir() && !state.liquid()) {
-		if (!level().isClientSide && !state.is(Blocks.ANVIL)) {
+		if (!level().isClientSide() && !state.is(Blocks.ANVIL)) {
 		    if (Blast.canPlaceBlockState(level(), blockState, blockPosition(), state, getOwner())) {
 			level().setBlockAndUpdate(blockPosition(), blockState);
 		    }

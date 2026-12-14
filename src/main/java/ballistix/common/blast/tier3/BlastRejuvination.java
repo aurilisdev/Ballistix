@@ -16,10 +16,9 @@ import com.google.common.util.concurrent.Futures;
 import ballistix.api.blast.IBlast;
 import ballistix.common.blast.util.Blast;
 import ballistix.common.block.subtype.SubtypeBlast;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.progress.LoggerChunkProgressListener;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.thread.BlockableEventLoop;
@@ -42,7 +41,7 @@ public class BlastRejuvination extends Blast {
 
     @Override
     public void doPreExplode() {
-	if (!world.isClientSide) {
+	if (!world.isClientSide()) {
 	    world.playSound(null, position, SoundEvents.WITHER_SPAWN, SoundSource.BLOCKS, 25, 1);
 	}
     }
@@ -56,7 +55,7 @@ public class BlastRejuvination extends Blast {
     public boolean doExplode(int callCount) {
 	super.doExplode(callCount);
 
-	if (world.isClientSide) {
+	if (world.isClientSide()) {
 	    return true;
 	}
 
@@ -93,8 +92,6 @@ public class BlastRejuvination extends Blast {
 			    //
 			    new LevelStem(currentWorld.dimensionTypeRegistration(),
 				    currentWorld.getChunkSource().getGenerator()),
-			    //
-			    LoggerChunkProgressListener.create(32),
 			    //
 			    currentWorld.isDebug(),
 			    //

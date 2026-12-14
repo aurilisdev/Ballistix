@@ -20,7 +20,7 @@ import ballistix.common.settings.BallistixConfig;
 import ballistix.registers.BallistixSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -603,7 +603,7 @@ public class VirtualMissile {
 		//
 		Codec.INT.fieldOf("missiletype").forGetter(instance0 -> instance0.missileType),
 		//
-		ResourceLocation.CODEC.fieldOf("blastid").forGetter(instance0 -> instance0.blastId),
+		Identifier.CODEC.fieldOf("blastid").forGetter(instance0 -> instance0.blastId),
 		//
 		Codec.INT.fieldOf("frequency").forGetter(instance0 -> instance0.frequency),
 		//
@@ -613,12 +613,12 @@ public class VirtualMissile {
 	).apply(instance, MissilePayloadData::new));
 
 	public final int missileType;
-	public final ResourceLocation blastId;
+	public final Identifier blastId;
 	public final int frequency;
 	private final int flightPath;
 	public boolean hasIgnighted;
 
-	public MissilePayloadData(int missileType, ResourceLocation blastId, int frequency, int flightPath,
+	public MissilePayloadData(int missileType, Identifier blastId, int frequency, int flightPath,
 		boolean hasIgnighted) {
 	    this.missileType = missileType;
 	    this.blastId = blastId;

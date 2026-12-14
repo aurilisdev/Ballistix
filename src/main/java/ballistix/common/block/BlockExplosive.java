@@ -8,7 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -41,7 +41,7 @@ public class BlockExplosive extends Block {
 
     public final IBlast explosive;
 
-    public BlockExplosive(IBlast explosive, ResourceLocation id) {
+    public BlockExplosive(IBlast explosive, Identifier id) {
 	super(Properties.ofFullCopy(Blocks.TNT).setId(ResourceKey.create(Registries.BLOCK, id)).instabreak()
 		.sound(SoundType.GRASS).noOcclusion().isRedstoneConductor((a, b, c) -> false));
 	this.explosive = explosive;
@@ -78,8 +78,8 @@ public class BlockExplosive extends Block {
 
     @Override
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity ent,
-	    InsideBlockEffectApplier effectApplier) {
-	super.entityInside(state, level, pos, ent, effectApplier);
+	    InsideBlockEffectApplier effectApplier, boolean intersects) {
+	super.entityInside(state, level, pos, ent, effectApplier, intersects);
 	explosive.onEntityInside(state, level, pos, ent);
     }
 
@@ -95,7 +95,7 @@ public class BlockExplosive extends Block {
 
     @Override
     public void wasExploded(ServerLevel worldIn, BlockPos pos, Explosion explosionIn) {
-	if (!worldIn.isClientSide) {
+	if (!worldIn.isClientSide()) {
 	    Entity owner = explosionIn.getIndirectSourceEntity();
 	    if (owner == null) {
 		owner = explosionIn.getDirectSourceEntity();
@@ -108,7 +108,7 @@ public class BlockExplosive extends Block {
     }
 
     public static void explode(Level worldIn, BlockPos pos, IBlast explosive, @Nullable Entity owner) {
-	if (!worldIn.isClientSide) {
+	if (!worldIn.isClientSide()) {
 	    EntityExplosive explosiveEntity = new EntityExplosive(worldIn, pos.getX() + 0.5D, pos.getY(),
 		    pos.getZ() + 0.5D, owner);
 	    explosiveEntity.setBlastType(explosive);
@@ -136,12 +136,12 @@ public class BlockExplosive extends Block {
 		itemstack.shrink(1);
 	    }
 	}
-	return (level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.CONSUME);
+	return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME);
     }
 
     @Override
     public void onProjectileHit(Level worldIn, BlockState state, BlockHitResult hit, Projectile projectile) {
-	if (!worldIn.isClientSide) {
+	if (!worldIn.isClientSide()) {
 	    Entity entity = projectile.getOwner();
 	    if (projectile.isOnFire()) {
 		BlockPos blockpos = hit.getBlockPos();

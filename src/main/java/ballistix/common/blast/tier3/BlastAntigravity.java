@@ -32,7 +32,7 @@ public class BlastAntigravity extends BlastLasting {
 
     @Override
     public void doPreExplode() {
-	if (!world.isClientSide) {
+	if (!world.isClientSide()) {
 	    world.playSound(null, position, SoundEvents.END_PORTAL_SPAWN, SoundSource.BLOCKS, 25, 1);
 	}
     }
@@ -41,7 +41,7 @@ public class BlastAntigravity extends BlastLasting {
     public boolean doExplode(int callCount) {
 	super.doExplode(callCount);
 
-	if (world.isClientSide) {
+	if (world.isClientSide()) {
 	    return false;
 	}
 

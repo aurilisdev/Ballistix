@@ -14,7 +14,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -25,8 +25,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.TraceableEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.entity.vehicle.AbstractMinecart;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -44,7 +44,7 @@ public class EntityMinecart extends AbstractMinecart implements IDefusable, Trac
 	    EntityDataSerializers.INT);
     private static final EntityDataAccessor<String> TYPE = SynchedEntityData.defineId(EntityMinecart.class,
 	    EntityDataSerializers.STRING);
-    private ResourceLocation blastId = null;
+    private Identifier blastId = null;
     private int fuse = -1;
     private boolean exploded;
     @Nullable
@@ -113,7 +113,7 @@ public class EntityMinecart extends AbstractMinecart implements IDefusable, Trac
 
     @Override
     public void tick() {
-	if (!level().isClientSide) {
+	if (!level().isClientSide()) {
 	    if (blastId != null) {
 		entityData.set(TYPE, blastId.toString());
 	    }
@@ -121,7 +121,7 @@ public class EntityMinecart extends AbstractMinecart implements IDefusable, Trac
 	} else {
 	    String str = entityData.get(TYPE);
 	    if (!str.isEmpty()) {
-		blastId = ResourceLocation.parse(str);
+		blastId = Identifier.parse(str);
 	    }
 	    fuse = entityData.get(FUSE);
 	}
@@ -178,7 +178,7 @@ public class EntityMinecart extends AbstractMinecart implements IDefusable, Trac
     }
 
     protected void explode(double val) {
-	if (!level().isClientSide) {
+	if (!level().isClientSide()) {
 	    exploded = true;
 	    remove(RemovalReason.DISCARDED);
 	    if (blastId != null) {
@@ -218,7 +218,7 @@ public class EntityMinecart extends AbstractMinecart implements IDefusable, Trac
     }
 
     @Override
-    public void activateMinecart(int par1, int par2, int par3, boolean toggle) {
+    public void activateMinecart(ServerLevel level, int par1, int par2, int par3, boolean toggle) {
 	if (toggle && fuse < 0) {
 	    primeFuse();
 	}
@@ -235,7 +235,7 @@ public class EntityMinecart extends AbstractMinecart implements IDefusable, Trac
 
     public void primeFuse() {
 	fuse = 80;
-	if (!level().isClientSide) {
+	if (!level().isClientSide()) {
 	    level().broadcastEntityEvent(this, (byte) 10);
 	    if (!isSilent()) {
 		level().playSound((Player) null, this.getX(), this.getY(), this.getZ(), SoundEvents.TNT_PRIMED,
@@ -276,7 +276,7 @@ public class EntityMinecart extends AbstractMinecart implements IDefusable, Trac
 	    // before the upgrade still resolve.
 	    output.putIntArray("Owner", UUIDUtil.uuidToIntArray(ownerUUID));
 	}
-	output.storeNullable("type", ResourceLocation.CODEC, blastId);
+	output.storeNullable("type", Identifier.CODEC, blastId);
     }
 
     @Override
@@ -288,6 +288,6 @@ public class EntityMinecart extends AbstractMinecart implements IDefusable, Trac
 	    ownerUUID = UUIDUtil.uuidFromIntArray(owner);
 	    cachedOwner = null;
 	}
-	blastId = input.read("type", ResourceLocation.CODEC).orElse(blastId);
+	blastId = input.read("type", Identifier.CODEC).orElse(blastId);
     }
 }

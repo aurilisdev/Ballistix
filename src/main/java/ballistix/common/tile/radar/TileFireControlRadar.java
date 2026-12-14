@@ -328,7 +328,7 @@ public class TileFireControlRadar extends GenericTile {
     public void onBlockDestroyed(Level level) {
 	super.onBlockDestroyed(level);
 
-	if (!level.isClientSide) {
+	if (!level.isClientSide()) {
 	    TileESMTower.removeFireControlRadar(this);
 	    ChunkPos pos = level.getChunk(getBlockPos()).getPos();
 	    ChunkloaderManager.TICKET_CONTROLLER.forceChunk((ServerLevel) level, getBlockPos(), pos.x, pos.z, false,
@@ -340,7 +340,7 @@ public class TileFireControlRadar extends GenericTile {
     @Override
     public void onPlace(Level level, BlockState oldState, boolean isMoving) {
 	super.onPlace(level, oldState, isMoving);
-	if (!level.isClientSide) {
+	if (!level.isClientSide()) {
 	    ChunkPos pos = level.getChunk(getBlockPos()).getPos();
 	    ChunkloaderManager.TICKET_CONTROLLER.forceChunk((ServerLevel) level, getBlockPos(), pos.x, pos.z, true,
 		    true);

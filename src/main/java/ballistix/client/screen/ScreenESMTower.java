@@ -1,5 +1,6 @@
 package ballistix.client.screen;
 
+import net.minecraft.client.input.MouseButtonEvent;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -95,27 +96,27 @@ public class ScreenESMTower extends GenericScreen<ContainerESMTower> {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 	if (slider != null && slider.isVisible()) {
-	    slider.mouseClicked(mouseX, mouseY, button);
+	    slider.mouseClicked(event, doubleClick);
 	}
-	return super.mouseClicked(mouseX, mouseY, button);
+	return super.mouseClicked(event, doubleClick);
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(MouseButtonEvent event) {
 	if (slider != null && slider.isVisible()) {
-	    slider.mouseReleased(mouseX, mouseY, button);
+	    slider.mouseReleased(event);
 	}
-	return super.mouseReleased(mouseX, mouseY, button);
+	return super.mouseReleased(event);
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
 	if (slider.isVisible()) {
-	    return slider.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+	    return slider.mouseDragged(event, dragX, dragY);
 	}
-	return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+	return super.mouseDragged(event, dragX, dragY);
     }
 
 }

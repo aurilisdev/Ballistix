@@ -7,7 +7,7 @@ import java.util.function.Consumer;
 import ballistix.api.radar.IDetected;
 import ballistix.client.screen.ScreenSearchRadar;
 import ballistix.common.tile.radar.TileSearchRadar;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import voltaic.prefab.screen.component.types.ScreenComponentVerticalSlider;
 
@@ -83,7 +83,7 @@ public class WrapperSearchRadarDetections {
 
     // pos for down, neg for up
     public void handleMouseScroll(int dir) {
-	if (Screen.hasControlDown()) {
+	if (Minecraft.getInstance().hasControlDown()) {
 	    dir *= 4;
 	}
 	int lastRowIndex = lastRowCount - 1;

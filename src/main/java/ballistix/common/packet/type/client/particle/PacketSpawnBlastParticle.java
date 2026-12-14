@@ -7,12 +7,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public class PacketSpawnBlastParticle implements CustomPacketPayload {
 
-    public static final ResourceLocation PACKET_SPAWNSMOKEPARTICLE_PACKETID = NetworkHandler
+    public static final Identifier PACKET_SPAWNSMOKEPARTICLE_PACKETID = NetworkHandler
 	    .id("packetspawnblastparticle");
     public static final Type<PacketSpawnBlastParticle> TYPE = new Type<>(PACKET_SPAWNSMOKEPARTICLE_PACKETID);
     public static final StreamCodec<ByteBuf, PacketSpawnBlastParticle> CODEC = StreamCodec.composite(

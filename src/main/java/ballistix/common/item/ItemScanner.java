@@ -7,7 +7,7 @@ import ballistix.registers.BallistixCreativeTabs;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -28,7 +28,7 @@ public class ItemScanner extends ItemElectric {
 
     public static final double USAGE = 150.0;
 
-    public ItemScanner(ResourceLocation id) {
+    public ItemScanner(Identifier id) {
 	super((ElectricItemProperties) new ElectricItemProperties().capacity(1666666.66667)
 		.receive(TransferPack.joulesVoltage(1666666.66667 / (120.0 * 20.0), 120))
 		.extract(TransferPack.joulesVoltage(1666666.66667 / (120.0 * 20.0), 120)).stacksTo(1)
@@ -62,7 +62,7 @@ public class ItemScanner extends ItemElectric {
 		    .withStyle(ChatFormatting.WHITE), true);
 	}
 
-	return player.level().isClientSide ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
+	return player.level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
     }
 
     @SubscribeEvent

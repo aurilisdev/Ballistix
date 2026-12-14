@@ -9,7 +9,7 @@ import ballistix.common.tile.radar.TileSearchRadar;
 import ballistix.prefab.BallistixIconTypes;
 import ballistix.prefab.utils.BallistixTextUtils;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import voltaic.prefab.screen.component.button.ScreenComponentButton;
@@ -232,7 +232,7 @@ public class WrapperSearchFrequencyManager {
 
     // pos for down, neg for up
     public void handleMouseScroll(int dir) {
-	if (Screen.hasControlDown()) {
+	if (Minecraft.getInstance().hasControlDown()) {
 	    dir *= 4;
 	}
 	int lastRowIndex = lastRowCount - 1;

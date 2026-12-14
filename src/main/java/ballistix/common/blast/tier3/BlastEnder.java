@@ -42,7 +42,7 @@ public class BlastEnder extends Blast implements IHasCustomRender {
 
 	hasStarted = true;
 
-	if (world.isClientSide) {
+	if (world.isClientSide()) {
 	    produceParticles();
 	    return true;
 	}

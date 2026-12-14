@@ -6,6 +6,8 @@ import ballistix.api.blast.IBlast;
 import ballistix.common.entity.EntityExplosive;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
@@ -43,8 +45,8 @@ public class RenderExplosive extends EntityRenderer<EntityExplosive, RenderExplo
     }
 
     @Override
-    public void render(RenderExplosiveState state, PoseStack matrixStackIn, MultiBufferSource bufferIn,
-	    int packedLightIn) {
+    public void submit(RenderExplosiveState state, PoseStack matrixStackIn, SubmitNodeCollector collector,
+	    CameraRenderState camera) {
 	EntityExplosive entityIn = state.entity;
 	float partialTicks = state.partialTick;
 	IBlast blast = entityIn.getBlastType();
@@ -65,11 +67,13 @@ public class RenderExplosive extends EntityRenderer<EntityExplosive, RenderExplo
 	    matrixStackIn.translate(-0.5D, -0.5D, 0.5D);
 	    matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(90.0F, MathUtils.YP));
 	    // matrixStackIn.mulPose(Vector3f.YP.rotationDegrees(90.0F));
-	    renderTntFlash(blast.getExplosiveBlock().get().defaultBlockState(), matrixStackIn, bufferIn, packedLightIn,
+	    MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+	    renderTntFlash(blast.getExplosiveBlock().get().defaultBlockState(), matrixStackIn, buffers, state.lightCoords,
 		    entityIn.fuse / 5 % 2 == 0);
+	    buffers.endBatch();
 	    matrixStackIn.popPose();
 	}
-	super.render(state, matrixStackIn, bufferIn, packedLightIn);
+	super.submit(state, matrixStackIn, collector, camera);
     }
 
     public static void renderTntFlash(BlockState blockStateIn, PoseStack matrixStackIn,

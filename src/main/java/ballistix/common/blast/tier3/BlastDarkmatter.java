@@ -58,7 +58,7 @@ public class BlastDarkmatter extends Blast implements IMovingBlast {
 
     @Override
     public void doPreExplode() {
-	if (!world.isClientSide) {
+	if (!world.isClientSide()) {
 	    thread = new ThreadSimpleBlast(world, position,
 		    (int) BallistixConfig.INSTANCE.EXPLOSIVE_DARKMATTER_RADIUS.getAsDouble(), Integer.MAX_VALUE, null,
 		    getBlastType().id());
@@ -129,7 +129,7 @@ public class BlastDarkmatter extends Blast implements IMovingBlast {
 
     @Override
     public boolean doExplode(int callCount) {
-	if (world.isClientSide) {
+	if (world.isClientSide()) {
 	    return false;
 	}
 

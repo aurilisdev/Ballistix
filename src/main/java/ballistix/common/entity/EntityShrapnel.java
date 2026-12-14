@@ -38,7 +38,7 @@ public class EntityShrapnel extends ThrowableProjectile {
 
     @Override
     public void tick() {
-	if (!level().isClientSide) {
+	if (!level().isClientSide()) {
 	    entityData.set(ISEXPLOSIVE, isExplosive);
 	} else {
 	    isExplosive = entityData.get(ISEXPLOSIVE);
@@ -55,7 +55,7 @@ public class EntityShrapnel extends ThrowableProjectile {
 	    remove(RemovalReason.DISCARDED);
 	}
 
-	if (!level().isClientSide) {
+	if (!level().isClientSide()) {
 	    List<LivingEntity> livings = level().getEntitiesOfClass(LivingEntity.class, getBoundingBox());
 	    for (LivingEntity living : livings) {
 		living.hurt(living.damageSources().source(BallistixDamageTypes.SHRAPNEL, getOwner()), 10);

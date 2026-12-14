@@ -1,7 +1,7 @@
 package ballistix.prefab;
 
 import ballistix.Ballistix;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import voltaic.api.screen.ITexture;
 
 public enum BallistixIconTypes implements ITexture {
@@ -22,10 +22,10 @@ public enum BallistixIconTypes implements ITexture {
     private final int textHeight;
     private final int imgWidth;
     private final int imgHeight;
-    private final ResourceLocation loc;
+    private final Identifier loc;
 
     private BallistixIconTypes(int textU, int textV, int textWidth, int textHeight, int imgWidth, int imgHeight,
-	    ResourceLocation loc) {
+	    Identifier loc) {
 	this.textU = textU;
 	this.textV = textV;
 	this.textWidth = textWidth;
@@ -36,7 +36,7 @@ public enum BallistixIconTypes implements ITexture {
     }
 
     @Override
-    public ResourceLocation getLocation() {
+    public Identifier getLocation() {
 	return loc;
     }
 

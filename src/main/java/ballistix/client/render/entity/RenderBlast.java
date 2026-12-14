@@ -7,17 +7,18 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import ballistix.api.blast.IBlast;
 import ballistix.client.event.RegisterBlastRenderersEvent;
 import ballistix.common.entity.EntityBlast;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
 public class RenderBlast extends EntityRenderer<EntityBlast, RenderBlast.RenderBlastState> {
 
-    public static final HashMap<ResourceLocation, RegisterBlastRenderersEvent.BlastRenderer> RENDERERS = new HashMap<>();
+    public static final HashMap<Identifier, RegisterBlastRenderersEvent.BlastRenderer> RENDERERS = new HashMap<>();
 
     /**
      * 1.21.4 hands render() a reused state instead of the entity, but Ballistix's
@@ -50,7 +51,7 @@ public class RenderBlast extends EntityRenderer<EntityBlast, RenderBlast.RenderB
     }
 
     @Override
-    public void render(RenderBlastState state, PoseStack matrixStack, MultiBufferSource bufferIn, int packedLightIn) {
+    public void submit(RenderBlastState state, PoseStack matrixStack, SubmitNodeCollector collector, CameraRenderState camera) {
 	EntityBlast entityIn = state.entity;
 	float entityYaw = state.entityYaw;
 	float partialTicks = state.partialTick;
@@ -58,24 +59,24 @@ public class RenderBlast extends EntityRenderer<EntityBlast, RenderBlast.RenderB
 	IBlast blast = entityIn.getIBlastType();
 
 	if (blast == null) {
-	    super.render(state, matrixStack, bufferIn, packedLightIn);
+	    super.submit(state, matrixStack, collector, camera);
 	    return;
 	}
 
 	RegisterBlastRenderersEvent.BlastRenderer renderer = RENDERERS.get(blast.id());
 
 	if (renderer == null) {
-	    super.render(state, matrixStack, bufferIn, packedLightIn);
+	    super.submit(state, matrixStack, collector, camera);
 	    return;
 	}
 
 	matrixStack.pushPose();
 
-	renderer.render(entityIn, entityYaw, partialTicks, matrixStack, bufferIn, packedLightIn);
+	renderer.render(entityIn, entityYaw, partialTicks, matrixStack, collector, state.lightCoords);
 
 	matrixStack.popPose();
 
-	super.render(state, matrixStack, bufferIn, packedLightIn);
+	super.submit(state, matrixStack, collector, camera);
     }
 
     @Override

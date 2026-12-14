@@ -11,7 +11,7 @@ import ballistix.common.tile.turret.antimissile.TileTurretLaser;
 import ballistix.common.tile.turret.antimissile.TileTurretSAM;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -58,7 +58,7 @@ public class RenderLaserTurret extends AbstractTileRenderer<TileTurretLaser> {
 	// ((tileEntityIn.savedTickRotation + partial)), 0, true));
 	Minecraft.getInstance().getBlockRenderer().getModelRenderer().tesselateBlock(level, List.of(model),
 		tileEntityIn.getBlockState(), tileEntityIn.getBlockPos(), matrixStackIn,
-		bufferIn.getBuffer(RenderType.solid()), false, 0);
+		bufferIn.getBuffer(Sheets.solidBlockSheet()), false, 0);
 
 	matrixStackIn.popPose();
 
@@ -72,7 +72,7 @@ public class RenderLaserTurret extends AbstractTileRenderer<TileTurretLaser> {
 
 	Minecraft.getInstance().getBlockRenderer().getModelRenderer().tesselateBlock(level, List.of(model),
 		tileEntityIn.getBlockState(), tileEntityIn.getBlockPos(), matrixStackIn,
-		bufferIn.getBuffer(RenderType.solid()), false, 0);
+		bufferIn.getBuffer(Sheets.solidBlockSheet()), false, 0);
 
 	matrixStackIn.popPose();
 
@@ -101,7 +101,7 @@ public class RenderLaserTurret extends AbstractTileRenderer<TileTurretLaser> {
 
 	TextureAtlasSprite sprite = VoltaicClientRegister.whiteSprite();
 
-	RenderingUtils.renderFilledBoxNoOverlay(matrixStackIn, bufferIn.getBuffer(RenderType.SOLID), box, 1.0F, 0, 0,
+	RenderingUtils.renderFilledBoxNoOverlay(matrixStackIn, bufferIn.getBuffer(Sheets.solidBlockSheet()), box, 1.0F, 0, 0,
 		1.0F, sprite.getU0(), sprite.getV0(), sprite.getU1(), sprite.getV1(), combinedLightIn,
 		RenderingUtils.ALL_FACES);
 

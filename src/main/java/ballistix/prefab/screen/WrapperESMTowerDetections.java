@@ -6,7 +6,7 @@ import java.util.function.Consumer;
 import ballistix.client.screen.ScreenESMTower;
 import ballistix.common.tile.TileESMTower;
 import ballistix.prefab.utils.BallistixTextUtils;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import voltaic.prefab.screen.component.types.ScreenComponentSimpleLabel;
@@ -87,7 +87,7 @@ public class WrapperESMTowerDetections {
 
     // pos for down, neg for up
     public void handleMouseScroll(int dir) {
-	if (Screen.hasControlDown()) {
+	if (Minecraft.getInstance().hasControlDown()) {
 	    dir *= 4;
 	}
 	int lastRowIndex = lastRowCount - 1;

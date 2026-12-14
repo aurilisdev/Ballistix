@@ -6,7 +6,7 @@ import ballistix.common.packet.type.client.PacketSetSearchRadarTrackedClient;
 import ballistix.common.packet.type.client.particle.PacketCraterGround;
 import ballistix.common.packet.type.client.particle.PacketSpawnBlastParticle;
 import ballistix.common.packet.type.client.particle.PacketStartBlastEffects;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -34,7 +34,7 @@ public class NetworkHandler {
 
     }
 
-    public static ResourceLocation id(String name) {
+    public static Identifier id(String name) {
 	return Ballistix.rl(name);
     }
 }

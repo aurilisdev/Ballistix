@@ -426,22 +426,19 @@ public abstract class VirtualProjectile {
 	@Override
 	public void onReachMaxDistance(Level world) {
 	    world.explode(null, null, null, position.x, position.y, position.z, 2.0F, false,
-		    Level.ExplosionInteraction.BLOCK, ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER,
-		    SoundEvents.GENERIC_EXPLODE);
+		    Level.ExplosionInteraction.BLOCK);
 	}
 
 	@Override
 	public void onHitBlock(Level world, BlockPos block) {
 	    world.explode(null, null, null, position.x, position.y, position.z, 2.0F, false,
-		    Level.ExplosionInteraction.BLOCK, ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER,
-		    SoundEvents.GENERIC_EXPLODE);
+		    Level.ExplosionInteraction.BLOCK);
 	}
 
 	@Override
 	public void onHitLiving(Level world, LivingEntity entity) {
 	    world.explode(null, null, null, position.x, position.y, position.z, 2.0F, false,
-		    Level.ExplosionInteraction.BLOCK, ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER,
-		    SoundEvents.GENERIC_EXPLODE);
+		    Level.ExplosionInteraction.BLOCK);
 	}
 
 	@Override

@@ -6,7 +6,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 
 import ballistix.common.entity.EntityBallistixFallingBlock;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -54,8 +57,8 @@ public class RenderBallistixFallingBlock extends
     }
 
     @Override
-    public void render(RenderBallistixFallingBlockState state, PoseStack poseStack, MultiBufferSource buffer,
-	    int packedLight) {
+    public void submit(RenderBallistixFallingBlockState state, PoseStack poseStack, SubmitNodeCollector collector,
+	    CameraRenderState camera) {
 	EntityBallistixFallingBlock entity = state.entity;
 	BlockState blockstate = entity.getBlockState();
 	if (blockstate.getRenderShape() == RenderShape.MODEL) {
@@ -72,11 +75,13 @@ public class RenderBallistixFallingBlock extends
 		 */
 		List<BlockModelPart> parts = dispatcher.getBlockModel(blockstate)
 			.collectParts(RandomSource.create(blockstate.getSeed(entity.getStartPos())));
+		MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
 		dispatcher.getModelRenderer().tesselateBlock(level, parts, blockstate, blockpos, poseStack,
-			buffer.getBuffer(ItemBlockRenderTypes.getMovingBlockRenderType(blockstate)), false,
+			buffers.getBuffer(ItemBlockRenderTypes.getMovingBlockRenderType(blockstate)), false,
 			OverlayTexture.NO_OVERLAY);
+		buffers.endBatch();
 		poseStack.popPose();
-		super.render(state, poseStack, buffer, packedLight);
+		super.submit(state, poseStack, collector, camera);
 	    }
 	}
     }

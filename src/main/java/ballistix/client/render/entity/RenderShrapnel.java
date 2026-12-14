@@ -8,7 +8,10 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import ballistix.client.BallistixClientRegister;
 import ballistix.common.entity.EntityShrapnel;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
@@ -46,7 +49,7 @@ public class RenderShrapnel extends EntityRenderer<EntityShrapnel, RenderShrapne
     }
 
     @Override
-    public void render(RenderShrapnelState state, PoseStack stack, MultiBufferSource buffer, int light) {
+    public void submit(RenderShrapnelState state, PoseStack stack, SubmitNodeCollector collector, CameraRenderState camera) {
 	EntityShrapnel entityShrapnel = state.entity;
 	float partialticks = state.partialTick;
 	stack.pushPose();
@@ -62,8 +65,10 @@ public class RenderShrapnel extends EntityRenderer<EntityShrapnel, RenderShrapne
 	// stack.mulPose(Vector3f.XP.rotationDegrees(45.0F));
 	stack.scale(0.05625F, 0.05625F, 0.05625F);
 	stack.translate(-4.0D, 0.0D, 0.0D);
-	VertexConsumer vertexconsumer = buffer
-		.getBuffer(RenderType.entityCutout(BallistixClientRegister.TEXTURE_SHRAPNEL));
+	MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+	int light = state.lightCoords;
+	VertexConsumer vertexconsumer = buffers
+		.getBuffer(RenderTypes.entityCutout(BallistixClientRegister.TEXTURE_SHRAPNEL));
 	PoseStack.Pose pose = stack.last();
 	Matrix4f matrix4f = pose.pose();
 	vertex(matrix4f, pose, vertexconsumer, -7, -2, -2, 0.0F, 0.15625F, -1, 0, 0, light);
@@ -83,8 +88,9 @@ public class RenderShrapnel extends EntityRenderer<EntityShrapnel, RenderShrapne
 	    vertex(matrix4f, pose, vertexconsumer, -8, 2, 0, 0.0F, 0.15625F, 0, 1, 0, light);
 	}
 
+	buffers.endBatch();
 	stack.popPose();
-	super.render(state, stack, buffer, light);
+	super.submit(state, stack, collector, camera);
     }
 
     // 1.21.4: EntityRenderer.getTextureLocation is gone; the shrapnel sprite is now

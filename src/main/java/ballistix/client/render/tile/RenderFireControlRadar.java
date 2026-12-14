@@ -10,7 +10,7 @@ import ballistix.client.BallistixClientRegister;
 import ballistix.common.tile.radar.TileFireControlRadar;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
@@ -54,6 +54,6 @@ public class RenderFireControlRadar extends AbstractTileRenderer<TileFireControl
 	// ((tileEntityIn.savedTickRotation + partial)), 0, true));
 	Minecraft.getInstance().getBlockRenderer().getModelRenderer().tesselateBlock(level, List.of(radardish),
 		tileEntityIn.getBlockState(), tileEntityIn.getBlockPos(), matrixStackIn,
-		bufferIn.getBuffer(RenderType.solid()), false, 0);
+		bufferIn.getBuffer(Sheets.solidBlockSheet()), false, 0);
     }
 }

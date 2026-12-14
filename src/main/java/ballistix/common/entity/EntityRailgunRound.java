@@ -121,7 +121,7 @@ public class EntityRailgunRound extends Entity {
 
     @Override
     public void remove(RemovalReason reason) {
-	if (!level().isClientSide) {
+	if (!level().isClientSide()) {
 	    if (id != null) {
 		VirtualProjectile.VirtualRailgunRound missile = MissileManager.getRailgunRound(level().dimension(), id);
 		if (missile != null)

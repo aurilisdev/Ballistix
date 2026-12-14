@@ -39,7 +39,7 @@ import ballistix.common.block.BlockExplosive;
 import ballistix.registers.BallistixBlocks;
 import ballistix.registers.BallistixItems;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
@@ -137,7 +137,7 @@ public enum SubtypeBlast implements ISubtype, IBlast {
     }
 
     @Override
-    public ResourceLocation id() {
+    public Identifier id() {
 	return Ballistix.rl(name().toLowerCase(Locale.ROOT));
     }
 

@@ -69,7 +69,7 @@ public class BlockItemExplosive extends BlockItemDescriptable {
 	    Direction direction = source.state().getValue(DispenserBlock.FACING);
 	    BlockPos pos = source.pos().relative(direction);
 
-	    if (item.getItem() instanceof BlockItemExplosive explosive && !source.level().isClientSide) {
+	    if (item.getItem() instanceof BlockItemExplosive explosive && !source.level().isClientSide()) {
 
 		EntityExplosive explosiveEntity = new EntityExplosive(level, pos.getX() + 0.5D, pos.getY(),
 			pos.getZ() + 0.5D, null);

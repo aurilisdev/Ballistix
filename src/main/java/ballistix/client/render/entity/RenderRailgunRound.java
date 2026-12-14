@@ -4,7 +4,12 @@ import com.mojang.blaze3d.vertex.PoseStack;
 
 import ballistix.common.entity.EntityRailgunRound;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -47,8 +52,8 @@ public class RenderRailgunRound extends EntityRenderer<EntityRailgunRound, Rende
     }
 
     @Override
-    public void render(RenderRailgunRoundState state, PoseStack matrixStackIn, MultiBufferSource bufferIn,
-	    int packedLightIn) {
+    public void submit(RenderRailgunRoundState state, PoseStack matrixStackIn, SubmitNodeCollector collector,
+	    CameraRenderState camera) {
 	EntityRailgunRound entity = state.entity;
 
 	if (entity.getDeltaMovement().length() <= 0) {
@@ -62,9 +67,12 @@ public class RenderRailgunRound extends EntityRenderer<EntityRailgunRound, Rende
 	matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(entity.getYRot() + 90.0F, MathUtils.YP));
 	matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(90 - entity.getXRot(), MathUtils.ZP));
 
-	RenderingUtils.renderFilledBoxNoOverlay(matrixStackIn, bufferIn.getBuffer(RenderType.solid()), BOX,
+	RenderType railgunType = RenderTypes.entitySolid(TextureAtlas.LOCATION_BLOCKS);
+	MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+	RenderingUtils.renderFilledBoxNoOverlay(matrixStackIn, buffers.getBuffer(railgunType), BOX,
 		COLOR.rFloat(), COLOR.gFloat(), COLOR.bFloat(), COLOR.aFloat(), sprite.getU0(), sprite.getV0(),
-		sprite.getU1(), sprite.getV1(), packedLightIn, RenderingUtils.ALL_FACES);
+		sprite.getU1(), sprite.getV1(), state.lightCoords, RenderingUtils.ALL_FACES);
+	buffers.endBatch(railgunType);
 
 	matrixStackIn.popPose();
     }

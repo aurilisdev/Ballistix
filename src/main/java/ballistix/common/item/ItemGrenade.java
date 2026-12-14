@@ -6,7 +6,7 @@ import ballistix.common.entity.EntityGrenade;
 import ballistix.registers.BallistixCreativeTabs;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -24,7 +24,7 @@ public class ItemGrenade extends ItemVoltaic {
 
     private final IBlast grenade;
 
-    public ItemGrenade(IBlast grenade, ResourceLocation id) {
+    public ItemGrenade(IBlast grenade, Identifier id) {
 	super(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(16),
 		BallistixCreativeTabs.MAIN);
 	this.grenade = grenade;
@@ -48,7 +48,7 @@ public class ItemGrenade extends ItemVoltaic {
 
     @Override
     public boolean releaseUsing(ItemStack itemStack, Level world, LivingEntity entityLiving, int timeLeft) {
-	if (world.isClientSide) {
+	if (world.isClientSide()) {
 	    return false;
 	}
 	world.playSound(null, entityLiving.getX(), entityLiving.getY(), entityLiving.getZ(), SoundEvents.TNT_PRIMED,

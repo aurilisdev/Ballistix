@@ -48,12 +48,12 @@ public class TileProximityDetector extends GenericTile {
 	    new SingleProperty<>(getPropertyManager(), PropertyTypes.INTEGER, "redstonesignal", 0))
 	    .onChange((prop, old) -> {
 		final net.minecraft.world.level.Level lvl = this.level;
-		if (lvl != null && !lvl.isClientSide) {
+		if (lvl != null && !lvl.isClientSide()) {
 		    lvl.updateNeighborsAt(worldPosition, getBlockState().getBlock());
 		}
 	    }).onTileLoaded(prop -> {
 		final net.minecraft.world.level.Level lvl = this.level;
-		if (lvl != null && !lvl.isClientSide) {
+		if (lvl != null && !lvl.isClientSide()) {
 		    lvl.updateNeighborsAt(worldPosition, getBlockState().getBlock());
 		}
 	    });

@@ -85,7 +85,7 @@ public class EntityMissile extends Entity {
     public void tick() {
 	super.tick();
 	Level level = level();
-	boolean isClientSide = level.isClientSide;
+	boolean isClientSide = level.isClientSide();
 	boolean isServerSide = !isClientSide;
 
 	if (isServerSide) {
@@ -323,7 +323,7 @@ public class EntityMissile extends Entity {
 
     @Override
     public void push(double x, double y, double z) {
-	if (!level().isClientSide && id != null) {
+	if (!level().isClientSide() && id != null) {
 	    VirtualMissile missile = MissileManager.getMissile(level().dimension(), id);
 
 	    if (missile != null && missile.blastEntity != null) {
@@ -376,8 +376,8 @@ public class EntityMissile extends Entity {
 	if (player.isSecondaryUseActive()) {
 	    return InteractionResult.PASS;
 	}
-	if (!level().isClientSide) {
-	    return player.startRiding(this, true) ? InteractionResult.CONSUME : InteractionResult.PASS;
+	if (!level().isClientSide()) {
+	    return player.startRiding(this, true, true) ? InteractionResult.CONSUME : InteractionResult.PASS;
 	}
 	return InteractionResult.SUCCESS;
     }
@@ -389,7 +389,7 @@ public class EntityMissile extends Entity {
 
     @Override
     public void remove(RemovalReason reason) {
-	if (!level().isClientSide) {
+	if (!level().isClientSide()) {
 	    if (id != null) {
 		VirtualMissile missile = MissileManager.getMissile(level().dimension(), id);
 		if (missile != null)

@@ -28,7 +28,6 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.AddressMode;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
@@ -45,7 +44,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.ShaderManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -114,14 +113,14 @@ public final class GravitationalLens {
     private static ClientLevel level;
     @Nullable
     private static RenderTarget frameCopy;
-    /** Only valid between this frame's AFTER_BLOCK_ENTITIES and AFTER_LEVEL. */
+    /** Only valid between this frame's AfterEntities and AfterLevel stages. */
     @Nullable
     private static GpuTexture capturedDepth;
     @Nullable
     private static GpuTexture dataTexture;
     /**
-     * View of {@link #dataTexture}; bindSampler wants a view in 1.21.8, not the
-     * texture.
+     * View of {@link #dataTexture}; the render pass binds views with explicit
+     * samplers in 1.21.11, not textures.
      */
     @Nullable
     private static GpuTextureView dataTextureView;
@@ -154,7 +153,7 @@ public final class GravitationalLens {
 
     @SubscribeEvent
     public static void registerReloadListener(AddClientReloadListenersEvent event) {
-	ResourceLocation id = Ballistix.rl("gravitational_lens");
+	Identifier id = Ballistix.rl("gravitational_lens");
 	event.addListener(id, (ResourceManagerReloadListener) resources -> {
 	    RenderSystem.assertOnRenderThread();
 	    available = false;
@@ -261,12 +260,13 @@ public final class GravitationalLens {
     /*
      * 1.21.8: RenderLevelStageEvent became abstract with getStage() and the Stage
      * enum removed, so each render stage is its own event subclass. This effect
-     * needs two of them - it snapshots the depth at AFTER_BLOCK_ENTITIES and
+     * needs two of them - it snapshots the depth after entities and block entities
+     * (AfterEntities; 1.21.11 merged the old AFTER_BLOCK_ENTITIES stage) and
      * re-samples the finished frame at AFTER_LEVEL - so the shared body is reached
      * from both subclasses instead of being filtered on an enum value.
      */
     @SubscribeEvent
-    public static void onRenderAfterBlockEntities(RenderLevelStageEvent.AfterBlockEntities event) {
+    public static void onRenderAfterEntities(RenderLevelStageEvent.AfterEntities event) {
 	onRenderLevel(event, true);
     }
 
@@ -326,16 +326,16 @@ public final class GravitationalLens {
 	    lframeCopy.resize(main.width, main.height);
 	}
 	// Only colour is interpolated; RenderTarget keeps depth sampling nearest.
-	lframeCopy.setFilterMode(FilterMode.LINEAR);
+	// 1.21.11: filtering moved to bind-time samplers (see drawQuad); nothing to set.
 	return lframeCopy;
     }
 
     private static void drawLenses(RenderLevelStageEvent event, Minecraft minecraft, ClientLevel currentLevel,
 	    RenderTarget scene) {
 	float distortion = minecraft.options.screenEffectScale().get().floatValue();
-	float now = currentLevel.getGameTime() + event.getPartialTick().getGameTimeDeltaPartialTick(false);
-	Camera camera = event.getCamera();
-	Vec3 cameraPos = camera.getPosition();
+	float now = currentLevel.getGameTime() + minecraft.getDeltaTracker().getGameTimeDeltaTicks();
+	Camera camera = minecraft.gameRenderer.getMainCamera();
+	Vec3 cameraPos = camera.position();
 	Matrix4f view = new Matrix4f().rotation(camera.rotation().conjugate(new Quaternionf()));
 	Matrix4f projection = GravitationalLens.projection;
 	if (projection == null) {
@@ -455,8 +455,8 @@ public final class GravitationalLens {
 	// shader sample it.
 	GpuTexture texture = RenderSystem.getDevice().createTexture("Ballistix lens planes",
 		GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING, TextureFormat.RGBA8, width, height, 1, 1);
-	texture.setTextureFilter(FilterMode.NEAREST, false);
-	texture.setAddressMode(AddressMode.CLAMP_TO_EDGE);
+	// 1.21.11: GpuTexture carries no filter/address state; the group pass binds a
+	// nearest clamp-to-edge sampler instead (see drawQuad).
 	ldataPixels = dataPixels = pixels;
 	dataTexture = texture;
 	dataTextureView = RenderSystem.getDevice().createTextureView(texture);
@@ -502,10 +502,12 @@ public final class GravitationalLens {
 	    try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder()
 		    .createRenderPass(() -> "Ballistix gravitational lens", screen, OptionalInt.empty())) {
 		pass.setPipeline(pipeline);
-		pass.bindSampler("Scene", colour);
-		pass.bindSampler("SceneDepth", depth);
+		// 1.21.11: render passes bind explicit samplers - the copied scene colour is
+		// interpolated (linear) while depth stays nearest, both clamped to edge.
+		pass.bindTexture("Scene", colour, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+		pass.bindTexture("SceneDepth", depth, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
 		if (dataSampler != null) {
-		    pass.bindSampler("LensData", dataSampler);
+		    pass.bindTexture("LensData", dataSampler, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
 		}
 		uniforms.accept(pass);
 		pass.setVertexBuffer(0, vertices);

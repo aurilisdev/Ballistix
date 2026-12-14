@@ -29,7 +29,7 @@ public class BlastInfestive extends BlastLasting {
 
     @Override
     public void doPreExplode() {
-	if (!world.isClientSide) {
+	if (!world.isClientSide()) {
 	    thread = new ThreadSimpleBlast(world, position,
 		    (int) BallistixConfig.INSTANCE.EXPLOSIVE_INFESTIVE_RADIUS.getAsDouble(), Integer.MAX_VALUE, null,
 		    getBlastType().id());
@@ -44,9 +44,9 @@ public class BlastInfestive extends BlastLasting {
 	hasStarted = true;
 	super.doExplode(callCount);
 	if (thread == null) {
-	    return !world.isClientSide;
+	    return !world.isClientSide();
 	}
-	if (world.isClientSide || !thread.isComplete) {
+	if (world.isClientSide() || !thread.isComplete) {
 	    return false;
 	}
 	if (pertick == -1) {
@@ -87,7 +87,7 @@ public class BlastInfestive extends BlastLasting {
 
     @Override
     public boolean isDoneCalculating() {
-	if (world.isClientSide) {
+	if (world.isClientSide()) {
 	    return shouldRenderCustomClient;
 	}
 	return thread == null || thread.isComplete;

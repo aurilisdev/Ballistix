@@ -118,9 +118,9 @@ public class BlastEffects {
 	    return 0;
 
 	float core = sequence.scene().core;
-	Vec3 offset = sequence.scene().origin.subtract(camera.getPosition());
+	Vec3 offset = sequence.scene().origin.subtract(camera.position());
 	double distance = offset.length();
-	double facing = distance < 1 ? 1 : offset.normalize().dot(new Vec3(camera.getLookVector()));
+	double facing = distance < 1 ? 1 : offset.normalize().dot(new Vec3(camera.forwardVector()));
 	double reach = core * 9 + 18;
 	double visibility = Math.max(0, 1 - distance / reach) * (0.24 + 0.76 * Math.max(0, facing));
 	float time = Math.max(0, sequence.age() - 1 + partialTick);

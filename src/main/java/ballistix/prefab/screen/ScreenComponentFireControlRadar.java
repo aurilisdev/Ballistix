@@ -1,13 +1,13 @@
 package ballistix.prefab.screen;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.common.block.subtype.SubtypeBallistixMachine;
 import ballistix.common.inventory.container.ContainerESMTower;
 import ballistix.common.tile.TileESMTower;
 import ballistix.registers.BallistixItems;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -19,14 +19,14 @@ import voltaic.prefab.utilities.math.Color;
 
 public class ScreenComponentFireControlRadar extends ScreenComponentGeneric {
 
-    private BlockPos pos;
+    private @Nullable BlockPos pos;
 
     public ScreenComponentFireControlRadar(int x, int y, int width, int height) {
 	super(x, y, width, height);
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
+    public void renderBackground(GuiGraphicsExtractor graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
 
 	if (!isVisible()) {
 	    return;
@@ -48,17 +48,18 @@ public class ScreenComponentFireControlRadar extends ScreenComponentGeneric {
 	ScreenComponentEditBox.drawExpandedBox(graphics, texture.getLocation(), xLocation + guiWidth,
 		yLocation + guiHeight, width, height);
 
-	if (pos == null) {
+	BlockPos currentPos = pos;
+	if (currentPos == null) {
 	    return;
 	}
 
-	graphics.renderItem(
+	graphics.item(
 		new ItemStack(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.firecontrolradar)),
 		guiWidth + xLocation + 2, guiHeight + yLocation + 4);
 
 	Font font = screen.getFontRenderer();
 
-	Component text = Component.literal(pos.toShortString());
+	Component text = Component.literal(currentPos.toShortString());
 
 	int x = xLocation + 20;
 	int y = yLocation + 8;
@@ -80,7 +81,7 @@ public class ScreenComponentFireControlRadar extends ScreenComponentGeneric {
 
 	graphics.pose().scale(scale, scale);
 
-	graphics.drawString(font, text, 0, 0, Color.TEXT_GRAY.color(), false);
+	graphics.text(font, text, 0, 0, Color.TEXT_GRAY.color(), false);
 
 	graphics.pose().popMatrix();
 

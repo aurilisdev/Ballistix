@@ -9,11 +9,10 @@ import java.util.Map;
 import java.util.OptionalInt;
 import java.util.function.Consumer;
 
-import javax.annotation.Nullable;
-
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector4f;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryStack;
 import org.slf4j.Logger;
 
@@ -23,7 +22,6 @@ import com.mojang.blaze3d.buffers.Std140Builder;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.DepthTestFunction;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.systems.RenderPass;
@@ -68,6 +66,8 @@ public final class GravitationalLens {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int FADE_IN_TICKS = 40;
     private static final int FADE_OUT_TICKS = 20;
+    // One turn of the shimmer in lens_field.glsl, in game ticks.
+    private static final double SHIMMER_PERIOD = Math.TAU / 0.07;
     private static final float MIN_DISTANCE = 0.75f;
     /** Slightly larger than REACH in shaders/include/lens_field.glsl. */
     private static final float INFLUENCE = 3.6f;
@@ -142,13 +142,14 @@ public final class GravitationalLens {
     }
 
     private static RenderPipeline.Builder lensPipeline(String name) {
+	// This pass writes only color. SceneDepth samples the copied world depth;
+	// a DepthStencilState would require a separate depth attachment on the pass.
 	return RenderPipeline.builder().withLocation(Ballistix.rl("pipeline/" + name))
 		.withVertexShader(Ballistix.rl("core/gravitational_lens"))
 		.withFragmentShader(Ballistix.rl("core/" + name))
 		.withVertexFormat(DefaultVertexFormat.POSITION, VertexFormat.Mode.QUADS).withSampler("Scene")
 		.withSampler("SceneDepth").withUniform("GameTime", UniformType.UNIFORM_BUFFER)
-		.withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST).withDepthWrite(false).withCull(false)
-		.withoutBlend();
+		.withCull(false);
     }
 
     @SubscribeEvent
@@ -189,7 +190,7 @@ public final class GravitationalLens {
 	syncLevel();
 	if (level == null)
 	    return;
-	float now = level.getGameTime() + partialTick;
+	double now = level.getGameTime() + (double) partialTick;
 	float fadeIn = Mth.clamp((ageTicks + partialTick) / FADE_IN_TICKS, 0, 1);
 	Lens lens = LENSES.get(id);
 	if (lens == null)
@@ -203,11 +204,12 @@ public final class GravitationalLens {
      * GameRenderer.getFov is private, so the projection cannot be rebuilt from
      * public state. FrameGraphSetupEvent fires at the start of level rendering with
      * the exact matrices the frame will use, which is the same one the removed
-     * accessor handed out.
+     * accessor handed out. MC 26.1: the event no longer carries the matrix directly;
+     * the camera render state does (copied into a mutable Matrix4f).
      */
     @SubscribeEvent
     public static void onFrameGraphSetup(FrameGraphSetupEvent event) {
-	projection = event.getProjectionMatrix();
+	projection = new Matrix4f(event.getCameraState().projectionMatrix);
     }
 
     @SubscribeEvent
@@ -223,12 +225,14 @@ public final class GravitationalLens {
      * exactly as Lighting does.
      */
     private static GpuBuffer ensureUniforms() {
-	if (uniforms == null || uniforms.isClosed()) {
+	GpuBuffer buffer = uniforms;
+	if (buffer == null || buffer.isClosed()) {
 	    uniformStride = Mth.roundToward(UNIFORM_VEC4_SIZE, RenderSystem.getDevice().getUniformOffsetAlignment());
-	    uniforms = RenderSystem.getDevice().createBuffer(() -> "Ballistix lens uniforms",
+	    buffer = RenderSystem.getDevice().createBuffer(() -> "Ballistix lens uniforms",
 		    GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_COPY_DST, uniformStride * UNIFORM_SLOT_COUNT);
+	    uniforms = buffer;
 	}
-	return uniforms;
+	return buffer;
     }
 
     private static GpuBufferSlice uniformSlice(int slot) {
@@ -260,13 +264,14 @@ public final class GravitationalLens {
     /*
      * 1.21.8: RenderLevelStageEvent became abstract with getStage() and the Stage
      * enum removed, so each render stage is its own event subclass. This effect
-     * needs two of them - it snapshots the depth after entities and block entities
-     * (AfterEntities; 1.21.11 merged the old AFTER_BLOCK_ENTITIES stage) and
-     * re-samples the finished frame at AFTER_LEVEL - so the shared body is reached
-     * from both subclasses instead of being filtered on an enum value.
+     * needs two of them - it snapshots the depth after all depth-writing geometry
+     * (MC 26.1 dropped AFTER_ENTITIES; AfterTranslucentBlocks is the first stage
+     * after every solid/opaque pass has written depth) and re-samples the finished
+     * frame at AFTER_LEVEL - so the shared body is reached from both subclasses
+     * instead of being filtered on an enum value.
      */
     @SubscribeEvent
-    public static void onRenderAfterEntities(RenderLevelStageEvent.AfterEntities event) {
+    public static void onRenderAfterEntities(RenderLevelStageEvent.AfterTranslucentBlocks event) {
 	onRenderLevel(event, true);
     }
 
@@ -333,7 +338,7 @@ public final class GravitationalLens {
     private static void drawLenses(RenderLevelStageEvent event, Minecraft minecraft, ClientLevel currentLevel,
 	    RenderTarget scene) {
 	float distortion = minecraft.options.screenEffectScale().get().floatValue();
-	float now = currentLevel.getGameTime() + minecraft.getDeltaTracker().getGameTimeDeltaTicks();
+	double now = currentLevel.getGameTime() + (double) minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 	Camera camera = minecraft.gameRenderer.getMainCamera();
 	Vec3 cameraPos = camera.position();
 	Matrix4f view = new Matrix4f().rotation(camera.rotation().conjugate(new Quaternionf()));
@@ -349,7 +354,7 @@ public final class GravitationalLens {
 	for (Iterator<Map.Entry<Integer, Lens>> it = LENSES.entrySet().iterator(); it.hasNext();) {
 	    Map.Entry<Integer, Lens> entry = it.next();
 	    Lens lens = entry.getValue();
-	    float unseen = now - lens.lastSeen;
+	    float unseen = (float) (now - lens.lastSeen);
 	    if (unseen > FADE_OUT_TICKS) {
 		it.remove();
 		continue;
@@ -386,12 +391,14 @@ public final class GravitationalLens {
 	}
 	RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(source, destination, 0, 0, 0, 0, 0,
 		main.width, main.height);
+	// Reduce before converting to float so old worlds retain sub-tick precision.
+	float shimmerTicks = (float) (now % SHIMMER_PERIOD);
 	if (visible.size() == 1) {
 	    ProjectedLens lens = visible.getFirst();
 	    // Uniforms must be uploaded before the render pass opens; see uploadVec4.
 	    uploadVec4(SLOT_LENS, lens.u, lens.v, lens.radius, lens.depth);
 	    uploadVec4(SLOT_PARAMS, lens.strength, aspect, 0f, 0f);
-	    uploadVec4(SLOT_GAME_TIME, now, 0f, 0f, 0f);
+	    uploadVec4(SLOT_GAME_TIME, shimmerTicks, 0f, 0f, 0f);
 	    drawQuad(LENS_PIPELINE, lens.u - lens.reachU, lens.v - lens.reachV, lens.u + lens.reachU,
 		    lens.v + lens.reachV, scene, null, pass -> {
 			pass.setUniform("Lens", uniformSlice(SLOT_LENS));
@@ -400,14 +407,14 @@ public final class GravitationalLens {
 		    });
 	} else {
 	    visible.sort(NEAREST_FIRST);
-	    drawGroup(visible, aspect, scene, now);
+	    drawGroup(visible, aspect, scene, shimmerTicks);
 	}
     }
 
     private static void drawGroup(ArrayList<ProjectedLens> lenses, float aspect, RenderTarget scene, float gameTime) {
 	NativeImage pixels = ensureDataTexture(Math.multiplyExact(FLOATS_PER_LENS, lenses.size()));
 	GpuTexture texture = dataTexture;
-	if (pixels == null || texture == null) {
+	if (texture == null) {
 	    // The plane buffer is unavailable; draw the untouched scene instead of garbage.
 	    return;
 	}
@@ -562,13 +569,16 @@ public final class GravitationalLens {
 	public Vec3 centre;
 	public float radius;
 	public float fadeIn;
-	public float lastSeen;
+	public double lastSeen;
 
-	Lens(Vec3 centre, float radius, float fadeIn, float lastSeen) {
-	    update(centre, radius, fadeIn, lastSeen);
+	Lens(Vec3 centre, float radius, float fadeIn, double lastSeen) {
+	    this.centre = centre;
+	    this.radius = radius;
+	    this.fadeIn = fadeIn;
+	    this.lastSeen = lastSeen;
 	}
 
-	public void update(Vec3 centre, float radius, float fadeIn, float lastSeen) {
+	public void update(Vec3 centre, float radius, float fadeIn, double lastSeen) {
 	    this.centre = centre;
 	    this.radius = radius;
 	    this.fadeIn = fadeIn;

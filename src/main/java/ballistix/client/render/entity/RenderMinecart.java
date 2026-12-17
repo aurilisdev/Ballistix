@@ -1,18 +1,20 @@
 package ballistix.client.render.entity;
 
+import org.jspecify.annotations.Nullable;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import ballistix.common.entity.EntityMinecart;
-import net.minecraft.client.model.object.cart.MinecartModel;
-import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.object.cart.MinecartModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.MinecartRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -35,13 +37,12 @@ public class RenderMinecart extends EntityRenderer<EntityMinecart, RenderMinecar
      * to OldMinecartBehavior, so they are resolved here instead.
      */
     public static class RenderMinecartState extends MinecartRenderState {
-	public EntityMinecart entity;
+	public @Nullable EntityMinecart entity;
 	public float yaw;
 	public float pitch;
-	public Vec3 posOnRail;
-	public Vec3 frontPos;
-	public Vec3 backPos;
-	public boolean hasRailPosition;
+	public @Nullable Vec3 posOnRail;
+	public @Nullable Vec3 frontPos;
+	public @Nullable Vec3 backPos;
     }
 
     public RenderMinecart(EntityRendererProvider.Context context) {
@@ -69,8 +70,9 @@ public class RenderMinecart extends EntityRenderer<EntityMinecart, RenderMinecar
 	double d1 = Mth.lerp(partial, entity.yOld, entity.getY());
 	double d2 = Mth.lerp(partial, entity.zOld, entity.getZ());
 	state.posOnRail = getPos(entity, d0, d1, d2);
-	state.hasRailPosition = state.posOnRail != null;
-	if (state.hasRailPosition) {
+	state.frontPos = null;
+	state.backPos = null;
+	if (state.posOnRail != null) {
 	    Vec3 front = getPosOffs(entity, d0, d1, d2, 0.3F);
 	    Vec3 back = getPosOffs(entity, d0, d1, d2, -0.3F);
 	    state.frontPos = front == null ? state.posOnRail : front;
@@ -81,6 +83,8 @@ public class RenderMinecart extends EntityRenderer<EntityMinecart, RenderMinecar
     @Override
     public void submit(RenderMinecartState state, PoseStack stack, SubmitNodeCollector collector, CameraRenderState camera) {
 	EntityMinecart entity = state.entity;
+	if (entity == null)
+	    return;
 	float yaw = state.yaw;
 	float partial = state.partialTick;
 	int light = state.lightCoords;
@@ -98,9 +102,9 @@ public class RenderMinecart extends EntityRenderer<EntityMinecart, RenderMinecar
 	double d2 = Mth.lerp(partial, entity.zOld, entity.getZ());
 	Vec3 vec3 = state.posOnRail;
 	float f3 = state.pitch;
-	if (state.hasRailPosition) {
-	    Vec3 vec31 = state.frontPos;
-	    Vec3 vec32 = state.backPos;
+	Vec3 vec31 = state.frontPos;
+	Vec3 vec32 = state.backPos;
+	if (vec3 != null && vec31 != null && vec32 != null) {
 
 	    stack.translate(vec3.x - d0, (vec31.y + vec32.y) / 2.0D - d1, vec3.z - d2);
 	    Vec3 vec33 = vec32.add(-vec31.x, -vec31.y, -vec31.z);
@@ -130,18 +134,17 @@ public class RenderMinecart extends EntityRenderer<EntityMinecart, RenderMinecar
 	}
 
 	int j = entity.getDisplayOffset();
-	if (entity.getExplosiveType() != null) {
-	    BlockState blockstate = entity.getExplosiveType().getExplosiveBlock().get().defaultBlockState();
-	    if (blockstate != null) {
-		if (blockstate.getRenderShape() != RenderShape.INVISIBLE) {
-		    stack.pushPose();
-		    stack.scale(0.75F, 0.75F, 0.75F);
-		    stack.translate(-0.5D, (j - 8) / 16.0F, 0.5D);
-		    stack.mulPose(MathUtils.rotVectorQuaternionDeg(90.0F, MathUtils.YP));
-		    // stack.mulPose(Vector3f.YP.rotationDegrees(90.0F));
-		    renderMinecartContents(entity, partial, blockstate, stack, buffers, light);
-		    stack.popPose();
-		}
+	var explosive = entity.getExplosiveType();
+	if (explosive != null) {
+	    BlockState blockstate = explosive.getExplosiveBlock().get().defaultBlockState();
+	    if (blockstate.getRenderShape() != RenderShape.INVISIBLE) {
+		stack.pushPose();
+		stack.scale(0.75F, 0.75F, 0.75F);
+		stack.translate(-0.5D, (j - 8) / 16.0F, 0.5D);
+		stack.mulPose(MathUtils.rotVectorQuaternionDeg(90.0F, MathUtils.YP));
+		// stack.mulPose(Vector3f.YP.rotationDegrees(90.0F));
+		renderMinecartContents(entity, partial, blockstate, stack, buffers, light);
+		stack.popPose();
 	    }
 	}
 
@@ -171,7 +174,7 @@ public class RenderMinecart extends EntityRenderer<EntityMinecart, RenderMinecar
      * 1.21.1's EntityMinecart.getPos; the rail position moved to
      * OldMinecartBehavior in 1.21.4.
      */
-    private static Vec3 getPos(EntityMinecart entity, double x, double y, double z) {
+    private static @Nullable Vec3 getPos(EntityMinecart entity, double x, double y, double z) {
 	MinecartBehavior behavior = entity.getBehavior();
 	return behavior instanceof OldMinecartBehavior old ? old.getPos(x, y, z) : null;
     }
@@ -180,7 +183,7 @@ public class RenderMinecart extends EntityRenderer<EntityMinecart, RenderMinecar
      * 1.21.1's EntityMinecart.getPosOffs; the rail position moved to
      * OldMinecartBehavior in 1.21.4.
      */
-    private static Vec3 getPosOffs(EntityMinecart entity, double x, double y, double z, double offs) {
+    private static @Nullable Vec3 getPosOffs(EntityMinecart entity, double x, double y, double z, double offs) {
 	MinecartBehavior behavior = entity.getBehavior();
 	return behavior instanceof OldMinecartBehavior old ? old.getPosOffs(x, y, z, offs) : null;
     }

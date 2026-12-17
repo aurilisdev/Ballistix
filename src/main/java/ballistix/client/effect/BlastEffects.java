@@ -11,7 +11,7 @@ import ballistix.common.packet.type.client.particle.PacketStartBlastEffects;
 import ballistix.common.settings.BallistixConfig;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -107,7 +107,7 @@ public class BlastEffects {
 
 	int opacity = Mth.clamp(Math.round(255 * strength * screenEffectScale * flashStrength), 0, 255);
 	if (opacity > 0) {
-	    GuiGraphics graphics = event.getGuiGraphics();
+	    GuiGraphicsExtractor graphics = event.getGuiGraphics();
 	    graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), opacity << 24 | 0xFFFFFF);
 	}
     }

@@ -2,7 +2,7 @@ package ballistix.common.entity;
 
 import java.util.List;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.registers.BallistixDamageTypes;
 import ballistix.registers.BallistixEntities;

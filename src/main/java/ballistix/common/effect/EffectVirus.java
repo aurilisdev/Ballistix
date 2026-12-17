@@ -29,7 +29,7 @@ public class EffectVirus extends MobEffect {
     @Override
     public boolean applyEffectTick(ServerLevel level, LivingEntity livingEntity, int amplifier) {
 
-	if (level.random.nextFloat() < 0.5F) {
+	if (level.getRandom().nextFloat() < 0.5F) {
 
 	    List<LivingEntity> list = level.getEntitiesOfClass(LivingEntity.class,
 		    new AABB(livingEntity.blockPosition()).inflate(BallistixConfig.INSTANCE.VIRUS_EFFECT_RADIUS.get()));
@@ -40,7 +40,7 @@ public class EffectVirus extends MobEffect {
 
 	}
 
-	if (level.random.nextFloat() < 0.05F) {
+	if (level.getRandom().nextFloat() < 0.05F) {
 	    livingEntity.hurt(livingEntity.damageSources().source(BallistixDamageTypes.VIRUS),
 		    (float) (Math.pow(amplifier, 1.3) + 1));
 	    if (livingEntity instanceof Player pl) {

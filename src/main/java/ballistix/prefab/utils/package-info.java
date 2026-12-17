@@ -1,4 +1,4 @@
-@NothingNullByDefault
+@NullMarked
 package ballistix.prefab.utils;
 
-import voltaic.api.annotation.NothingNullByDefault;
+import org.jspecify.annotations.NullMarked;

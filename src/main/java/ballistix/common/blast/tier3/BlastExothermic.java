@@ -1,9 +1,10 @@
 package ballistix.common.blast.tier3;
 
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.api.blast.IBlast;
 import ballistix.api.blast.IHasCustomRender;
@@ -28,8 +29,8 @@ import net.minecraft.world.phys.AABB;
 
 public class BlastExothermic extends BlastLasting implements IHasCustomRender {
 
-    private ThreadSimpleBlast thread;
-    private Iterator<BlockPos> iterator;
+    private @Nullable ThreadSimpleBlast thread;
+    private Iterator<BlockPos> iterator = Collections.emptyIterator();
     private int pertick = -1;
 
     public BlastExothermic(Level world, BlockPos position, @Nullable Entity owner, @Nullable Entity blastEntity) {
@@ -39,7 +40,7 @@ public class BlastExothermic extends BlastLasting implements IHasCustomRender {
     @Override
     public void doPreExplode() {
 	if (!world.isClientSide()) {
-	    thread = new ThreadSimpleBlast(world, position,
+	    ThreadSimpleBlast thread = this.thread = new ThreadSimpleBlast(world, position,
 		    (int) BallistixConfig.INSTANCE.EXPLOSIVE_EXOTHERMIC_RADIUS.getAsDouble(), Integer.MAX_VALUE, null,
 		    getBlastType().id());
 	    thread.start();
@@ -51,6 +52,7 @@ public class BlastExothermic extends BlastLasting implements IHasCustomRender {
     public boolean doExplode(int callCount) {
 	hasStarted = true;
 	super.doExplode(callCount);
+	ThreadSimpleBlast thread = this.thread;
 	if (thread == null) {
 	    return !world.isClientSide();
 	}
@@ -91,7 +93,7 @@ public class BlastExothermic extends BlastLasting implements IHasCustomRender {
 		continue;
 	    }
 
-	    double chance = world.random.nextDouble();
+	    double chance = world.getRandom().nextDouble();
 
 	    if (chance <= BallistixConfig.INSTANCE.EXPLOSIVE_EXOTHERMIC_CHANCE_FOR_LAVA.get()) {
 
@@ -99,7 +101,7 @@ public class BlastExothermic extends BlastLasting implements IHasCustomRender {
 
 	    } else if (chance <= BallistixConfig.INSTANCE.EXPLOSIVE_EXOTHERMIC_CHANCE_TO_BURN.get()) {
 
-		int selection = world.random.nextIntBetweenInclusive(0, 5);
+		int selection = world.getRandom().nextIntBetweenInclusive(0, 5);
 
 		BlockState newState = null;
 
@@ -187,6 +189,7 @@ public class BlastExothermic extends BlastLasting implements IHasCustomRender {
 	if (world.isClientSide()) {
 	    return shouldRenderCustomClient;
 	}
+	ThreadSimpleBlast thread = this.thread;
 	return thread == null || thread.isComplete;
     }
 

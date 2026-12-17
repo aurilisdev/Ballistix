@@ -1,6 +1,6 @@
 package ballistix.common.item;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.api.blast.IBlast;
 import ballistix.api.missile.MissileManager;
@@ -14,8 +14,8 @@ import ballistix.registers.BallistixItems;
 import ballistix.registers.BallistixSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;

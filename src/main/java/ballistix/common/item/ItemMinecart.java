@@ -11,8 +11,8 @@ import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
@@ -48,7 +48,6 @@ public class ItemMinecart extends ItemVoltaic {
 	}
 	ItemStack itemstack = context.getItemInHand();
 	if (!level.isClientSide()) {
-	    @SuppressWarnings("null")
 	    RailShape railshape = blockstate.getBlock() instanceof BaseRailBlock rail
 		    ? rail.getRailDirection(blockstate, level, blockpos, null)
 		    : RailShape.NORTH_SOUTH;
@@ -75,7 +74,6 @@ public class ItemMinecart extends ItemVoltaic {
     private static final DispenseItemBehavior DISPENSE_ITEM_BEHAVIOR = new DefaultDispenseItemBehavior() {
 	private final DefaultDispenseItemBehavior defaultDispenseItemBehavior = new DefaultDispenseItemBehavior();
 
-	@SuppressWarnings("null")
 	@Override
 	public ItemStack execute(BlockSource source, ItemStack stack) {
 	    Direction direction = source.state().getValue(DispenserBlock.FACING);

@@ -26,6 +26,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.data.DatapackBuiltinEntriesProvider;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import voltaic.datagen.utils.client.BaseLangKeyProvider;
+import voltaic.datagen.utils.server.DataGenComponents;
 
 /**
  * MC 1.21.4 split datagen into GatherDataEvent.Client / GatherDataEvent.Server
@@ -52,7 +53,13 @@ public class DataGenerators {
 
 	PackOutput output = event.getGenerator().getPackOutput();
 
-	CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
+	// MC 26.1: bind default data components before any provider runs, so the
+	// new ItemStack(...) constructions in the recipe providers do not hit
+	// "Components not bound yet" (Holder.Reference#components() is null until
+	// bound; pure datagen never loads server resources). Same wiring as the
+	// Electrodynamics and Nuclear-Science data generators.
+	CompletableFuture<HolderLookup.Provider> lookupProvider = DataGenComponents.bindDefaultComponents(
+		event.getLookupProvider());
 
 	DatapackBuiltinEntriesProvider datapacks = new DatapackBuiltinEntriesProvider(output, lookupProvider,
 		new RegistrySetBuilder()

@@ -2,7 +2,7 @@ package ballistix.api.missile.virtual;
 
 import java.util.UUID;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -131,7 +131,7 @@ public class VirtualMissile {
 	}
 
 	if (payloadData.getFlightPath() != FlightPath.ROCKET_LAUNCHER
-		&& targetData.target.equals(BlockEntityUtils.OUT_OF_REACH) || payloadData.blastId == null) {
+		&& targetData.target.equals(BlockEntityUtils.OUT_OF_REACH)) {
 	    hasExploded = true;
 	    return;
 	}
@@ -142,7 +142,8 @@ public class VirtualMissile {
 
 	EntityBlast pBlastEntity = blastEntity;
 	if (pBlastEntity != null) {
-	    if (pBlastEntity.isRemoved() || pBlastEntity.getBlast().hasStarted) {
+	    var blast = pBlastEntity.getBlast();
+	    if (pBlastEntity.isRemoved() || blast != null && blast.hasStarted) {
 		hasExploded = true;
 	    }
 	    return;
@@ -162,6 +163,11 @@ public class VirtualMissile {
 		|| position.y <= level.getMinY()) {
 
 	    IBlast explosive = Blast.BLAST_MAP.get(payloadData.blastId);
+	    if (explosive == null) {
+		// A saved missile may refer to a blast that is no longer registered.
+		hasExploded = true;
+		return;
+	    }
 
 	    if (collisionPos == null) {
 		collisionPos = new BlockPos((int) position.x, targetData.target.getY(), (int) position.z);
@@ -169,25 +175,20 @@ public class VirtualMissile {
 
 	    Blast b = explosive.createBlast(level, collisionPos, null, pBlastEntity);
 
-	    if (b != null) {
+	    if (b.isInstantaneous() && !(b instanceof IHasCustomRender)) {
+		b.performExplosion();
 
-		if (b.isInstantaneous() && !(b instanceof IHasCustomRender)) {
-		    b.performExplosion();
+		hasExploded = true;
 
-		    hasExploded = true;
-
-		} else {
-		    blastEntity = b.performExplosion();
-		    if (!targetData.usingAirburst
-			    || targetData.usingAirburst && position.y > targetData.target.getY()) {
-			position = new Vec3(position.x - speed * deltaMovement.x, position.y - speed * deltaMovement.y,
-				position.z - speed * deltaMovement.z);
-		    }
+	    } else {
+		blastEntity = b.performExplosion();
+		if (!targetData.usingAirburst
+			|| targetData.usingAirburst && position.y > targetData.target.getY()) {
+		    position = new Vec3(position.x - speed * deltaMovement.x, position.y - speed * deltaMovement.y,
+			    position.z - speed * deltaMovement.z);
 		}
-		return;
-
 	    }
-
+	    return;
 	}
 
 	if (payloadData.getFlightPath() == FlightPath.SILO || payloadData.getFlightPath() == FlightPath.SILO_CLUSTER) {

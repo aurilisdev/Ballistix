@@ -9,7 +9,7 @@ import ballistix.common.settings.BallistixConfig;
 import ballistix.common.tile.TileVerticalLaunchSilo;
 import ballistix.prefab.utils.BallistixTextUtils;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -38,7 +38,6 @@ public class ScreenVLS extends GenericScreen<ContainerVLS> {
 
     public ScreenVLS(ContainerVLS container, Inventory inv, Component title) {
 	super(container, inv, title);
-
 	addComponent(
 		new ScreenComponentElectricInfo(this::getElectricInformation, -AbstractScreenComponentInfo.SIZE + 1, 2)
 			.wattage(BallistixConfig.INSTANCE.MISSILESILO_USAGE.getAsDouble() * 20));
@@ -190,8 +189,8 @@ public class ScreenVLS extends GenericScreen<ContainerVLS> {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-	super.render(graphics, mouseX, mouseY, partialTicks);
+    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	super.extractContents(graphics, mouseX, mouseY, partialTicks);
 	if (needsUpdate) {
 	    needsUpdate = false;
 	    menu.getSafeHost().ifPresent(silo -> {

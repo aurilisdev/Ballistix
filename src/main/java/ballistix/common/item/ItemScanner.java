@@ -6,8 +6,8 @@ import ballistix.prefab.utils.BallistixTextUtils;
 import ballistix.registers.BallistixCreativeTabs;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -53,13 +53,17 @@ public class ItemScanner extends ItemElectric {
 
 	if (player.level() instanceof ServerLevel serverLevel) {
 
-	    TrackerSecurityData.get(serverLevel.getServer()).incrementRevision(target.getUUID());
+	    var server = serverLevel.getServer();
+	    if (server == null)
+		return InteractionResult.PASS;
+	    TrackerSecurityData.get(server).incrementRevision(target.getUUID());
 
 	    extractPower(stack, USAGE, false);
 
-	    player.displayClientMessage(BallistixTextUtils
+	    // MC 26.1 removed Player#displayClientMessage; the action-bar variant is gone.
+	    player.sendSystemMessage(BallistixTextUtils
 		    .chatMessage("scanner.cleared", target.getName().copy().withStyle(ChatFormatting.YELLOW))
-		    .withStyle(ChatFormatting.WHITE), true);
+		    .withStyle(ChatFormatting.WHITE));
 	}
 
 	return player.level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME;

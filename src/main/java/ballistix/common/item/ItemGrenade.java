@@ -5,8 +5,8 @@ import ballistix.common.block.subtype.SubtypeBlast;
 import ballistix.common.entity.EntityGrenade;
 import ballistix.registers.BallistixCreativeTabs;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -52,7 +52,7 @@ public class ItemGrenade extends ItemVoltaic {
 	    return false;
 	}
 	world.playSound(null, entityLiving.getX(), entityLiving.getY(), entityLiving.getZ(), SoundEvents.TNT_PRIMED,
-		SoundSource.BLOCKS, 0.5F, 0.4F / (world.random.nextFloat() * 0.4F + 0.8F));
+		SoundSource.BLOCKS, 0.5F, 0.4F / (world.getRandom().nextFloat() * 0.4F + 0.8F));
 
 	float throwEnergy = (float) (getUseDuration(itemStack, entityLiving) - timeLeft)
 		/ (float) getUseDuration(itemStack, entityLiving) + 0.7f;

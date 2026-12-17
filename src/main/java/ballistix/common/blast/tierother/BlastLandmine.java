@@ -1,6 +1,6 @@
 package ballistix.common.blast.tierother;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.common.blast.util.Blast;
 import ballistix.common.block.subtype.SubtypeBlast;
@@ -30,8 +30,8 @@ public class BlastLandmine extends Blast {
 	hasStarted = true;
 	for (int i = 0; i < BallistixConfig.INSTANCE.EXPLOSIVE_FRAGMENTATION_SHRAPNEL_COUNT.get(); i++) {
 	    EntityShrapnel shrapnel = new EntityShrapnel(world, owner);
-	    float yaw = world.random.nextFloat() * 360;
-	    float pitch = world.random.nextFloat() * 90 - 75;
+	    float yaw = world.getRandom().nextFloat() * 360;
+	    float pitch = world.getRandom().nextFloat() * 90 - 75;
 	    shrapnel.snapTo(position.getX(), position.getY() + 1.0, position.getZ(), yaw, pitch);
 	    shrapnel.shootFromRotation(null, pitch, yaw, 0.0F, 0.5f, 0.0F);
 	    shrapnel.isExplosive = true;

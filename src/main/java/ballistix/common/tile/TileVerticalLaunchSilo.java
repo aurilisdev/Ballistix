@@ -1,5 +1,7 @@
 package ballistix.common.tile;
 
+import org.jspecify.annotations.Nullable;
+
 import ballistix.Ballistix;
 import ballistix.api.blast.IBlast;
 import ballistix.api.missile.MissileManager;
@@ -166,7 +168,7 @@ public class TileVerticalLaunchSilo extends GenericTile
 	ChunkPos chunkPos = level.getChunk(worldPosition).getPos();
 
 	if (BallistixConfig.INSTANCE.SHOULD_CHUNKLOAD.get()) {
-	    ChunkloaderManager.TICKET_CONTROLLER.forceChunk((ServerLevel) level, worldPosition, chunkPos.x, chunkPos.z,
+	    ChunkloaderManager.TICKET_CONTROLLER.forceChunk((ServerLevel) level, worldPosition, chunkPos.x(), chunkPos.z(),
 		    false, true);
 	}
 
@@ -181,7 +183,7 @@ public class TileVerticalLaunchSilo extends GenericTile
 	ChunkPos chunkPos = level.getChunk(worldPosition).getPos();
 
 	if (BallistixConfig.INSTANCE.SHOULD_CHUNKLOAD.get()) {
-	    ChunkloaderManager.TICKET_CONTROLLER.forceChunk((ServerLevel) level, worldPosition, chunkPos.x, chunkPos.z,
+	    ChunkloaderManager.TICKET_CONTROLLER.forceChunk((ServerLevel) level, worldPosition, chunkPos.x(), chunkPos.z(),
 		    true, true);
 	}
     }
@@ -313,8 +315,8 @@ public class TileVerticalLaunchSilo extends GenericTile
 
     @Override
     public int launch(Level level, ILauncherControlPanel panel, boolean redstoneTriggered, int inaccuracy) {
-	double length = inaccuracy * level.random.nextDouble();
-	double angle = level.random.nextDouble() * 2 * Math.PI;
+	double length = inaccuracy * level.getRandom().nextDouble();
+	double angle = level.getRandom().nextDouble() * 2 * Math.PI;
 	int offsetX = (int) (length * Math.cos(angle));
 	int offsetZ = (int) (length * Math.sin(angle));
 
@@ -398,12 +400,12 @@ public class TileVerticalLaunchSilo extends GenericTile
     }
 
     @Override
-    public ILauncherPlatform getPlatform() {
+    public @Nullable ILauncherPlatform getPlatform() {
 	return this;
     }
 
     @Override
-    public ILauncherSupportFrame getSupportFrame() {
+    public @Nullable ILauncherSupportFrame getSupportFrame() {
 	return this;
     }
 

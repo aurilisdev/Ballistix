@@ -3,7 +3,7 @@ package ballistix.common.settings;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 public class BallistixConfig {
-    public static BallistixConfig INSTANCE;
+    public static final BallistixConfig INSTANCE = new BallistixConfig();
 
     public ModConfigSpec SPEC;
 

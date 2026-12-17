@@ -1,6 +1,6 @@
 package ballistix.common.blast.tier1;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.api.blast.IBlast;
 import ballistix.common.blast.util.Blast;
@@ -30,9 +30,9 @@ public class BlastAnvil extends Blast {
 	    world.playSound(null, position, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 1.0F, 1.0F);
 	    for (int i = 0; i < BallistixConfig.INSTANCE.EXPLOSIVE_ANVIL_ANVILSPERBLAST.getAsInt(); i++) {
 
-		float xVel = (world.random.nextBoolean() ? 1.0F : -1.0F) * world.random.nextFloat();
+		float xVel = (world.getRandom().nextBoolean() ? 1.0F : -1.0F) * world.getRandom().nextFloat();
 		float yVel = 1.0F;
-		float zVel = (world.random.nextBoolean() ? 1.0F : -1.0F) * world.random.nextFloat();
+		float zVel = (world.getRandom().nextBoolean() ? 1.0F : -1.0F) * world.getRandom().nextFloat();
 		FallingBlockEntity anvil = new FallingBlockEntity(EntityType.FALLING_BLOCK, world);
 		anvil.blockState = Blocks.ANVIL.defaultBlockState();
 		anvil.blocksBuilding = true;

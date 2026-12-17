@@ -1,4 +1,4 @@
-@NothingNullByDefault
+@NullMarked
 package ballistix.common.tile.silo;
 
-import voltaic.api.annotation.NothingNullByDefault;
+import org.jspecify.annotations.NullMarked;

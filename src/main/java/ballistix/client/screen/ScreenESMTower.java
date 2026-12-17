@@ -1,6 +1,5 @@
 package ballistix.client.screen;
 
-import net.minecraft.client.input.MouseButtonEvent;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -9,6 +8,7 @@ import ballistix.common.settings.BallistixConfig;
 import ballistix.prefab.screen.WrapperESMTowerDetections;
 import ballistix.prefab.utils.BallistixTextUtils;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
@@ -83,21 +83,19 @@ public class ScreenESMTower extends GenericScreen<ContainerESMTower> {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-	if (wrapper != null) {
-	    if (scrollY > 0) {
-		// scroll up
-		wrapper.handleMouseScroll(-1);
-	    } else if (scrollY < 0) {
-		// scroll down
-		wrapper.handleMouseScroll(1);
-	    }
+	if (scrollY > 0) {
+	    // scroll up
+	    wrapper.handleMouseScroll(-1);
+	} else if (scrollY < 0) {
+	    // scroll down
+	    wrapper.handleMouseScroll(1);
 	}
 	return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-	if (slider != null && slider.isVisible()) {
+	if (slider.isVisible()) {
 	    slider.mouseClicked(event, doubleClick);
 	}
 	return super.mouseClicked(event, doubleClick);
@@ -105,7 +103,7 @@ public class ScreenESMTower extends GenericScreen<ContainerESMTower> {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-	if (slider != null && slider.isVisible()) {
+	if (slider.isVisible()) {
 	    slider.mouseReleased(event);
 	}
 	return super.mouseReleased(event);

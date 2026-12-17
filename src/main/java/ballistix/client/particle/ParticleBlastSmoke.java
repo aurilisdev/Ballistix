@@ -1,5 +1,7 @@
 package ballistix.client.particle;
 
+import org.jspecify.annotations.Nullable;
+
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
@@ -7,7 +9,7 @@ import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.ParticleResources;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.client.renderer.state.QuadParticleRenderState;
+import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
@@ -67,7 +69,7 @@ public class ParticleBlastSmoke extends SingleQuadParticle {
 	quadSize = options.scale;
 	startQuadSize = options.scale;
 	lifetime = options.lifetime;
-	setSprite(sprites.get(level.random));
+	setSprite(sprites.get(level.getRandom()));
 	hasPhysics = options.hasPhysics;
 	burning = options.burning;
 	friction = options.friction;
@@ -75,7 +77,7 @@ public class ParticleBlastSmoke extends SingleQuadParticle {
 	// Randomize values so particles don't look the same. Could be done in
 	// explosives, but this needs to be done for every explosive. Thus this saves
 	// space...
-	double brightnessRandom = 0.2 * level.random.nextDouble();
+	double brightnessRandom = 0.2 * level.getRandom().nextDouble();
 	burningTime *= 0.9 + brightnessRandom;
 	startRed *= 0.8 + brightnessRandom;
 	startGreen *= 0.8 + brightnessRandom;
@@ -87,7 +89,7 @@ public class ParticleBlastSmoke extends SingleQuadParticle {
 	gCol *= 0.4 + brightnessRandom;
 	bCol *= 0.4 + brightnessRandom;
 	endGray *= 0.8 + brightnessRandom;
-	gravity *= burning ? 0.75 + level.random.nextDouble() * 0.5 : 1.5 * level.random.nextDouble();
+	gravity *= burning ? 0.75 + level.getRandom().nextDouble() * 0.5 : 1.5 * level.getRandom().nextDouble();
     }
 
     @Override
@@ -142,7 +144,7 @@ public class ParticleBlastSmoke extends SingleQuadParticle {
 	}
 
 	@Override
-	public Particle createParticle(ParticleOptionsBlastSmoke type, ClientLevel level, double x, double y, double z,
+	public @Nullable Particle createParticle(ParticleOptionsBlastSmoke type, ClientLevel level, double x, double y, double z,
 		double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
 	    return new ParticleBlastSmoke(level, x, y, z, xSpeed, ySpeed, zSpeed, type, sprites);
 	}

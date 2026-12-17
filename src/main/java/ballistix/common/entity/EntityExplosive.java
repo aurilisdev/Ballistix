@@ -2,7 +2,7 @@ package ballistix.common.entity;
 
 import java.util.UUID;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.api.blast.IBlast;
 import ballistix.api.entity.IDefusable;
@@ -33,7 +33,7 @@ public class EntityExplosive extends Entity implements IDefusable, TraceableEnti
 	    EntityDataSerializers.INT);
     private static final EntityDataAccessor<String> TYPE = SynchedEntityData.defineId(EntityExplosive.class,
 	    EntityDataSerializers.STRING);
-    public Identifier blastId = null;
+    public @Nullable Identifier blastId;
     public int fuse = 80;
     @Nullable
     private UUID ownerUUID;
@@ -74,7 +74,7 @@ public class EntityExplosive extends Entity implements IDefusable, TraceableEnti
     public EntityExplosive(Level worldIn, double x, double y, double z, @Nullable Entity owner) {
 	this(BallistixEntities.ENTITY_EXPLOSIVE.get(), worldIn);
 	setPos(x, y, z);
-	double d0 = worldIn.random.nextDouble() * ((float) Math.PI * 2F);
+	double d0 = worldIn.getRandom().nextDouble() * ((float) Math.PI * 2F);
 	this.setDeltaMovement(-Math.sin(d0) * 0.02D, 0.2F, -Math.cos(d0) * 0.02D);
 	xo = x;
 	yo = y;
@@ -92,15 +92,15 @@ public class EntityExplosive extends Entity implements IDefusable, TraceableEnti
 	fuse = explosive.fuse();
     }
 
-    public IBlast getBlastType() {
+    public @Nullable IBlast getBlastType() {
 	return blastId == null ? null : Blast.BLAST_MAP.get(blastId);
     }
 
     @Override
     public void defuse() {
 	remove(RemovalReason.DISCARDED);
-	if (blastId != null) {
-	    IBlast blast = Blast.BLAST_MAP.get(blastId);
+	IBlast blast = getBlastType();
+	if (blast != null) {
 	    ItemEntity item = new ItemEntity(level(), getBlockX() + 0.5, getBlockY() + 0.5, getBlockZ() + 0.5,
 		    new ItemStack(blast.getExplosiveItem().get()));
 	    level().addFreshEntity(item);
@@ -137,19 +137,15 @@ public class EntityExplosive extends Entity implements IDefusable, TraceableEnti
 	    this.setDeltaMovement(getDeltaMovement().multiply(0.7D, -0.5D, 0.7D));
 	}
 
-	if (!level().isClientSide() && blastId != null && Blast.BLAST_MAP.get(blastId) == SubtypeBlast.largeantimatter) {
+	if (!level().isClientSide() && getBlastType() == SubtypeBlast.largeantimatter) {
 
 	    for (EntityBlast entity : level().getEntitiesOfClass(EntityBlast.class,
 		    getBoundingBox().inflate(getDeltaMovement().length()))) {
-		if (entity.blastId == SubtypeBlast.darkmatter.id() && entity.getBlast() != null) {
-		    BlastDarkmatter blast = (BlastDarkmatter) entity.getBlast();
+		if (entity.getIBlastType() == SubtypeBlast.darkmatter && entity.getBlast() instanceof BlastDarkmatter blast) {
 		    blast.canceled = true;
 		    entity.remove(RemovalReason.DISCARDED);
-		    IBlast explosive = Blast.BLAST_MAP.get(blastId);
-		    Blast b = explosive.createBlast(level(), blockPosition(), getOwner(), this);
-		    if (b != null) {
-			b.performExplosion();
-		    }
+		    SubtypeBlast.largeantimatter.createBlast(level(), blockPosition(), getOwner(), this)
+			    .performExplosion();
 		    removeAfterChangingDimensions();
 		    return;
 		}
@@ -162,15 +158,13 @@ public class EntityExplosive extends Entity implements IDefusable, TraceableEnti
 	    if (!level().isClientSide()) {
 		remove(RemovalReason.DISCARDED);
 	    }
-	    if (blastId != null) {
-		IBlast explosive = Blast.BLAST_MAP.get(blastId);
-		Blast b = explosive.createBlast(level(), blockPosition(), getOwner(), this);
-		if (b != null) {
-		    b.performExplosion();
-		}
+	    IBlast explosive = getBlastType();
+	    if (explosive != null) {
+		explosive.createBlast(level(), blockPosition(), getOwner(), this).performExplosion();
 	    }
 	} else {
-	    updateInWaterStateAndDoFluidPushing();
+	    // MC 26.1: the water-state/fluid-push step is now updateFluidInteraction().
+	    updateFluidInteraction();
 	    if (level().isClientSide()) {
 		level().addParticle(ParticleTypes.LAVA, getX(), getY() + 0.5D, getZ(), 0.0D, 0.0D, 0.0D);
 	    }
@@ -199,7 +193,7 @@ public class EntityExplosive extends Entity implements IDefusable, TraceableEnti
 	    ownerUUID = UUIDUtil.uuidFromIntArray(owner);
 	    cachedOwner = null;
 	}
-	blastId = input.read("type", Identifier.CODEC).orElse(blastId);
+	input.read("type", Identifier.CODEC).ifPresent(id -> blastId = id);
     }
 
     // 1.21.4: Entity.hurtServer became abstract (Entity.hurt is now final), so

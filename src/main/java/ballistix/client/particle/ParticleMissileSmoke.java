@@ -1,5 +1,7 @@
 package ballistix.client.particle;
 
+import org.jspecify.annotations.Nullable;
+
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
@@ -7,7 +9,7 @@ import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.ParticleResources;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.client.renderer.state.QuadParticleRenderState;
+import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import voltaic.Voltaic;
@@ -108,7 +110,7 @@ public class ParticleMissileSmoke extends SingleQuadParticle {
 	}
 
 	@Override
-	public Particle createParticle(ParticleOptionsMissileSmoke type, ClientLevel level, double x, double y,
+	public @Nullable Particle createParticle(ParticleOptionsMissileSmoke type, ClientLevel level, double x, double y,
 		double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
 	    return new ParticleMissileSmoke(level, x, y, z, xSpeed, ySpeed, zSpeed, type, sprites);
 	}

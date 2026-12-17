@@ -1,7 +1,6 @@
 package ballistix.common.tile.turret.antimissile;
 
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.api.missile.virtual.VirtualMissile;
 import ballistix.api.turret.ITarget;
@@ -41,7 +40,7 @@ public class TileTurretLaser extends TileTurretAntimissile implements ITickableS
     public final SingleProperty<Boolean> firing = property(
 	    new SingleProperty<>(getPropertyManager(), PropertyTypes.BOOLEAN, "isfiring", false));
 
-    private LivingEntity livingTarget = null;
+    private @Nullable LivingEntity livingTarget;
     private boolean isPlaying = false;
 
     public TileTurretLaser(BlockPos worldPos, BlockState blockState) {
@@ -99,7 +98,8 @@ public class TileTurretLaser extends TileTurretAntimissile implements ITickableS
 
 	float damage = (float) (multiplier * BallistixConfig.INSTANCE.LASER_TURRET_BASE_DAMAGE.get());
 
-	if (livingTarget == null) {
+	LivingEntity currentTarget = livingTarget;
+	if (currentTarget == null) {
 
 	    VirtualMissile missile = (VirtualMissile) target.getTarget();
 
@@ -107,8 +107,8 @@ public class TileTurretLaser extends TileTurretAntimissile implements ITickableS
 
 	} else {
 
-	    livingTarget.hurt(livingTarget.damageSources().source(BallistixDamageTypes.LASER_TURRET), damage);
-	    livingTarget.igniteForTicks(10);
+	    currentTarget.hurt(currentTarget.damageSources().source(BallistixDamageTypes.LASER_TURRET), damage);
+	    currentTarget.igniteForTicks(10);
 
 	}
 
@@ -127,9 +127,9 @@ public class TileTurretLaser extends TileTurretAntimissile implements ITickableS
 	    SoundBarrierMethods.playTileSound(BallistixSounds.SOUND_LASER_TURRETFIRING.get(), SoundSource.BLOCKS, this,
 		    1.0F, 1.0F, true);
 	}
-	if (overheated.getValue() && level.random.nextDouble() < 0.5) {
-	    level.addParticle(ParticleTypes.LARGE_SMOKE, getBlockPos().getX() + level.random.nextDouble(),
-		    getBlockPos().getY() + level.random.nextDouble(), getBlockPos().getZ() + level.random.nextDouble(),
+	if (overheated.getValue() && level.getRandom().nextDouble() < 0.5) {
+	    level.addParticle(ParticleTypes.LARGE_SMOKE, getBlockPos().getX() + level.getRandom().nextDouble(),
+		    getBlockPos().getY() + level.getRandom().nextDouble(), getBlockPos().getZ() + level.getRandom().nextDouble(),
 		    0, 0, 0);
 	}
     }
@@ -142,7 +142,7 @@ public class TileTurretLaser extends TileTurretAntimissile implements ITickableS
 
     @Nullable
     @Override
-    public Vec3 getTargetPosition(@NotNull ITarget target) {
+    public Vec3 getTargetPosition(ITarget target) {
 	return target.getTargetLocation();
     }
 
@@ -186,8 +186,9 @@ public class TileTurretLaser extends TileTurretAntimissile implements ITickableS
 	    livingTarget = findLivingTarget(level, mode);
 	}
 
-	if (livingTarget != null) {
-	    target = new ITarget.TargetLivingEntity(livingTarget);
+	LivingEntity currentTarget = livingTarget;
+	if (currentTarget != null) {
+	    target = new ITarget.TargetLivingEntity(currentTarget);
 	    targetingEntity.setValue(true);
 	    targetPos.setValue(target.getTargetLocation());
 	    return target;

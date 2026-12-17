@@ -2,7 +2,7 @@ package ballistix.common.tile.turret.antimissile;
 
 import java.util.Optional;
 
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.api.missile.MissileManager;
 import ballistix.api.missile.virtual.VirtualProjectile;
@@ -41,7 +41,7 @@ public class TileTurretCIWS extends TileTurretAntimissileProjectile implements I
 	    new SingleProperty<>(getPropertyManager(), PropertyTypes.BOOLEAN, "targetingentity", false));
 
     private boolean isPlaying = false;
-    private LivingEntity livingTarget = null;
+    private @Nullable LivingEntity livingTarget;
 
     public TileTurretCIWS(BlockPos worldPos, BlockState blockState) {
 	super(BallistixTiles.TILE_CIWSTURRET.get(), worldPos, blockState,
@@ -191,9 +191,10 @@ public class TileTurretCIWS extends TileTurretAntimissileProjectile implements I
 	    livingTarget = findLivingTarget(level, mode);
 	}
 
-	if (livingTarget != null) {
+	LivingEntity currentTarget = livingTarget;
+	if (currentTarget != null) {
 	    targetingEntity.setValue(true);
-	    return new ITarget.TargetLivingEntity(livingTarget);
+	    return new ITarget.TargetLivingEntity(currentTarget);
 	}
 
 	return null;

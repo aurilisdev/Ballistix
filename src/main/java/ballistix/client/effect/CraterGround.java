@@ -5,7 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -58,7 +58,7 @@ public class CraterGround {
      */
     public void report(List<BlockPos> reported, int age) {
 	for (BlockPos floor : reported) {
-	    long column = ChunkPos.asLong(floor.getX(), floor.getZ());
+	    long column = ChunkPos.pack(floor.getX(), floor.getZ());
 	    Integer index = indexByColumn.putIfAbsent(column, floors.size());
 	    if (index == null)
 		floors.add(floor);

@@ -1,24 +1,25 @@
 package ballistix.client.render.entity;
 
+import org.jspecify.annotations.Nullable;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import ballistix.api.blast.IBlast;
 import ballistix.common.blast.util.Blast;
 import ballistix.common.entity.EntityGrenade;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.minecraft.client.renderer.entity.ItemEntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.ItemEntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 
 public class RenderGrenade extends EntityRenderer<EntityGrenade, RenderGrenade.RenderGrenadeState> {
-    private ItemEntity itemEntity;
+    private @Nullable ItemEntity itemEntity;
     private final ItemEntityRenderer itemRenderer;
 
     /**
@@ -27,7 +28,7 @@ public class RenderGrenade extends EntityRenderer<EntityGrenade, RenderGrenade.R
      * extraction.
      */
     public static class RenderGrenadeState extends EntityRenderState {
-	public EntityGrenade entity;
+	public @Nullable EntityGrenade entity;
 	public float entityYaw;
     }
 
@@ -56,12 +57,16 @@ public class RenderGrenade extends EntityRenderer<EntityGrenade, RenderGrenade.R
     public void submit(RenderGrenadeState state, PoseStack matrixStackIn, SubmitNodeCollector collector,
 	    CameraRenderState camera) {
 	EntityGrenade entityIn = state.entity;
+	if (entityIn == null)
+	    return;
 	float partialTicks = state.partialTick;
 	IBlast blast = entityIn.getExplosiveType();
 	if (blast != null) {
 	    matrixStackIn.pushPose();
-	    if (itemEntity == null) {
+	    ItemEntity itemEntity = this.itemEntity;
+	    if (itemEntity == null || itemEntity.level() != entityIn.level()) {
 		itemEntity = new ItemEntity(EntityType.ITEM, entityIn.level());
+		this.itemEntity = itemEntity;
 	    }
 	    itemEntity.setPos(entityIn.getX(), entityIn.getY(), entityIn.getZ());
 	    itemEntity.setItem(new ItemStack(Blast.BLAST_TO_GRENADE_MAP.get(blast)));

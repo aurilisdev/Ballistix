@@ -33,7 +33,7 @@ base {
     archivesName = mod_id
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 // MIGRATION DIAGNOSTIC: raise javac error cap so the full error list is visible (default stops at 100).
 tasks.withType(JavaCompile).configureEach {
@@ -72,7 +72,7 @@ neoForge {
         server {
             server()
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
-            //programArgument '--nogui'
+            programArgument '--nogui'
 
         }
 
@@ -113,13 +113,23 @@ neoForge {
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
+// 26.1 campaign: isolate game directories for unattended client/server gate runs via
+// -PgameDir=<absolute path>. Without the property, runs use the default `run` directory.
+tasks.matching { it.hasProperty('gameDirectory') }.configureEach { t ->
+    if (project.hasProperty('gameDir')) {
+        def dir = project.layout.projectDirectory.dir(project.property('gameDir').toString())
+        t.gameDirectory.set(dir)
+        logger.lifecycle("[campaign] run '{}' gameDirectory overridden to {}", t.name, dir.asFile.absolutePath)
+    }
+}
+
 configurations {
     runtimeClasspath.extendsFrom localRuntime
 }
 
 dependencies {
-    implementation "voltaic:Voltaic:1.21.11-1.2.4"
-    implementation "electrodynamics:Electrodynamics:1.21.11-1.1.1"
+    implementation "voltaic:Voltaic:26.1-1.2.4"
+    implementation "electrodynamics:Electrodynamics:26.1-1.1.1"
     // Nuclear Science and Modular Forcefields are hard compile+runtime deps here
     // (BlastAntimatter/BlastDarkmatter/Blast read FortronFieldData, Blast reads MFFSConfig and
     // DynamicRay checks ModularForcefieldsBlocks, and the NS compat package touches
@@ -129,8 +139,10 @@ dependencies {
     // For the 1.21.8 port both were re-published to mavenLocal under their canonical coordinates
     // (nuclearscience:Nuclear-Science, modularforcefields:Modular-Forcefields) after their own ports;
     // the 1.21.11 pins below follow the same pattern, published from their own 1.21.11 ports.
-    implementation "nuclearscience:Nuclear-Science:1.21.11-0.10.0"
-    implementation "modularforcefields:Modular-Forcefields:1.21.11-0.6.1"
+    // 26.1 campaign: all four pins updated to the 26.1 builds published from their own 26.1
+    // ports (Voltaic, Electrodynamics, Nuclear-Science and Modular-Forcefields gates 0-8).
+    implementation "nuclearscience:Nuclear-Science:26.1-0.10.0"
+    implementation "modularforcefields:Modular-Forcefields:26.1-0.6.1"
 
     compileOnly group: 'com.griefdefender', name: 'api', version: '2.1.1-SNAPSHOT'
 

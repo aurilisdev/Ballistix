@@ -1,7 +1,5 @@
 package ballistix.client.render.tile;
 
-import java.util.List;
-
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import ballistix.api.silo.ILauncherPlatform;
@@ -10,9 +8,9 @@ import ballistix.common.item.ItemMissile;
 import ballistix.registers.BallistixItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.Sheets;
-import net.minecraft.client.renderer.block.model.BlockModelPart;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -20,6 +18,7 @@ import voltaic.client.render.AbstractTileRenderer;
 import voltaic.prefab.tile.GenericTile;
 import voltaic.prefab.tile.components.IComponentType;
 import voltaic.prefab.tile.components.type.ComponentInventory;
+import voltaic.prefab.utilities.RenderingUtils;
 
 public class RenderLauncherPlatform<T extends GenericTile & ILauncherPlatform> extends AbstractTileRenderer<T> {
 
@@ -48,7 +47,7 @@ public class RenderLauncherPlatform<T extends GenericTile & ILauncherPlatform> e
 
 	    matrixStackIn.pushPose();
 
-	    BlockModelPart model;
+	    BlockStateModelPart model;
 
 	    if (missile.missile.ordinal() == 0) {
 
@@ -76,9 +75,7 @@ public class RenderLauncherPlatform<T extends GenericTile & ILauncherPlatform> e
 		matrixStackIn.scale(1f, 1.25f, 1f);
 	    }
 
-	    Minecraft.getInstance().getBlockRenderer().getModelRenderer().tesselateBlock(level, List.of(model),
-		    tileEntityIn.getBlockState(), tileEntityIn.getBlockPos(), matrixStackIn,
-		    bufferIn.getBuffer(Sheets.solidBlockSheet()), false, 0);
+	    RenderingUtils.renderModel(model, ChunkSectionLayer.SOLID, matrixStackIn, bufferIn, 0, 0);
 
 	    matrixStackIn.popPose();
 
@@ -86,14 +83,12 @@ public class RenderLauncherPlatform<T extends GenericTile & ILauncherPlatform> e
 
 	    matrixStackIn.pushPose();
 
-	    BlockModelPart model = BallistixClientRegister.standaloneModel(BallistixClientRegister.MODEL_AAMISSILE_MK2);
+	    BlockStateModelPart model = BallistixClientRegister.standaloneModel(BallistixClientRegister.MODEL_AAMISSILE_MK2);
 
 	    matrixStackIn.translate(0.5f, 1F, 0.5f);
 	    // matrixStackIn.scale(1.5f, 2.5f, 1.5f);
 
-	    Minecraft.getInstance().getBlockRenderer().getModelRenderer().tesselateBlock(level, List.of(model),
-		    tileEntityIn.getBlockState(), tileEntityIn.getBlockPos(), matrixStackIn,
-		    bufferIn.getBuffer(Sheets.solidBlockSheet()), false, 0);
+	    RenderingUtils.renderModel(model, ChunkSectionLayer.SOLID, matrixStackIn, bufferIn, 0, 0);
 
 	    matrixStackIn.popPose();
 

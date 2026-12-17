@@ -2,7 +2,7 @@ package ballistix.common.entity;
 
 import java.util.UUID;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.api.blast.IBlast;
 import ballistix.api.entity.IDefusable;
@@ -44,7 +44,7 @@ public class EntityMinecart extends AbstractMinecart implements IDefusable, Trac
 	    EntityDataSerializers.INT);
     private static final EntityDataAccessor<String> TYPE = SynchedEntityData.defineId(EntityMinecart.class,
 	    EntityDataSerializers.STRING);
-    private Identifier blastId = null;
+    private @Nullable Identifier blastId;
     private int fuse = -1;
     private boolean exploded;
     @Nullable
@@ -97,11 +97,8 @@ public class EntityMinecart extends AbstractMinecart implements IDefusable, Trac
 	blastId = explosive.id();
     }
 
-    public IBlast getExplosiveType() {
-	if (Blast.BLAST_MAP.get(blastId) == null) {
-	    return Blast.BLAST_MAP.get(Blast.BLAST_MAP.keySet().iterator().next());
-	}
-	throw new IllegalStateException("No explosive type set for minecart");
+    public @Nullable IBlast getExplosiveType() {
+	return blastId == null ? null : Blast.BLAST_MAP.get(blastId);
     }
 
     @Override
@@ -173,7 +170,7 @@ public class EntityMinecart extends AbstractMinecart implements IDefusable, Trac
     // removed Type enum). This cart always dropped/represented as a minecart of its
     // blast.
     @Override
-    public ItemStack getPickResult() {
+    public @Nullable ItemStack getPickResult() {
 	return new ItemStack(getDropItem());
     }
 
@@ -181,12 +178,9 @@ public class EntityMinecart extends AbstractMinecart implements IDefusable, Trac
 	if (!level().isClientSide()) {
 	    exploded = true;
 	    remove(RemovalReason.DISCARDED);
-	    if (blastId != null) {
-		IBlast explosive = Blast.BLAST_MAP.get(blastId);
-		Blast b = explosive.createBlast(level(), blockPosition(), getOwner(), this);
-		if (b != null) {
-		    b.performExplosion();
-		}
+	    IBlast explosive = getExplosiveType();
+	    if (explosive != null) {
+		explosive.createBlast(level(), blockPosition(), getOwner(), this).performExplosion();
 	    }
 	}
     }
@@ -211,10 +205,9 @@ public class EntityMinecart extends AbstractMinecart implements IDefusable, Trac
 
     @Override
     protected Item getDropItem() {
-	if (blastId != null) {
-	    return Blast.BLAST_TO_MINECART_MAP.get(Blast.BLAST_MAP.get(blastId));
-	}
-	return Items.MINECART;
+	IBlast explosive = getExplosiveType();
+	Item item = explosive == null ? null : Blast.BLAST_TO_MINECART_MAP.get(explosive);
+	return item == null ? Items.MINECART : item;
     }
 
     @Override
@@ -288,6 +281,6 @@ public class EntityMinecart extends AbstractMinecart implements IDefusable, Trac
 	    ownerUUID = UUIDUtil.uuidFromIntArray(owner);
 	    cachedOwner = null;
 	}
-	blastId = input.read("type", Identifier.CODEC).orElse(blastId);
+	input.read("type", Identifier.CODEC).ifPresent(id -> blastId = id);
     }
 }

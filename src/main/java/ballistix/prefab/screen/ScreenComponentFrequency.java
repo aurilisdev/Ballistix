@@ -1,8 +1,8 @@
 package ballistix.prefab.screen;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import voltaic.api.screen.ITexture;
 import voltaic.prefab.screen.component.ScreenComponentGeneric;
@@ -11,7 +11,7 @@ import voltaic.prefab.utilities.math.Color;
 
 public class ScreenComponentFrequency extends ScreenComponentGeneric {
 
-    private Integer frequency;
+    private @Nullable Integer frequency;
 
     public ScreenComponentFrequency(int x, int y, int width, int height) {
 	super(x, y, width, height);
@@ -19,7 +19,7 @@ public class ScreenComponentFrequency extends ScreenComponentGeneric {
 
     @Override
     @SuppressWarnings("null")
-    public void renderBackground(GuiGraphics graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
+    public void renderBackground(GuiGraphicsExtractor graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
 	if (!isVisible() || gui == null) {
 	    return;
 	}
@@ -33,7 +33,7 @@ public class ScreenComponentFrequency extends ScreenComponentGeneric {
 	    return;
 	}
 
-	graphics.drawString(gui.getFontRenderer(), Component.literal(frequency + ""), guiWidth + xLocation + 5,
+	graphics.text(gui.getFontRenderer(), Component.literal(frequency + ""), guiWidth + xLocation + 5,
 		guiHeight + yLocation + 5, Color.WHITE.color(), false);
 
     }
@@ -42,7 +42,7 @@ public class ScreenComponentFrequency extends ScreenComponentGeneric {
 	this.frequency = frequency;
     }
 
-    public Integer getFrequency() {
+    public @Nullable Integer getFrequency() {
 	return frequency;
     }
 

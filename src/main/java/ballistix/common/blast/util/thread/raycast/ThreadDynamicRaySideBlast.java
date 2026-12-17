@@ -85,6 +85,9 @@ public class ThreadDynamicRaySideBlast extends Thread {
     @Override
     public void run() {
 	Level world = mainBlast.level;
+	if (world == null) {
+	    return;
+	}
 	IResistanceCallback callback = mainBlast.callBack;
 	Entity explosionSource = mainBlast.explosionSource;
 	BlockPos position = mainBlast.position;

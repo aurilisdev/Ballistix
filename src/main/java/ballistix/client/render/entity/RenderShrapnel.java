@@ -1,5 +1,7 @@
 package ballistix.client.render.entity;
 
+import org.jspecify.annotations.Nullable;
+
 import org.joml.Matrix4f;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -7,14 +9,14 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import ballistix.client.BallistixClientRegister;
 import ballistix.common.entity.EntityShrapnel;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import voltaic.prefab.utilities.math.Color;
@@ -28,7 +30,7 @@ public class RenderShrapnel extends EntityRenderer<EntityShrapnel, RenderShrapne
      * extraction.
      */
     public static class RenderShrapnelState extends EntityRenderState {
-	public EntityShrapnel entity;
+	public @Nullable EntityShrapnel entity;
     }
 
     public RenderShrapnel(Context renderManagerIn) {
@@ -51,6 +53,8 @@ public class RenderShrapnel extends EntityRenderer<EntityShrapnel, RenderShrapne
     @Override
     public void submit(RenderShrapnelState state, PoseStack stack, SubmitNodeCollector collector, CameraRenderState camera) {
 	EntityShrapnel entityShrapnel = state.entity;
+	if (entityShrapnel == null)
+	    return;
 	float partialticks = state.partialTick;
 	stack.pushPose();
 	stack.mulPose(MathUtils.rotVectorQuaternionDeg(

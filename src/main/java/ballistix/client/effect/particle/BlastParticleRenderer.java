@@ -7,18 +7,19 @@ import java.util.Iterator;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 
-import javax.annotation.Nullable;
-
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
+import org.jspecify.annotations.Nullable;
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.blaze3d.pipeline.ColorTargetState;
+import com.mojang.blaze3d.pipeline.DepthStencilState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.platform.DepthTestFunction;
+import com.mojang.blaze3d.platform.CompareOp;
 import com.mojang.blaze3d.platform.DestFactor;
 import com.mojang.blaze3d.platform.SourceFactor;
 import com.mojang.blaze3d.systems.RenderPass;
@@ -57,11 +58,14 @@ public class BlastParticleRenderer {
 
     private static final int MAX_PARTICLES = 16_384;
     // Unlike WEATHER_NO_DEPTH_WRITE, the original main-target blend replaces alpha.
+    // MC 26.1: blending moved into ColorTargetState and the depth test/write pair
+    // into DepthStencilState on the pipeline builder.
     private static final RenderPipeline PARTICLES_MAIN = RenderPipeline.builder(RenderPipelines.PARTICLE_SNIPPET)
 	    .withLocation(Ballistix.rl("pipeline/blast_particles_main"))
-	    .withBlend(new BlendFunction(SourceFactor.SRC_ALPHA, DestFactor.ONE_MINUS_SRC_ALPHA, SourceFactor.ONE,
-		    DestFactor.ZERO))
-	    .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST).withDepthWrite(false).withCull(false).build();
+	    .withColorTargetState(new ColorTargetState(
+		    new BlendFunction(SourceFactor.SRC_ALPHA, DestFactor.ONE_MINUS_SRC_ALPHA, SourceFactor.ONE,
+			    DestFactor.ZERO)))
+	    .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false)).withCull(false).build();
 
     private static final Deque<BlastParticle> PARTICLES = new ArrayDeque<>();
 
@@ -107,10 +111,12 @@ public class BlastParticleRenderer {
      * Stage enum, so each render stage is its own event subclass. The fabulous
      * check that used to pick between AFTER_PARTICLES and AFTER_WEATHER is now
      * encoded in which subclass fires; re-checking it here keeps a batch from being
-     * drawn twice if the setting changes mid-frame.
+     * drawn twice if the setting changes mid-frame. MC 26.1 dropped AFTER_PARTICLES;
+     * AfterTranslucentParticles is the stage right after the vanilla particle pass
+     * (same substitution as Electrodynamics and Nuclear-Science).
      */
     @SubscribeEvent
-    public static void onRenderAfterParticles(RenderLevelStageEvent.AfterParticles event) {
+    public static void onRenderAfterParticles(RenderLevelStageEvent.AfterTranslucentParticles event) {
 	if (Minecraft.useShaderTransparency()) {
 	    onRenderLevel(event, true);
 	}
@@ -225,11 +231,12 @@ public class BlastParticleRenderer {
 	    RenderSystem.bindDefaultUniforms(pass);
 	    pass.setUniform("DynamicTransforms", dynamicTransforms);
 	    // 1.21.11: bindSampler(name, view) became bindTexture(name, view, sampler); the lightmap has no
-	    // attached sampler, so bind a NEAREST/clamp-to-edge one from the cache (light levels must not
-	    // interpolate), matching the atlas sampler filtering.
+	    // attached sampler, so bind one from the cache. MC 26.1: gameRenderer.lightTexture() became
+	    // gameRenderer.lightmap() (a GpuTextureView), and vanilla's own particle pass samples it with a
+	    // clamp-to-edge LINEAR filter (ParticleFeatureRenderer#prepareRenderPass) - matched here exactly.
 	    pass.bindTexture("Sampler0", atlas.getTextureView(), atlas.getSampler());
-	    pass.bindTexture("Sampler2", minecraft.gameRenderer.lightTexture().getTextureView(),
-	    RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+	    pass.bindTexture("Sampler2", minecraft.gameRenderer.lightmap(),
+	    RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
 	    pass.setVertexBuffer(0, vertices);
 	    // A ring emits 192 vertices; the particle cap does not imply 16-bit indices.
 	    pass.setIndexBuffer(indices, indexType);

@@ -9,7 +9,7 @@ import ballistix.common.settings.BallistixConfig;
 import ballistix.common.tile.silo.TileLauncherControlPanelT3;
 import ballistix.prefab.utils.BallistixTextUtils;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -198,8 +198,8 @@ public class ScreenLauncherControlPanelT3 extends GenericScreen<ContainerLaunche
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-	super.render(graphics, mouseX, mouseY, partialTicks);
+    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	super.extractContents(graphics, mouseX, mouseY, partialTicks);
 	menu.getSafeHost().ifPresent(silo -> {
 	    if (needsUpdate) {
 		needsUpdate = false;

@@ -1,4 +1,4 @@
-@NothingNullByDefault
+@NullMarked
 package ballistix.common.blast.util.thread.raycast;
 
-import voltaic.api.annotation.NothingNullByDefault;
+import org.jspecify.annotations.NullMarked;

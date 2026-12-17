@@ -10,15 +10,16 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import ballistix.Ballistix;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.block.ModelBlockRenderer;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -227,7 +228,13 @@ public final class OrbitingDebris {
 	ClientLevel level = Minecraft.getInstance().level;
 	if (hole == null || level == null || hole.orbiters.isEmpty())
 	    return;
-	var dispatcher = Minecraft.getInstance().getBlockRenderer();
+	// MC 26.1: Minecraft#getBlockRenderer() and BlockRenderDispatcher#renderSingleBlock are
+	// gone; the state's baked BlockStateModel is tessellated with vanilla's ModelBlockRenderer,
+	// the same way Electrodynamics' RenderConnectBlock does. The tesselator bakes lighting
+	// into the quads itself, so the old packed-light argument (and its minimum-brightness
+	// floor for orbiting inside the carved-out ball) no longer has a consumer. Geometry is
+	// placed at the origin and positioned through the pose, exactly like renderSingleBlock did.
+	ModelBlockRenderer tesselator = new ModelBlockRenderer(true, false, Minecraft.getInstance().getBlockColors());
 
 	pose.pushPose();
 	// The entity stands on the block it was placed on; the hole is half a block
@@ -235,10 +242,7 @@ public final class OrbitingDebris {
 	pose.translate(0, 0.5, 0);
 	for (Orbiter orbiter : hole.orbiters) {
 	    Vector3f at = orbiter.position(partialTick);
-	    int light = LevelRenderer.getLightColor(level,
-		    BlockPos.containing(hole.centre.x + at.x, hole.centre.y + at.y, hole.centre.z + at.z));
-	    // Orbiting through the carved-out ball would otherwise be pitch black.
-	    light = LightTexture.pack(Math.max(LightTexture.block(light), 6), Math.max(LightTexture.sky(light), 6));
+	    BlockPos lookupPos = BlockPos.containing(hole.centre.x + at.x, hole.centre.y + at.y, hole.centre.z + at.z);
 
 	    float scale = orbiter.scale(partialTick);
 	    pose.pushPose();
@@ -246,7 +250,15 @@ public final class OrbitingDebris {
 	    pose.mulPose(new Quaternionf().rotationAxis(orbiter.spin(partialTick), orbiter.spinAxis));
 	    pose.scale(scale, scale, scale);
 	    pose.translate(-0.5f, -0.5f, -0.5f);
-	    dispatcher.renderSingleBlock(orbiter.state, pose, buffer, light, OverlayTexture.NO_OVERLAY);
+	    BlockStateModel model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(orbiter.state);
+	    tesselator.tesselateBlock((x, y, z, quad, instance) -> {
+		VertexConsumer blockBuffer = buffer.getBuffer(switch (quad.materialInfo().layer()) {
+		    case SOLID -> RenderTypes.solidMovingBlock();
+		    case CUTOUT -> RenderTypes.cutoutMovingBlock();
+		    case TRANSLUCENT -> RenderTypes.translucentMovingBlock();
+		});
+		blockBuffer.putBakedQuad(pose.last(), quad, instance);
+	    }, 0.0F, 0.0F, 0.0F, level, lookupPos, orbiter.state, model, orbiter.state.getSeed(lookupPos));
 	    pose.popPose();
 	}
 	pose.popPose();

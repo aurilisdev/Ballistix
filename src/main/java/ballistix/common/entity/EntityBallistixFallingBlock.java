@@ -4,7 +4,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import com.google.common.collect.Lists;
 
@@ -34,8 +34,6 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 
 public class EntityBallistixFallingBlock extends ThrowableProjectile implements IEntityWithComplexSpawn {
@@ -46,7 +44,7 @@ public class EntityBallistixFallingBlock extends ThrowableProjectile implements 
     private boolean hurtEntities;
     private int fallDamageMax = 40;
     private float fallDamageAmount = 2.0F;
-    public CompoundTag blockData;
+    public @Nullable CompoundTag blockData;
     protected static final EntityDataAccessor<BlockPos> DATA_START_POS = SynchedEntityData
 	    .defineId(EntityBallistixFallingBlock.class, EntityDataSerializers.BLOCK_POS);
     private Set<BlockPos> whitelist = new HashSet<>();
@@ -79,8 +77,6 @@ public class EntityBallistixFallingBlock extends ThrowableProjectile implements 
     public void setStartPos(BlockPos pos) {
 	entityData.set(DATA_START_POS, pos);
     }
-
-    @OnlyIn(Dist.CLIENT)
     public BlockPos getStartPos() {
 	return entityData.get(DATA_START_POS);
     }
@@ -171,7 +167,7 @@ public class EntityBallistixFallingBlock extends ThrowableProjectile implements 
 	    dropItem = input.getBooleanOr("DropItem", false);
 	}
 
-	blockData = input.read("TileEntityData", CompoundTag.CODEC).orElse(blockData);
+	input.read("TileEntityData", CompoundTag.CODEC).ifPresent(data -> blockData = data);
 
 	if (blockState.isAir()) {
 	    blockState = Blocks.SAND.defaultBlockState();
@@ -189,7 +185,6 @@ public class EntityBallistixFallingBlock extends ThrowableProjectile implements 
     }
 
     @Override
-    @OnlyIn(Dist.CLIENT)
     public boolean displayFireAnimation() {
 	return false;
     }

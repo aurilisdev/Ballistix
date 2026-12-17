@@ -2,7 +2,7 @@ package ballistix.common.blast.tier2;
 
 import java.util.Iterator;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.api.blast.IHasCustomRender;
 import ballistix.common.blast.util.BlastLasting;
@@ -11,7 +11,6 @@ import ballistix.common.block.subtype.SubtypeBlast;
 import ballistix.common.settings.BallistixConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -24,8 +23,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import voltaic.prefab.utilities.object.Location;
 
 public class BlastBreaching extends BlastLasting implements IHasCustomRender {
@@ -91,7 +88,7 @@ public class BlastBreaching extends BlastLasting implements IHasCustomRender {
 	    BlockState toPlace = Blocks.AIR.defaultBlockState();
 	    double dis = new Location(p.getX(), 0, p.getZ())
 		    .distance(new Location(position.getX(), 0, position.getZ()));
-	    if (world.random.nextFloat() < 1 / (3 * Math.sqrt(dis))) {
+	    if (world.getRandom().nextFloat() < 1 / (3 * Math.sqrt(dis))) {
 		BlockPos offset = p.relative(Direction.DOWN);
 		if (!thread.results.contains(offset)) {
 		    toPlace = Blocks.FIRE.defaultBlockState();
@@ -120,7 +117,6 @@ public class BlastBreaching extends BlastLasting implements IHasCustomRender {
     }
 
     @Override
-    @OnlyIn(Dist.CLIENT)
     public void produceParticles() {
 	startClientEffects();
     }

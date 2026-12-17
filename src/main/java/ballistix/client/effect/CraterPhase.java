@@ -1,6 +1,6 @@
 package ballistix.client.effect;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.client.effect.particle.ParticleKind;
 import ballistix.prefab.utils.BallistixColors;

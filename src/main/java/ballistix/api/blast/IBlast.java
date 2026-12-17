@@ -2,7 +2,7 @@ package ballistix.api.blast;
 
 import java.util.function.Supplier;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.common.blast.util.Blast;
 import net.minecraft.core.BlockPos;

@@ -2,7 +2,7 @@ package ballistix.common.blast.util.thread.raycast;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.Ballistix;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;

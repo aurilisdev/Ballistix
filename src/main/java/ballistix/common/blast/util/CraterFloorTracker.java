@@ -58,7 +58,7 @@ final class CraterFloorTracker {
 	if (floorY < level.getMinY())
 	    return;
 
-	long column = ChunkPos.asLong(x, z);
+	long column = ChunkPos.pack(x, z);
 	if (floorY < lowestFloors.getOrDefault(column, Integer.MAX_VALUE)) {
 	    lowestFloors.put(column, floorY);
 	    unreportedFloors.put(column, new BlockPos(x, floorY, z));

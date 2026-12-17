@@ -1,6 +1,6 @@
 package ballistix.client.item;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import com.mojang.serialization.MapCodec;
 
@@ -19,8 +19,6 @@ import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 /**
  * Numeric item model property that turns the tracker into a compass: it returns
@@ -40,7 +38,6 @@ import net.neoforged.api.distmarker.OnlyIn;
  * resolved overrides from the last declaration backwards and required
  * {@code value >= threshold}.
  */
-@OnlyIn(Dist.CLIENT)
 public class TrackerAngleProperty implements RangeSelectItemModelProperty {
     public static final Identifier ID = Ballistix.rl("tracker_angle");
 
@@ -50,8 +47,10 @@ public class TrackerAngleProperty implements RangeSelectItemModelProperty {
     public float get(ItemStack stack, @Nullable ClientLevel level, @Nullable ItemOwner owner, int seed) {
 	// 1.21.11: RangeSelectItemModelProperty now passes a single nullable ItemOwner instead of the
 	// old LivingEntity holder. Entity implements ItemOwner, so recover the concrete entity exactly as
-	// before (the getEntityRepresentation fallback is unchanged); a non-entity owner has no angle.
-	ItemOwner source = owner != null ? owner : stack.getEntityRepresentation();
+	// before; a non-entity owner has no angle. MC 26.1 removed ItemStack#getEntityRepresentation
+	// with no replacement; an invocation without an owner has no angle reference, which matches the
+	// old null fallback for ordinary stacks.
+	ItemOwner source = owner;
 	Entity sourceEntity = source instanceof Entity entity ? entity : null;
 	ItemTracker.Target target = stack.get(BallistixDataComponentTypes.TRACKER_TARGET);
 	if (sourceEntity == null || target == null) {

@@ -1,8 +1,9 @@
 package ballistix.client;
 
-import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.QuadInstance;
 
 import ballistix.Ballistix;
 import ballistix.client.effect.GravitationalLens;
@@ -57,25 +58,21 @@ import ballistix.registers.BallistixTiles;
 import net.minecraft.client.GraphicsPreset;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.block.ModelBlockRenderer;
-import net.minecraft.client.renderer.block.model.BlockModelPart;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
-import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BeaconRenderer;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
-import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.entity.BeaconBeamOwner;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModLoader;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent.RegisterStandalone;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
@@ -87,8 +84,6 @@ import voltaic.client.guidebook.ScreenGuidebook;
 import voltaic.prefab.utilities.RenderingUtils;
 import voltaic.prefab.utilities.math.Color;
 import voltaic.prefab.utilities.math.MathUtils;
-
-@OnlyIn(Dist.CLIENT)
 @EventBusSubscriber(modid = Ballistix.ID, value = { Dist.CLIENT })
 public class BallistixClientRegister {
 
@@ -99,27 +94,27 @@ public class BallistixClientRegister {
 	    .rl("textures/model/missilemediumrange.png");
     public static final Identifier TEXTURE_MISSILELONGRANGE = Ballistix.rl("textures/model/missilelongrange.png");
 
-    public static final StandaloneModelKey<BlockModelPart> MODEL_RADARDISH = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockStateModelPart> MODEL_RADARDISH = new StandaloneModelKey<>(
 	    () -> Ballistix.rl("block/radardish").toString());
-    public static final StandaloneModelKey<BlockModelPart> MODEL_FIRECONTROLRADARDISH = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockStateModelPart> MODEL_FIRECONTROLRADARDISH = new StandaloneModelKey<>(
 	    () -> Ballistix.rl("block/firecontrolradardish").toString());
-    public static final StandaloneModelKey<BlockModelPart> MODEL_MISSILETIER1 = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockStateModelPart> MODEL_MISSILETIER1 = new StandaloneModelKey<>(
 	    () -> Ballistix.rl("entity/missiles/missiletier1").toString());
-    public static final StandaloneModelKey<BlockModelPart> MODEL_MISSILETIER2 = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockStateModelPart> MODEL_MISSILETIER2 = new StandaloneModelKey<>(
 	    () -> Ballistix.rl("entity/missiles/missiletier2").toString());
-    public static final StandaloneModelKey<BlockModelPart> MODEL_MISSILETIER3 = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockStateModelPart> MODEL_MISSILETIER3 = new StandaloneModelKey<>(
 	    () -> Ballistix.rl("entity/missiles/missiletier3").toString());
-    public static final StandaloneModelKey<BlockModelPart> MODEL_MISSILECLUSTER = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockStateModelPart> MODEL_MISSILECLUSTER = new StandaloneModelKey<>(
 	    () -> Ballistix.rl("entity/missiles/missilecluster").toString());
-    public static final StandaloneModelKey<BlockModelPart> MODEL_MISSILECLUSTERSHARD = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockStateModelPart> MODEL_MISSILECLUSTERSHARD = new StandaloneModelKey<>(
 	    () -> Ballistix.rl("entity/missiles/missileclustershard").toString());
-    public static final StandaloneModelKey<BlockModelPart> MODEL_DARKMATTERDISK = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockStateModelPart> MODEL_DARKMATTERDISK = new StandaloneModelKey<>(
 	    () -> Ballistix.rl("entity/darkmatterdisk").toString());
-    public static final StandaloneModelKey<BlockModelPart> MODEL_FIREBALL = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockStateModelPart> MODEL_FIREBALL = new StandaloneModelKey<>(
 	    () -> Ballistix.rl("entity/explosionsphere").toString());
-    public static final StandaloneModelKey<BlockModelPart> MODEL_EMP = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockStateModelPart> MODEL_EMP = new StandaloneModelKey<>(
 	    () -> Ballistix.rl("entity/emp").toString());
-    public static final StandaloneModelKey<BlockModelPart> MODEL_BLACKHOLECUBE = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockStateModelPart> MODEL_BLACKHOLECUBE = new StandaloneModelKey<>(
 	    () -> Ballistix.rl("entity/blackhole").toString());
     /**
      * Einstein radius of the black hole's lens, in blocks, once the blast's ball
@@ -132,58 +127,45 @@ public class BallistixClientRegister {
      */
     private static final float LEGACY_CORE_RADIUS_PER_SCALE = 3;
 
-    public static final StandaloneModelKey<BlockModelPart> MODEL_AAMISSILE = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockStateModelPart> MODEL_AAMISSILE = new StandaloneModelKey<>(
 	    () -> Ballistix.rl("entity/aamissile").toString());
-    public static final StandaloneModelKey<BlockModelPart> MODEL_AAMISSILE_MK2 = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockStateModelPart> MODEL_AAMISSILE_MK2 = new StandaloneModelKey<>(
 	    () -> Ballistix.rl("entity/missileantiballistic").toString());
-    public static final StandaloneModelKey<BlockModelPart> MODEL_SAMTURRET_BALLJOINT = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockStateModelPart> MODEL_SAMTURRET_BALLJOINT = new StandaloneModelKey<>(
 	    () -> Ballistix.rl("block/samturretballjoint").toString());
-    public static final StandaloneModelKey<BlockModelPart> MODEL_SAMTURRET_RAIL = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockStateModelPart> MODEL_SAMTURRET_RAIL = new StandaloneModelKey<>(
 	    () -> Ballistix.rl("block/samturretrail").toString());
-    public static final StandaloneModelKey<BlockModelPart> MODEL_ESMTOWER = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockStateModelPart> MODEL_ESMTOWER = new StandaloneModelKey<>(
 	    () -> Ballistix.rl("block/esmtower").toString());
-    public static final StandaloneModelKey<BlockModelPart> MODEL_CIWSTURRET_BALLJOINT = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockStateModelPart> MODEL_CIWSTURRET_BALLJOINT = new StandaloneModelKey<>(
 	    () -> Ballistix.rl("block/ciwsturretballjoint").toString());
-    public static final StandaloneModelKey<BlockModelPart> MODEL_CIWSTURRET_HEAD = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockStateModelPart> MODEL_CIWSTURRET_HEAD = new StandaloneModelKey<>(
 	    () -> Ballistix.rl("block/ciwsturrethead").toString());
-    public static final StandaloneModelKey<BlockModelPart> MODEL_CIWSTURRET_BARREL = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockStateModelPart> MODEL_CIWSTURRET_BARREL = new StandaloneModelKey<>(
 	    () -> Ballistix.rl("block/ciwsturretbarrel").toString());
-    public static final StandaloneModelKey<BlockModelPart> MODEL_LASERTURRET_BALLJOINT = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockStateModelPart> MODEL_LASERTURRET_BALLJOINT = new StandaloneModelKey<>(
 	    () -> Ballistix.rl("block/laserturretballjoint").toString());
-    public static final StandaloneModelKey<BlockModelPart> MODEL_LASERTURRET_HEAD = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockStateModelPart> MODEL_LASERTURRET_HEAD = new StandaloneModelKey<>(
 	    () -> Ballistix.rl("block/laserturrethead").toString());
-    public static final StandaloneModelKey<BlockModelPart> MODEL_RAILGUNTURRET_BALLJOINT = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockStateModelPart> MODEL_RAILGUNTURRET_BALLJOINT = new StandaloneModelKey<>(
 	    () -> Ballistix.rl("block/railgunturretballjoint").toString());
-    public static final StandaloneModelKey<BlockModelPart> MODEL_RAILGUNTURRET_HEAD = new StandaloneModelKey<>(
+    public static final StandaloneModelKey<BlockStateModelPart> MODEL_RAILGUNTURRET_HEAD = new StandaloneModelKey<>(
 	    () -> Ballistix.rl("block/railgunturretgun").toString());
 
     /**
-     * 1.21.5 bakes every model registered through {@link RegisterStandalone} into a
-     * {@link SimpleModelWrapper} and hands it back keyed by the identity-compared
-     * {@link StandaloneModelKey} it was registered with, so callers must pass one
-     * of the constants above rather than a fresh key or a resource location.
+     * MC 26.1 bakes every model registered through {@link RegisterStandalone} with a
+     * baker typed {@code SimpleUnbakedStandaloneModel<BlockStateModelPart>} and hands
+     * the baked part back keyed by the identity-compared {@link StandaloneModelKey}
+     * it was registered with, so callers must pass one of the constants above rather
+     * than a fresh key or a resource location.
      */
-    public static BlockModelPart standaloneModel(StandaloneModelKey<BlockModelPart> model) {
+    public static @Nullable BlockStateModelPart standaloneModel(StandaloneModelKey<BlockStateModelPart> model) {
 	return Minecraft.getInstance().getModelManager().getStandaloneModel(model);
     }
 
-    /**
-     * Wraps a single baked part so {@link ModelBlockRenderer#renderModel} can draw
-     * it without a block model or world context.
-     */
-    private static BlockStateModel singlePartModel(SimpleModelWrapper part) {
-	return new BlockStateModel() {
-
-	    @Override
-	    public void collectParts(RandomSource random, List<BlockModelPart> parts) {
-		parts.add(part);
-	    }
-
-	    @Override
-	    public TextureAtlasSprite particleIcon() {
-		return part.particleIcon();
-	    }
-	};
+    @SubscribeEvent
+    public static void onClientSetup(FMLClientSetupEvent event) {
+	event.enqueueWork(BallistixClientRegister::setup);
     }
 
     public static void setup() {
@@ -350,8 +332,8 @@ public class BallistixClientRegister {
 	float scale = (float) (0.1 * Math.log(x * x) + x / (time * 2));
 	if ((scale <= 0) || !Float.isFinite(scale))
 	    return 0;
-	BlockModelPart modelDisk = Minecraft.getInstance().getModelManager().getStandaloneModel(MODEL_DARKMATTERDISK);
-	BlockModelPart modelSphere = Minecraft.getInstance().getModelManager().getStandaloneModel(MODEL_BLACKHOLECUBE);
+	BlockStateModelPart modelDisk = Minecraft.getInstance().getModelManager().getStandaloneModel(MODEL_DARKMATTERDISK);
+	BlockStateModelPart modelSphere = Minecraft.getInstance().getModelManager().getStandaloneModel(MODEL_BLACKHOLECUBE);
 
 	// tweaked to prevent weird behavior with Integer.MAX_VALUE
 	float animationRadians = Math.abs(blast.tickCount * 0.05F + partialTick * 0.05F);
@@ -412,16 +394,26 @@ public class BallistixClientRegister {
 	     * world. 1.21.5 only keeps the static overload, which takes a BlockStateModel,
 	     * hence singlePartModel below.
 	     */
-	    SimpleModelWrapper modelSphere = (SimpleModelWrapper) standaloneModel(MODEL_EMP);
+	    BlockStateModelPart modelSphere = standaloneModel(MODEL_EMP);
+	    if (modelSphere == null)
+		return;
 	    // TODO(1.21.8-open-question): RenderType.translucent() is gone;
 	    // entityTranslucent over the block
 	    // atlas is the campaign-agreed stand-in (same choice Electrodynamics made for
 	    // its tank renderers).
 	    // Translucency parity for this EMP sphere is unverified.
 	    MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
-	    ModelBlockRenderer.renderModel(matrixStack.last(),
-		    buffers.getBuffer(RenderTypes.entityTranslucent(TextureAtlas.LOCATION_BLOCKS)),
-		    singlePartModel(modelSphere), 1, 1, 1, 0, OverlayTexture.NO_OVERLAY);
+	    // MC 26.1: the static ModelBlockRenderer#renderModel overloads are gone; the
+	    // baked standalone quads go straight into the buffer through
+	    // putBakedQuad with a white QuadInstance, exactly like Modular-Forcefields'
+	    // field projector does. The model is unlit (self-shaded emissive sphere), so
+	    // the removed fixed-light and overlay arguments have no consumer left.
+	    RenderType empType = RenderTypes.entityTranslucent(TextureAtlas.LOCATION_BLOCKS);
+	    QuadInstance quadInstance = new QuadInstance();
+	    quadInstance.setColor(0xFFFFFFFF);
+	    for (BakedQuad quad : modelSphere.getQuads(null)) {
+		buffers.getBuffer(empType).putBakedQuad(matrixStack.last(), quad, quadInstance);
+	    }
 	    buffers.endBatch();
 
 	});
@@ -463,13 +455,13 @@ public class BallistixClientRegister {
 		    matrixStack.pushPose();
 		    matrixStack.translate(-0.5, -0.5, -0.5);
 
-		    int g = entityIn.level().random.nextIntBetweenInclusive(0, 70) + 102;
+		    int g = entityIn.level().getRandom().nextIntBetweenInclusive(0, 70) + 102;
 
 		    for (int k = 0; k <= height; k++) {
 			BeaconBeamOwner.Section section = new BeaconBeamOwner.Section(
 				new Color(0, g, 255, 255).color());
 			BeaconRenderer.submitBeaconBeam(matrixStack, collector, BeaconRenderer.BEAM_LOCATION,
-				1.0F, (float)i + partialTicks, j, k == height - 1 ? 1024 : section.getHeight(),
+				1.0F, i + partialTicks, j, k == height - 1 ? 1024 : section.getHeight(),
 				section.getColor(), 0.4F, 0.45F);
 			j += section.getHeight();
 		    }
@@ -493,13 +485,13 @@ public class BallistixClientRegister {
 		    matrixStack.pushPose();
 		    matrixStack.translate(-0.5, -0.5, -0.5);
 
-		    int g = entityIn.level().random.nextIntBetweenInclusive(0, 70) + 60;
+		    int g = entityIn.level().getRandom().nextIntBetweenInclusive(0, 70) + 60;
 
 		    for (int k = 0; k <= height; k++) {
 			BeaconBeamOwner.Section section = new BeaconBeamOwner.Section(
 				new Color(255, g, 0, 255).color());
 			BeaconRenderer.submitBeaconBeam(matrixStack, collector, BeaconRenderer.BEAM_LOCATION,
-				1.0F, (float)i + partialTicks, j, k == height - 1 ? 1024 : section.getHeight(),
+				1.0F, i + partialTicks, j, k == height - 1 ? 1024 : section.getHeight(),
 				section.getColor(), 0.4F, 0.45F);
 			j += section.getHeight();
 		    }

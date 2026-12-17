@@ -24,10 +24,9 @@ import voltaic.prefab.utilities.math.Color;
 
 public class ScreenSAMTurret extends GenericScreen<ContainerSAMTurret> {
     public ScreenSAMTurret(ContainerSAMTurret container, Inventory inv, Component title) {
-	super(container, inv, title);
-
-	inventoryLabelY += 10;
-	imageHeight += 10;
+	// MC 26.1: image size is final; HEAD grew the default 176x166 panel by +10,
+	// and inventoryLabelY is derived as imageHeight - 94 in the constructor.
+	super(container, inv, title, 176, 176);
 
 	addComponent(new ScreenComponentElectricInfo(-AbstractScreenComponentInfo.SIZE + 1, 2)
 		.wattage(BallistixConfig.INSTANCE.SAM_TURRET_USAGEPERTICK.getAsDouble() * 20));
@@ -70,7 +69,7 @@ public class ScreenSAMTurret extends GenericScreen<ContainerSAMTurret> {
 		int width = getFontRenderer().width(label);
 		int height = getFontRenderer().lineHeight;
 
-		graphics.drawString(getFontRenderer(), label, x, y, Color.WHITE.color(), false);
+		graphics.text(getFontRenderer(), label, x, y, Color.WHITE.color(), false);
 
 		x += width;
 
@@ -90,7 +89,7 @@ public class ScreenSAMTurret extends GenericScreen<ContainerSAMTurret> {
 
 		graphics.pose().scale(scale, scale);
 
-		graphics.drawString(getFontRenderer(), radar, 0, 0, Color.WHITE.color(), false);
+		graphics.text(getFontRenderer(), radar, 0, 0, Color.WHITE.color(), false);
 
 		graphics.pose().popMatrix();
 	    });

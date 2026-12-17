@@ -2,7 +2,7 @@ package ballistix.common.blast.tier1;
 
 import java.util.List;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.api.blast.IHasCustomRender;
 import ballistix.client.particle.ParticleOptionsShockwave;
@@ -12,9 +12,7 @@ import ballistix.common.settings.BallistixConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.PrimedTnt;
@@ -22,8 +20,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.Level.ExplosionInteraction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public class BlastRepulsive extends Blast implements IHasCustomRender {
 
@@ -97,7 +93,6 @@ public class BlastRepulsive extends Blast implements IHasCustomRender {
     }
 
     @Override
-    @OnlyIn(Dist.CLIENT)
     public void produceParticles() {
 	float x = position.getX() + 0.5f;
 	float y = position.getY() + 0.5f;
@@ -118,7 +113,7 @@ public class BlastRepulsive extends Blast implements IHasCustomRender {
 		for (int dz = z0; dz < z1; dz++) {
 		    if ((x - dx) * (x - dx) + (y - dy) * (y - dy) + (z - dz) * (z - dz) <= (2 * size + 1)
 			    * (2 * size + 1)) {
-			if (world.random.nextFloat() < 1 / 40.0) {
+			if (world.getRandom().nextFloat() < 1 / 40.0) {
 			    ParticleOptions particle = new ParticleOptionsShockwave().setParameters(1, 1, 1, 1,
 				    (float) 0.3, 15, false, 1);
 			    Minecraft.getInstance().particleEngine.createParticle(particle, x, y, z, -(x - dx) / 15.0,

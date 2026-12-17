@@ -1,19 +1,21 @@
 package ballistix.client.render.entity;
 
+import org.jspecify.annotations.Nullable;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import ballistix.common.entity.EntityRailgunRound;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.CameraRenderState;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.world.phys.AABB;
 import voltaic.client.VoltaicClientRegister;
@@ -32,7 +34,7 @@ public class RenderRailgunRound extends EntityRenderer<EntityRailgunRound, Rende
      * extraction.
      */
     public static class RenderRailgunRoundState extends EntityRenderState {
-	public EntityRailgunRound entity;
+	public @Nullable EntityRailgunRound entity;
     }
 
     public RenderRailgunRound(EntityRendererProvider.Context context) {
@@ -55,6 +57,8 @@ public class RenderRailgunRound extends EntityRenderer<EntityRailgunRound, Rende
     public void submit(RenderRailgunRoundState state, PoseStack matrixStackIn, SubmitNodeCollector collector,
 	    CameraRenderState camera) {
 	EntityRailgunRound entity = state.entity;
+	if (entity == null)
+	    return;
 
 	if (entity.getDeltaMovement().length() <= 0) {
 	    return;

@@ -2,7 +2,7 @@ package ballistix.common.blast.tier3;
 
 import java.util.HashSet;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.api.blast.IBlast;
 import ballistix.common.blast.util.BlastLasting;
@@ -88,9 +88,9 @@ public class BlastAntigravity extends BlastLasting {
 	int radius = Math.max(1, (int) (BallistixConfig.INSTANCE.EXPLOSIVE_ANTIGRAVITY_RADIUS.get() * 0.8F));
 
 	for (int attempt = 0; attempt < 16; attempt++) {
-	    int x = world.random.nextIntBetweenInclusive(-radius, radius);
-	    int y = world.random.nextIntBetweenInclusive(-radius, radius);
-	    int z = world.random.nextIntBetweenInclusive(-radius, radius);
+	    int x = world.getRandom().nextIntBetweenInclusive(-radius, radius);
+	    int y = world.getRandom().nextIntBetweenInclusive(-radius, radius);
+	    int z = world.getRandom().nextIntBetweenInclusive(-radius, radius);
 
 	    if (x * x + z * z > radius * radius) {
 		continue;

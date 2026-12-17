@@ -1,7 +1,5 @@
 package ballistix.client.render.tile;
 
-import org.jetbrains.annotations.NotNull;
-
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import ballistix.client.BallistixClientRegister;
@@ -21,7 +19,7 @@ public class RenderESMTower extends AbstractTileRenderer<TileESMTower> {
     }
 
     @Override
-    public void render(@NotNull TileESMTower tileEntityIn, float partialTicks, PoseStack matrixStackIn,
+    public void render(TileESMTower tileEntityIn, float partialTicks, PoseStack matrixStackIn,
 	    MultiBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn, Vec3 cameraPos) {
 
 	matrixStackIn.pushPose();

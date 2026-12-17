@@ -155,11 +155,12 @@ public class WrapperSearchFrequencyManager {
 
 			TileSearchRadar tile = screen.getMenu().getSafeHost().orElse(null);
 
-			if (frequency.getFrequency() == null) {
+			Integer value = frequency.getFrequency();
+			if (tile == null || value == null) {
 			    return;
 			}
 
-			tile.whitelistedFrequencies.removeValue(frequency.getFrequency());
+			tile.whitelistedFrequencies.removeValue(value);
 
 		    })
 		    .onTooltip((graphics, button, xAxis, yAxis) -> graphics.setTooltipForNextFrame(

@@ -3,7 +3,7 @@ package ballistix.common.blast.util.thread;
 import java.util.HashSet;
 import java.util.Set;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
@@ -14,15 +14,15 @@ public abstract class ThreadBlast extends Thread {
     public Set<BlockPos> results = new HashSet<>();
 
     public final BlockPos position;
-    public Level level;
+    public final @Nullable Level level;
     public int explosionRadius;
     public float explosionEnergy;
     public @Nullable Entity explosionSource;
 
     public volatile boolean isComplete = false;
 
-    protected ThreadBlast(@javax.annotation.Nullable Level world, BlockPos pos, int radius, float energy,
-	    @javax.annotation.Nullable Entity source) {
+    protected ThreadBlast(@Nullable Level world, BlockPos pos, int radius, float energy,
+	    @Nullable Entity source) {
 	level = world;
 	position = pos;
 	explosionRadius = radius;

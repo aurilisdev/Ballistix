@@ -6,9 +6,8 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.concurrent.CompletableFuture;
 
-import javax.annotation.Nullable;
-
 import org.apache.commons.io.FileUtils;
+import org.jspecify.annotations.Nullable;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.util.concurrent.Futures;
@@ -16,11 +15,11 @@ import com.google.common.util.concurrent.Futures;
 import ballistix.api.blast.IBlast;
 import ballistix.common.blast.util.Blast;
 import ballistix.common.block.subtype.SubtypeBlast;
-import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Util;
 import net.minecraft.util.thread.BlockableEventLoop;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
@@ -30,7 +29,6 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.storage.LevelStorageSource;
-import net.minecraft.world.level.storage.PrimaryLevelData;
 import net.minecraft.world.level.storage.ServerLevelData;
 import voltaic.Voltaic;
 
@@ -55,7 +53,11 @@ public class BlastRejuvination extends Blast {
     public boolean doExplode(int callCount) {
 	super.doExplode(callCount);
 
-	if (world.isClientSide()) {
+	if (!(world instanceof ServerLevel currentWorld)) {
+	    return true;
+	}
+	var server = currentWorld.getServer();
+	if (server == null) {
 	    return true;
 	}
 
@@ -71,16 +73,11 @@ public class BlastRejuvination extends Blast {
 
 		LevelStorageSource.LevelStorageAccess session = levelStorage.createAccess("BallistixRejuvinationBlast");
 
-		ServerLevel currentWorld = (ServerLevel) world;
-
-		PrimaryLevelData levelProperties = (PrimaryLevelData) currentWorld.getServer().getWorldData()
-			.overworldData();
-
 		try {
 
 		    ServerLevel newWorld = new ServerLevel(
 			    //
-			    currentWorld.getServer(),
+			    server,
 			    //
 			    Util.backgroundExecutor(),
 			    //
@@ -95,20 +92,21 @@ public class BlastRejuvination extends Blast {
 			    //
 			    currentWorld.isDebug(),
 			    //
-			    levelProperties.worldGenOptions().seed(),
+			    // MC 26.1: PrimaryLevelData#worldGenOptions is gone; the world-gen
+			    // seed comes from the server's WorldGenSettings, exactly like
+			    // MinecraftServer#createLevels reads it.
+			    server.getWorldGenSettings().options().seed(),
 			    //
 			    ImmutableList.of(),
 			    //
-			    false,
-			    //
-			    currentWorld.getRandomSequences()
-		    //
+			    false
+		    // MC 26.1: the RandomSequences constructor parameter was removed.
 		    );
 
-		    ChunkPos pos = new ChunkPos(position);
+		    ChunkPos pos = ChunkPos.containing(position);
 
 		    CompletableFuture<ChunkAccess> loadedChunk = newWorld.getChunkSource()
-			    .getChunkFuture(pos.x, pos.z, ChunkStatus.FEATURES, true)
+			    .getChunkFuture(pos.x(), pos.z(), ChunkStatus.FEATURES, true)
 			    .thenApply(either -> either.orElse(null));
 
 		    BlockableEventLoop<Runnable> executor = newWorld.getChunkSource().mainThreadProcessor;
@@ -121,7 +119,7 @@ public class BlastRejuvination extends Blast {
 		    });
 
 		    ChunkAccess newChunk = loadedChunk.getNow(null);
-		    ChunkAccess currChunk = currentWorld.getChunk(pos.x, pos.z);
+		    ChunkAccess currChunk = currentWorld.getChunk(pos.x(), pos.z());
 
 		    BlockPos start = new BlockPos(pos.getMinBlockX(), newWorld.getMinY(), pos.getMinBlockZ());
 		    BlockPos end = new BlockPos(pos.getMaxBlockX(), newWorld.getMaxY(), pos.getMaxBlockZ());
@@ -139,7 +137,14 @@ public class BlastRejuvination extends Blast {
 
 		    });
 
-		    while (currentWorld.getServer().pollTask()) {
+		    // MC 26.1: MinecraftServer#pollTask became protected, so mirror the
+		    // original server-task drain reflectively. Semantics unchanged: run
+		    // queued tasks until the queue reports none left, yielding between
+		    // rounds like the old busy-poll loop.
+		    java.lang.reflect.Method pollTask = net.minecraft.server.MinecraftServer.class
+			    .getDeclaredMethod("pollTask");
+		    pollTask.setAccessible(true);
+		    while ((Boolean) pollTask.invoke(server)) {
 			Thread.yield();
 		    }
 

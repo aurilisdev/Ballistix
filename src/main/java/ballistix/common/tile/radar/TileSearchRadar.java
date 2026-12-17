@@ -170,7 +170,7 @@ public class TileSearchRadar extends GenericTile {
 	if (!level.isClientSide()) {
 	    TileESMTower.removeSearchRadar(this);
 	    ChunkPos pos = level.getChunk(getBlockPos()).getPos();
-	    ChunkloaderManager.TICKET_CONTROLLER.forceChunk((ServerLevel) level, getBlockPos(), pos.x, pos.z, false,
+	    ChunkloaderManager.TICKET_CONTROLLER.forceChunk((ServerLevel) level, getBlockPos(), pos.x(), pos.z(), false,
 		    true);
 	}
 
@@ -181,7 +181,7 @@ public class TileSearchRadar extends GenericTile {
 	super.onPlace(level, oldState, isMoving);
 	if (!level.isClientSide()) {
 	    ChunkPos pos = level.getChunk(getBlockPos()).getPos();
-	    ChunkloaderManager.TICKET_CONTROLLER.forceChunk((ServerLevel) level, getBlockPos(), pos.x, pos.z, true,
+	    ChunkloaderManager.TICKET_CONTROLLER.forceChunk((ServerLevel) level, getBlockPos(), pos.x(), pos.z(), true,
 		    true);
 	}
     }

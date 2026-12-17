@@ -2,7 +2,7 @@ package ballistix.common.entity;
 
 import java.util.UUID;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.api.missile.MissileManager;
 import ballistix.api.missile.virtual.FlightPath;
@@ -372,7 +372,8 @@ public class EntityMissile extends Entity {
     }
 
     @Override
-    public InteractionResult interact(Player player, InteractionHand hand) {
+    // MC 26.1: Entity#interact gained the interaction-location parameter.
+    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
 	if (player.isSecondaryUseActive()) {
 	    return InteractionResult.PASS;
 	}

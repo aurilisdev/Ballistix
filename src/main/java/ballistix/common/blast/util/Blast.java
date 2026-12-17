@@ -7,7 +7,7 @@ import java.util.Map.Entry;
 import java.util.Optional;
 import java.util.UUID;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import com.google.common.collect.Maps;
 import com.mojang.authlib.GameProfile;
@@ -53,8 +53,6 @@ import net.minecraft.world.level.ServerExplosion;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.NeoForge;
@@ -71,7 +69,7 @@ public abstract class Blast {
 	if (owner instanceof ServerPlayer sp) {
 	    return sp;
 	}
-	if (owner instanceof LivingEntity living && living.getUUID() != null) {
+	if (owner instanceof LivingEntity living) {
 	    GameProfile profile = new GameProfile(living.getUUID(), living.getName().getString());
 	    return FakePlayerFactory.get(level, profile);
 	}
@@ -197,9 +195,8 @@ public abstract class Blast {
      * Plays the visual effects locally; only does so if the server does not
      * announce them itself.
      */
-    @OnlyIn(Dist.CLIENT)
     protected void startClientEffects() {
-	if (world instanceof ClientLevel level && getBlastType() instanceof SubtypeBlast type)
+	if (world.isClientSide() && world instanceof ClientLevel level && getBlastType() instanceof SubtypeBlast type)
 	    BlastEffects.startClientFallback(level, position, type, effectRadius());
     }
 

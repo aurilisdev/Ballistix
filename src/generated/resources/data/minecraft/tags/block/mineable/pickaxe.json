@@ -1,23 +1,23 @@
 {
   "values": [
-    "ballistix:launchercontrolpaneltier1",
-    "ballistix:launcherplatformtier2",
-    "ballistix:vls",
     "ballistix:ciwsturret",
-    "ballistix:proximitydetector",
     "ballistix:samturret",
-    "ballistix:launcherplatformtier3",
-    "ballistix:esmtower",
-    "ballistix:launchercontrolpaneltier3",
-    "ballistix:launchersupportframetier3",
-    "ballistix:railgunturret",
-    "ballistix:laserturret",
-    "ballistix:launcherplatformtier1",
     "ballistix:launchercontrolpaneltier2",
+    "ballistix:launcherplatformtier2",
     "ballistix:firecontrolradar",
     "ballistix:launchersupportframetier1",
+    "ballistix:launchercontrolpaneltier3",
+    "ballistix:laserturret",
+    "ballistix:vls",
+    "ballistix:launchercontrolpaneltier1",
+    "ballistix:esmtower",
+    "ballistix:launchersupportframetier3",
+    "ballistix:proximitydetector",
     "ballistix:launchersupportframetier2",
+    "ballistix:launcherplatformtier1",
+    "ballistix:airraidsiren",
+    "ballistix:launcherplatformtier3",
     "ballistix:radar",
-    "ballistix:airraidsiren"
+    "ballistix:railgunturret"
   ]
 }

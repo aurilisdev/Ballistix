@@ -155,11 +155,12 @@ public class WrapperFireControlFrequencyManager {
 
 			TileFireControlRadar tile = screen.getMenu().getSafeHost().orElse(null);
 
-			if (frequency.getFrequency() == null) {
+			Integer value = frequency.getFrequency();
+			if (tile == null || value == null) {
 			    return;
 			}
 
-			tile.whitelistedFrequencies.removeValue(frequency.getFrequency().intValue());
+			tile.whitelistedFrequencies.removeValue(value.intValue());
 
 		    })
 		    .onTooltip((graphics, button, xAxis, yAxis) -> graphics.setTooltipForNextFrame(

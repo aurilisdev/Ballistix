@@ -1,8 +1,9 @@
 package ballistix.common.blast.tier1;
 
+import java.util.Collections;
 import java.util.Iterator;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.api.blast.IBlast;
 import ballistix.common.blast.util.BlastLasting;
@@ -19,8 +20,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class BlastInfestive extends BlastLasting {
 
-    private ThreadSimpleBlast thread;
-    private Iterator<BlockPos> iterator;
+    private @Nullable ThreadSimpleBlast thread;
+    private Iterator<BlockPos> iterator = Collections.emptyIterator();
     private int pertick = -1;
 
     public BlastInfestive(Level world, BlockPos position, @Nullable Entity owner, @Nullable Entity blastEntity) {
@@ -30,7 +31,7 @@ public class BlastInfestive extends BlastLasting {
     @Override
     public void doPreExplode() {
 	if (!world.isClientSide()) {
-	    thread = new ThreadSimpleBlast(world, position,
+	    ThreadSimpleBlast thread = this.thread = new ThreadSimpleBlast(world, position,
 		    (int) BallistixConfig.INSTANCE.EXPLOSIVE_INFESTIVE_RADIUS.getAsDouble(), Integer.MAX_VALUE, null,
 		    getBlastType().id());
 	    thread.start();
@@ -43,6 +44,7 @@ public class BlastInfestive extends BlastLasting {
     public boolean doExplode(int callCount) {
 	hasStarted = true;
 	super.doExplode(callCount);
+	ThreadSimpleBlast thread = this.thread;
 	if (thread == null) {
 	    return !world.isClientSide();
 	}
@@ -90,6 +92,7 @@ public class BlastInfestive extends BlastLasting {
 	if (world.isClientSide()) {
 	    return shouldRenderCustomClient;
 	}
+	ThreadSimpleBlast thread = this.thread;
 	return thread == null || thread.isComplete;
     }
 

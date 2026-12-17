@@ -3,7 +3,7 @@ package ballistix.common.block.subtype;
 import java.util.Locale;
 import java.util.function.Supplier;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.Ballistix;
 import ballistix.api.blast.IBlast;

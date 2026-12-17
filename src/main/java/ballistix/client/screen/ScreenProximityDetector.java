@@ -1,7 +1,5 @@
 package ballistix.client.screen;
 
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.input.KeyEvent;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,8 +13,9 @@ import ballistix.prefab.BallistixIconTypes;
 import ballistix.prefab.screen.WrapperPlayerWhitelistDetector;
 import ballistix.prefab.utils.BallistixTextUtils;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -58,10 +57,9 @@ public class ScreenProximityDetector extends GenericScreen<ContainerProximityDet
     private boolean needsUpdate = true;
 
     public ScreenProximityDetector(ContainerProximityDetector container, Inventory inv, Component title) {
-	super(container, inv, title);
-
-	inventoryLabelY += 10;
-	imageHeight += 10;
+	// MC 26.1: image size is final; HEAD grew the default 176x166 panel by +10,
+	// and inventoryLabelY is derived as imageHeight - 94 in the constructor.
+	super(container, inv, title, 176, 176);
 
 	addComponent(background = new ScreenComponentFillArea(10, 20, 157, 95, new Color(130, 130, 130, 255)));
 
@@ -228,21 +226,19 @@ public class ScreenProximityDetector extends GenericScreen<ContainerProximityDet
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-	if (whitelistWrapper != null) {
-	    if (scrollY > 0) {
-		// scroll up
-		whitelistWrapper.handleMouseScroll(-1);
-	    } else if (scrollY < 0) {
-		// scroll down
-		whitelistWrapper.handleMouseScroll(1);
-	    }
+	if (scrollY > 0) {
+	    // scroll up
+	    whitelistWrapper.handleMouseScroll(-1);
+	} else if (scrollY < 0) {
+	    // scroll down
+	    whitelistWrapper.handleMouseScroll(1);
 	}
 	return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-	if (whitelistSlider != null && whitelistSlider.isVisible()) {
+	if (whitelistSlider.isVisible()) {
 	    whitelistSlider.mouseClicked(event, doubleClick);
 	}
 	return super.mouseClicked(event, doubleClick);
@@ -250,7 +246,7 @@ public class ScreenProximityDetector extends GenericScreen<ContainerProximityDet
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-	if (whitelistSlider != null && whitelistSlider.isVisible()) {
+	if (whitelistSlider.isVisible()) {
 	    whitelistSlider.mouseReleased(event);
 	}
 	return super.mouseReleased(event);
@@ -267,12 +263,9 @@ public class ScreenProximityDetector extends GenericScreen<ContainerProximityDet
     @Override
     public boolean keyPressed(KeyEvent event) {
 	InputConstants.Key mouseKey = InputConstants.getKey(event);
-	Minecraft minecraft = this.minecraft;
-	if (minecraft != null) {
-	    if (minecraft.options.keyInventory.isActiveAndMatches(mouseKey) && whitelistWrapper.addEditBox.isVisible()
-		    && whitelistWrapper.addEditBox.isFocused()) {
-		return false;
-	    }
+	if (minecraft.options.keyInventory.isActiveAndMatches(mouseKey) && whitelistWrapper.addEditBox.isVisible()
+		&& whitelistWrapper.addEditBox.isFocused()) {
+	    return false;
 	}
 	return super.keyPressed(event);
     }
@@ -452,8 +445,8 @@ public class ScreenProximityDetector extends GenericScreen<ContainerProximityDet
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-	super.render(graphics, mouseX, mouseY, partialTicks);
+    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	super.extractContents(graphics, mouseX, mouseY, partialTicks);
 	if (needsUpdate) {
 	    needsUpdate = false;
 	    menu.getSafeHost().ifPresent(detector -> {

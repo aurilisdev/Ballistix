@@ -1,9 +1,10 @@
 package ballistix.common.blast.tier3;
 
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.api.blast.IBlast;
 import ballistix.api.blast.IHasCustomRender;
@@ -29,8 +30,8 @@ import net.minecraft.world.phys.AABB;
 
 public class BlastEndothermic extends BlastLasting implements IHasCustomRender {
 
-    private ThreadSimpleBlast thread;
-    private Iterator<BlockPos> iterator;
+    private @Nullable ThreadSimpleBlast thread;
+    private Iterator<BlockPos> iterator = Collections.emptyIterator();
     private int pertick = -1;
 
     public BlastEndothermic(Level world, BlockPos position, @Nullable Entity owner, @Nullable Entity blastEntity) {
@@ -45,7 +46,7 @@ public class BlastEndothermic extends BlastLasting implements IHasCustomRender {
     @Override
     public void doPreExplode() {
 	if (!world.isClientSide()) {
-	    thread = new ThreadSimpleBlast(world, position,
+	    ThreadSimpleBlast thread = this.thread = new ThreadSimpleBlast(world, position,
 		    (int) BallistixConfig.INSTANCE.EXPLOSIVE_ENDOTHERMIC_RADIUS.getAsDouble(), Integer.MAX_VALUE, null,
 		    getBlastType().id(), true);
 	    thread.start();
@@ -57,6 +58,7 @@ public class BlastEndothermic extends BlastLasting implements IHasCustomRender {
     public boolean doExplode(int callCount) {
 	hasStarted = true;
 	super.doExplode(callCount);
+	ThreadSimpleBlast thread = this.thread;
 	if (thread == null) {
 	    return !world.isClientSide();
 	}
@@ -106,7 +108,7 @@ public class BlastEndothermic extends BlastLasting implements IHasCustomRender {
 		    p.getY() + 0.5, p.getZ() + 0.5, state, thread.results, owner);
 	    movingBlock.setDeltaMovement(velX * 0.5, velY * 3, velZ * 0.5);
 	    world.setBlock(p, state.getFluidState().createLegacyBlock(), 3);
-	    if (world.random.nextFloat() < 1.0 / 6.0) {
+	    if (world.getRandom().nextFloat() < 1.0 / 6.0) {
 		world.addFreshEntity(movingBlock);
 	    }
 	}
@@ -170,6 +172,7 @@ public class BlastEndothermic extends BlastLasting implements IHasCustomRender {
 	if (world.isClientSide()) {
 	    return shouldRenderCustomClient;
 	}
+	ThreadSimpleBlast thread = this.thread;
 	return thread == null || thread.isComplete;
     }
 

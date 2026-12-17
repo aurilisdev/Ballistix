@@ -9,12 +9,13 @@ import java.util.UUID;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import ballistix.Ballistix;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
-import net.minecraft.world.level.storage.DimensionDataStorage;
+import net.minecraft.world.level.storage.SavedDataStorage;
 
 public class TrackerSecurityData extends SavedData {
 
@@ -44,8 +45,10 @@ public class TrackerSecurityData extends SavedData {
 	    .group(Codec.list(Entry.CODEC).fieldOf("entries").forGetter(TrackerSecurityData::writeEntries))
 	    .apply(instance, TrackerSecurityData::readEntries));
 
-    public static final SavedDataType<TrackerSecurityData> TYPE = new SavedDataType<>(DATA_NAME,
-	    TrackerSecurityData::new, CODEC);
+    // MC 26.1: SavedDataType is keyed by an Identifier and the diamond no longer
+    // infers (same shape as Modular-Forcefields' FortronFieldData).
+    public static final SavedDataType<TrackerSecurityData> TYPE = new SavedDataType<TrackerSecurityData>(
+	    Ballistix.rl(DATA_NAME), TrackerSecurityData::new, CODEC);
 
     public TrackerSecurityData() {
     }
@@ -93,7 +96,7 @@ public class TrackerSecurityData extends SavedData {
 	 * shared between every dimension.
 	 */
 	ServerLevel overworld = server.overworld();
-	DimensionDataStorage storage = overworld.getDataStorage();
+	SavedDataStorage storage = overworld.getDataStorage();
 
 	return storage.computeIfAbsent(TYPE);
     }

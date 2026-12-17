@@ -1,6 +1,6 @@
 package ballistix.common.blast.util;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.common.block.subtype.SubtypeBlast;
 import net.minecraft.core.BlockPos;
@@ -8,8 +8,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public abstract class BlastLasting extends Blast {
 
@@ -53,8 +51,6 @@ public abstract class BlastLasting extends Blast {
 	if (lCraterFloors != null && (carvingDone || callCount % CRATER_REPORT_INTERVAL == 0))
 	    lCraterFloors.flush();
     }
-
-    @OnlyIn(Dist.CLIENT)
     @Override
     protected void startClientEffects() {
 	if (startedClientEffects || ticksSinceBlastStart < 1 || ticksSinceBlastStart > LAST_CLIENT_EFFECT_TICK)

@@ -5,7 +5,6 @@ import java.util.List;
 import com.mojang.logging.LogUtils;
 
 import ballistix.api.blast.RegisterBlastEvent;
-import ballistix.client.BallistixClientRegister;
 import ballistix.common.blast.util.thread.ThreadSimpleBlast;
 import ballistix.common.block.BallistixVoxelShapes;
 import ballistix.common.block.subtype.SubtypeBlast;
@@ -18,7 +17,6 @@ import ballistix.registers.UnifiedBallistixRegister;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
@@ -27,7 +25,6 @@ import net.neoforged.fml.ModLoader;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.progress.ProgressMeter;
@@ -48,19 +45,12 @@ public final class Ballistix {
     public static final boolean MFFS_LOADED = ModList.get().isLoaded("modularforcefields");
 
     public Ballistix(IEventBus bus, ModContainer container) {
-	BallistixConfig.INSTANCE = new BallistixConfig();
 	container.registerConfig(ModConfig.Type.COMMON, BallistixConfig.INSTANCE.SPEC);
 	if (FMLEnvironment.getDist() == Dist.CLIENT) {
 	    container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
 	}
 	BallistixVoxelShapes.init();
 	UnifiedBallistixRegister.register(bus);
-    }
-
-    @SubscribeEvent
-    @OnlyIn(Dist.CLIENT)
-    public static void onClientSetup(FMLClientSetupEvent event) {
-	event.enqueueWork(() -> { BallistixClientRegister.setup(); });
     }
 
     @SubscribeEvent

@@ -1,6 +1,6 @@
 package ballistix.common.blast.tier1;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.api.blast.IHasCustomRender;
 import ballistix.common.blast.util.Blast;
@@ -13,8 +13,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public class BlastIncendiary extends Blast implements IHasCustomRender {
 
@@ -57,8 +55,6 @@ public class BlastIncendiary extends Blast implements IHasCustomRender {
 	}
 	return true;
     }
-
-    @OnlyIn(Dist.CLIENT)
     @Override
     public void produceParticles() {
     }

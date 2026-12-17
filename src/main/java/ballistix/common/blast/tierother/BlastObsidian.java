@@ -1,19 +1,15 @@
 package ballistix.common.blast.tierother;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.api.blast.IHasCustomRender;
 import ballistix.common.blast.util.Blast;
 import ballistix.common.block.subtype.SubtypeBlast;
 import ballistix.common.settings.BallistixConfig;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.Level.ExplosionInteraction;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public class BlastObsidian extends Blast implements IHasCustomRender {
 
@@ -41,7 +37,6 @@ public class BlastObsidian extends Blast implements IHasCustomRender {
     }
 
     @Override
-    @OnlyIn(Dist.CLIENT)
     public void produceParticles() {
 	startClientEffects();
     }

@@ -10,8 +10,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -56,13 +56,15 @@ public class ItemRadarGun extends ItemElectric {
 	if (tile instanceof ILauncherControlPanel silo) {
 	    silo.setTargetFromDesignator(pos);
 
-	    player.displayClientMessage(BallistixTextUtils.chatMessage("radargun.inserted", pos.toShortString()), true);
+	    // MC 26.1 removed Player#displayClientMessage; the action-bar variant is gone.
+	    player.sendSystemMessage(BallistixTextUtils.chatMessage("radargun.inserted", pos.toShortString()));
 	    return InteractionResult.FAIL;
 	} else if (tile instanceof TileTurretAntimissile turret) {
 	    if (turret.bindFireControlRadar(pos)) {
-		player.displayClientMessage(BallistixTextUtils.chatMessage("radargun.turretsucess"), true);
+		// MC 26.1 removed Player#displayClientMessage; the action-bar variant is gone.
+		player.sendSystemMessage(BallistixTextUtils.chatMessage("radargun.turretsucess"));
 	    } else {
-		player.displayClientMessage(BallistixTextUtils.chatMessage("radargun.turrettoofar"), true);
+		player.sendSystemMessage(BallistixTextUtils.chatMessage("radargun.turrettoofar"));
 	    }
 	}
 

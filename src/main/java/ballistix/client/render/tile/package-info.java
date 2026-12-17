@@ -1,4 +1,4 @@
-@NothingNullByDefault
+@NullMarked
 package ballistix.client.render.tile;
 
-import voltaic.api.annotation.NothingNullByDefault;
+import org.jspecify.annotations.NullMarked;

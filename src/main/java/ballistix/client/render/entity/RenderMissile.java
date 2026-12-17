@@ -1,25 +1,27 @@
 package ballistix.client.render.entity;
 
-import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import ballistix.client.BallistixClientRegister;
 import ballistix.common.entity.EntityMissile;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.CameraRenderState;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.renderer.block.model.BlockModelPart;
+import net.minecraft.client.renderer.block.ModelBlockRenderer;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.block.dispatch.SingleVariant;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import voltaic.prefab.utilities.math.MathUtils;
 
@@ -31,7 +33,7 @@ public class RenderMissile extends EntityRenderer<EntityMissile, RenderMissile.R
      * extraction.
      */
     public static class RenderMissileState extends EntityRenderState {
-	public EntityMissile entity;
+	public @Nullable EntityMissile entity;
 	public float entityYaw;
     }
 
@@ -59,11 +61,15 @@ public class RenderMissile extends EntityRenderer<EntityMissile, RenderMissile.R
     public void submit(RenderMissileState state, PoseStack matrixStackIn, SubmitNodeCollector collector,
 	    CameraRenderState camera) {
 	EntityMissile entity = state.entity;
+	if (entity == null)
+	    return;
 	float entityYaw = state.entityYaw;
 	float partialTicks = state.partialTick;
 
 	int type = entity.missileType;
-	Level world = entity.level();
+	// MC 26.1: tesselateBlock takes a BlockAndTintGetter, which only ClientLevel
+	// implements; an entity's level on the client is always one.
+	ClientLevel world = (ClientLevel) entity.level();
 
 	// matrixStackIn.mulPose(new Quaternion(new Vector3f(0, 1, 0), entity.getYRot()
 	// + 90.0F, true));
@@ -82,7 +88,7 @@ public class RenderMissile extends EntityRenderer<EntityMissile, RenderMissile.R
 
 	matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(90.0F - pitch, MathUtils.ZP));
 
-	BlockModelPart model = null;
+	BlockStateModelPart model = null;
 	if (type == 1) {
 
 	    model = Minecraft.getInstance().getModelManager()
@@ -120,9 +126,16 @@ public class RenderMissile extends EntityRenderer<EntityMissile, RenderMissile.R
 	if (model != null) {
 	    MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
 	    RenderType missileType = RenderTypes.entitySolid(TextureAtlas.LOCATION_BLOCKS);
-	    Minecraft.getInstance().getBlockRenderer().getModelRenderer().tesselateWithoutAO(world, List.of(model),
-		    Blocks.AIR.defaultBlockState(), entity.blockPosition(), matrixStackIn,
-		    buffers.getBuffer(missileType), false, 0);
+	    // MC 26.1: BlockRenderDispatcher#tesselateWithoutAO is gone; vanilla's
+	    // ModelBlockRenderer with ambient occlusion disabled reproduces it (same choice
+	    // Electrodynamics' RenderConnectBlock makes).
+	    ModelBlockRenderer tesselator = new ModelBlockRenderer(false, false, Minecraft.getInstance().getBlockColors());
+	    // MC 26.1: tesselateBlock consumes a BlockStateModel; vanilla's public
+	    // SingleVariant wraps a single baked part, the same shape Voltaic's
+	    // RenderingUtils seam uses for standalone models.
+	    tesselator.tesselateBlock((x, y, z, quad, instance) -> buffers.getBuffer(missileType)
+		    .putBakedQuad(matrixStackIn.last(), quad, instance), 0.0F, 0.0F, 0.0F, world,
+		    entity.blockPosition(), Blocks.AIR.defaultBlockState(), new SingleVariant(model), 0L);
 	    buffers.endBatch(missileType);
 	}
 

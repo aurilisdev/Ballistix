@@ -1,6 +1,6 @@
 package ballistix.common.tile.turret.antimissile;
 
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.api.missile.MissileManager;
 import ballistix.api.missile.virtual.VirtualProjectile;
@@ -38,7 +38,7 @@ public class TileTurretRailgun extends TileTurretAntimissileProjectile {
     public final SingleProperty<Boolean> targetingEntity = property(
 	    new SingleProperty<>(getPropertyManager(), PropertyTypes.BOOLEAN, "targetingentity", false));
 
-    private LivingEntity livingTarget = null;
+    private @Nullable LivingEntity livingTarget;
 
     public TileTurretRailgun(BlockPos worldPos, BlockState blockState) {
 	super(BallistixTiles.TILE_RAILGUNTURRET.get(), worldPos, blockState,
@@ -170,9 +170,10 @@ public class TileTurretRailgun extends TileTurretAntimissileProjectile {
 	    livingTarget = findLivingTarget(level, mode);
 	}
 
-	if (livingTarget != null) {
+	LivingEntity currentTarget = livingTarget;
+	if (currentTarget != null) {
 	    targetingEntity.setValue(true);
-	    return new ITarget.TargetLivingEntity(livingTarget);
+	    return new ITarget.TargetLivingEntity(currentTarget);
 	}
 
 	return null;

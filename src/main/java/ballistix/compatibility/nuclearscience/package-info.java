@@ -1,4 +1,4 @@
-@NothingNullByDefault
+@NullMarked
 package ballistix.compatibility.nuclearscience;
 
-import voltaic.api.annotation.NothingNullByDefault;
+import org.jspecify.annotations.NullMarked;

@@ -3,7 +3,7 @@ package ballistix.api.missile.virtual;
 import java.util.Optional;
 import java.util.UUID;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -22,7 +22,6 @@ import ballistix.registers.BallistixDamageTypes;
 import ballistix.registers.BallistixSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -368,9 +367,9 @@ public abstract class VirtualProjectile {
 				.forGetter(instance0 -> Optional.ofNullable(instance0.targetMissileId)))
 		.apply(instance, VirtualSAM::new));
 
-	private BlockPos radarPos = BlockEntityUtils.OUT_OF_REACH;
+	private final BlockPos radarPos;
 	private final int variant;
-	private TileFireControlRadar radar = null;
+	private @Nullable TileFireControlRadar radar;
 	@Nullable
 	private UUID targetMissileId;
 
@@ -473,7 +472,7 @@ public abstract class VirtualProjectile {
 		    ? topSpeed * BallistixConfig.INSTANCE.SAM_MINTURNSPEED_PERC.getAsDouble()
 		    : topSpeed * BallistixConfig.INSTANCE.ANTIBALLISTICMISSILE_MINTURNSPEED_PERC.getAsDouble());
 
-	    if (radarPos == null || radarPos.equals(BlockEntityUtils.OUT_OF_REACH) || speed < minSpeed) {
+	    if (radarPos.equals(BlockEntityUtils.OUT_OF_REACH) || speed < minSpeed) {
 		super.updatePosition(level);
 		return;
 	    }
@@ -482,13 +481,14 @@ public abstract class VirtualProjectile {
 		radar = realRadar;
 	    }
 
-	    if (radar != null && radar.isRemoved()) {
+	    TileFireControlRadar currentRadar = radar;
+	    if (currentRadar == null || currentRadar.isRemoved()) {
 		radar = null;
+		super.updatePosition(level);
+		return;
 	    }
-
-	    VirtualMissile tracking = radar.tracking;
-
-	    if (radar == null || radar.isRemoved() || tracking == null || tracking.hasExploded()) {
+	    VirtualMissile tracking = currentRadar.tracking;
+	    if (tracking == null || tracking.hasExploded()) {
 		super.updatePosition(level);
 		return;
 	    }
@@ -500,8 +500,8 @@ public abstract class VirtualProjectile {
 		tracking = MissileManager.getMissile(level.dimension(), pTargetMissileId);
 	    }
 
-	    if ((tracking == null || tracking.hasExploded()) && radar != null) {
-		tracking = radar.getTargetFor(blockPosition(), position, topSpeed);
+	    if (tracking == null || tracking.hasExploded()) {
+		tracking = currentRadar.getTargetFor(blockPosition(), position, topSpeed);
 	    }
 
 	    if (tracking == null || tracking.hasExploded()) {

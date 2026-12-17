@@ -1,6 +1,6 @@
 package ballistix.common.tile.antimissile.turret;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.api.missile.virtual.VirtualMissile;
 import ballistix.common.tile.radar.TileFireControlRadar;

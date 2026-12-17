@@ -116,11 +116,12 @@ public class WrapperPlayerWhitelistTurret {
 
 			GenericTileTurret tile = screen.getMenu().getSafeHost().orElse(null);
 
-			if (player.getName() == null) {
+			String name = player.getName();
+			if (tile == null || name == null) {
 			    return;
 			}
 
-			tile.whitelistedPlayers.removeValue(player.getName());
+			tile.whitelistedPlayers.removeValue(name);
 
 		    })
 		    .onTooltip((graphics, button, xAxis, yAxis) -> graphics.setTooltipForNextFrame(

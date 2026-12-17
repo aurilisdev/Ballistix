@@ -1,12 +1,14 @@
 package ballistix.prefab.screen;
 
+import org.jspecify.annotations.Nullable;
+
 import ballistix.api.radar.IDetected;
 import ballistix.common.inventory.container.ContainerSearchRadar;
 import ballistix.common.tile.radar.TileSearchRadar;
 import ballistix.prefab.utils.BallistixTextUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -18,7 +20,7 @@ import voltaic.prefab.utilities.math.Color;
 
 public class ScreenComponentDetection extends ScreenComponentGeneric {
 
-    private IDetected.Detected detection;
+    private IDetected.@Nullable Detected detection;
 
     public ScreenComponentDetection(int x, int y, int width, int height) {
 	super(x, y, width, height);
@@ -26,7 +28,7 @@ public class ScreenComponentDetection extends ScreenComponentGeneric {
 
     @Override
     @SuppressWarnings("null")
-    public void renderBackground(GuiGraphics graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
+    public void renderBackground(GuiGraphicsExtractor graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
 
 	if (!isVisible() || gui == null || !(gui instanceof GenericScreen)) {
 	    return;
@@ -49,7 +51,7 @@ public class ScreenComponentDetection extends ScreenComponentGeneric {
 	    return;
 	}
 
-	graphics.renderItem(new ItemStack(detection.getItem()), guiWidth + xLocation + 2, guiHeight + yLocation + 4);
+	graphics.item(new ItemStack(detection.getItem()), guiWidth + xLocation + 2, guiHeight + yLocation + 4);
 
 	Font font = screen.getFontRenderer();
 
@@ -76,7 +78,7 @@ public class ScreenComponentDetection extends ScreenComponentGeneric {
 
 	graphics.pose().scale(scale, scale);
 
-	graphics.drawString(font, text, 0, 0, Color.TEXT_GRAY.color(), false);
+	graphics.text(font, text, 0, 0, Color.TEXT_GRAY.color(), false);
 
 	graphics.pose().popMatrix();
 
@@ -118,22 +120,22 @@ public class ScreenComponentDetection extends ScreenComponentGeneric {
 
 	    graphics.pose().scale(scale, scale);
 
-	    graphics.drawString(font, text, 0, 0, Color.TEXT_GRAY.color(), false);
+	    graphics.text(font, text, 0, 0, Color.TEXT_GRAY.color(), false);
 
 	    graphics.pose().popMatrix();
 
 	} else {
-	    // 1.21.8: GuiGraphics.drawString skips colours with zero alpha, and Color.BLACK
+	    // 1.21.8: GuiGraphicsExtractor.drawString skips colours with zero alpha, and Color.BLACK
 	    // is
 	    // new Color(0,0,0,0) (alpha 0), so this used to render nothing. Use opaque
 	    // black.
-	    graphics.drawString(font, BallistixTextUtils.gui("radar.bearingunknown"), guiWidth + x, guiHeight + y,
+	    graphics.text(font, BallistixTextUtils.gui("radar.bearingunknown"), guiWidth + x, guiHeight + y,
 		    new Color(0, 0, 0, 255).color(), false);
 	}
 
     }
 
-    public void setDetection(@javax.annotation.Nullable IDetected.Detected detection) {
+    public void setDetection(IDetected.@Nullable Detected detection) {
 	this.detection = detection;
     }
 

@@ -22,8 +22,8 @@ import ballistix.common.item.ItemScanner;
 import ballistix.common.item.ItemTracker;
 import ballistix.common.settings.BallistixConfig;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
@@ -111,9 +111,8 @@ public class BallistixItems {
 
 	    ITEMS.getEntries().forEach(reg -> {
 
-		CreativeTabSupplier supplier = (CreativeTabSupplier) reg.get();
-
-		if (supplier.hasCreativeTab() && supplier.isAllowedInCreativeTab(event.getTab())) {
+		if (reg.get() instanceof CreativeTabSupplier supplier && supplier.hasCreativeTab()
+			&& supplier.isAllowedInCreativeTab(event.getTab())) {
 		    List<ItemStack> toAdd = new ArrayList<>();
 		    supplier.addCreativeModeItems(event.getTab(), toAdd);
 		    event.acceptAll(toAdd);

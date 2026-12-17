@@ -1,7 +1,5 @@
 package ballistix.client.screen;
 
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.input.KeyEvent;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,7 +13,8 @@ import ballistix.prefab.screen.ScreenComponentRadarGrid;
 import ballistix.prefab.screen.WrapperFireControlFrequencyManager;
 import ballistix.prefab.utils.BallistixTextUtils;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -86,7 +85,7 @@ public class ScreenFireControlRadar extends GenericScreen<ContainerFireControlRa
 		int width = getFontRenderer().width(label);
 		int height = getFontRenderer().lineHeight;
 
-		graphics.drawString(getFontRenderer(), label, x, y, Color.WHITE.color(), false);
+		graphics.text(getFontRenderer(), label, x, y, Color.WHITE.color(), false);
 
 		x += width;
 
@@ -106,7 +105,7 @@ public class ScreenFireControlRadar extends GenericScreen<ContainerFireControlRa
 
 		graphics.pose().scale(scale, scale);
 
-		graphics.drawString(getFontRenderer(), radar, 0, 0, Color.WHITE.color(), false);
+		graphics.text(getFontRenderer(), radar, 0, 0, Color.WHITE.color(), false);
 
 		graphics.pose().popMatrix();
 	    });
@@ -162,21 +161,19 @@ public class ScreenFireControlRadar extends GenericScreen<ContainerFireControlRa
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-	if (frequencyWrapper != null) {
-	    if (scrollY > 0) {
-		// scroll up
-		frequencyWrapper.handleMouseScroll(-1);
-	    } else if (scrollY < 0) {
-		// scroll down
-		frequencyWrapper.handleMouseScroll(1);
-	    }
+	if (scrollY > 0) {
+	    // scroll up
+	    frequencyWrapper.handleMouseScroll(-1);
+	} else if (scrollY < 0) {
+	    // scroll down
+	    frequencyWrapper.handleMouseScroll(1);
 	}
 	return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-	if (slider != null && slider.isVisible()) {
+	if (slider.isVisible()) {
 	    slider.mouseClicked(event, doubleClick);
 	}
 	return super.mouseClicked(event, doubleClick);
@@ -184,7 +181,7 @@ public class ScreenFireControlRadar extends GenericScreen<ContainerFireControlRa
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-	if (slider != null && slider.isVisible()) {
+	if (slider.isVisible()) {
 	    slider.mouseReleased(event);
 	}
 	return super.mouseReleased(event);
@@ -193,9 +190,7 @@ public class ScreenFireControlRadar extends GenericScreen<ContainerFireControlRa
     @Override
     public boolean keyPressed(KeyEvent event) {
 	InputConstants.Key mouseKey = InputConstants.getKey(event);
-	Minecraft minecraft = this.minecraft;
-	if (minecraft != null && minecraft.options != null
-		&& minecraft.options.keyInventory.isActiveAndMatches(mouseKey)
+	if (minecraft.options.keyInventory.isActiveAndMatches(mouseKey)
 		&& frequencyWrapper.addEditBox.isVisible() && frequencyWrapper.addEditBox.isFocused()) {
 	    return false;
 	}

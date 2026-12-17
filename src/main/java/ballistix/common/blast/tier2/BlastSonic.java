@@ -3,7 +3,7 @@ package ballistix.common.blast.tier2;
 import java.util.Iterator;
 import java.util.List;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.api.blast.IBlast;
 import ballistix.common.blast.util.BlastLasting;
@@ -100,7 +100,7 @@ public class BlastSonic extends BlastLasting {
 		    p.getY() + 0.5, p.getZ() + 0.5, state, thread.results, owner);
 	    movingBlock.setDeltaMovement(velX * 0.33, velY * 3, velZ * 0.33);
 	    world.setBlock(p, state.getFluidState().createLegacyBlock(), 3);
-	    if (world.random.nextFloat() < 1.0 / 3.0) {
+	    if (world.getRandom().nextFloat() < 1.0 / 3.0) {
 		world.addFreshEntity(movingBlock);
 	    }
 	}

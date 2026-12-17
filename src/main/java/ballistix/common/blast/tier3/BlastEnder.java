@@ -3,7 +3,7 @@ package ballistix.common.blast.tier3;
 import java.util.Collections;
 import java.util.List;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.api.blast.IBlast;
 import ballistix.api.blast.IHasCustomRender;
@@ -22,8 +22,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 public class BlastEnder extends Blast implements IHasCustomRender {
@@ -62,6 +60,9 @@ public class BlastEnder extends Blast implements IHasCustomRender {
 	int z0 = Mth.floor(z - (double) f2 - 1.0D);
 	int z1 = Mth.floor(z + (double) f2 + 1.0D);
 
+	var server = ServerLifecycleHooks.getCurrentServer();
+	if (server == null)
+	    return true;
 	List<LivingEntity> entities = world.getEntitiesOfClass(LivingEntity.class, new AABB(x0, y0, z0, x1, y1, z1));
 
 	for (LivingEntity entity : entities) {
@@ -71,12 +72,12 @@ public class BlastEnder extends Blast implements IHasCustomRender {
 	    }
 
 	    if (world.dimension().registryKey().equals(Level.END)) {
-		ServerLevel overworld = ServerLifecycleHooks.getCurrentServer().getLevel(Level.OVERWORLD);
+		ServerLevel overworld = server.getLevel(Level.OVERWORLD);
 		if (overworld != null)
 		    entity.teleportTo(overworld, entity.getX(), entity.getY(), entity.getZ(), Collections.emptySet(),
 			    entity.getYRot(), entity.getXRot(), false);
 	    } else {
-		ServerLevel end = ServerLifecycleHooks.getCurrentServer().getLevel(Level.END);
+		ServerLevel end = server.getLevel(Level.END);
 		if (end != null)
 		    entity.teleportTo(end, entity.getX(), entity.getY(), entity.getZ(), Collections.emptySet(),
 			    entity.getYRot(), entity.getXRot(), false);
@@ -88,15 +89,15 @@ public class BlastEnder extends Blast implements IHasCustomRender {
 	    EnderMan entity = new EnderMan(EntityType.ENDERMAN, world);
 	    entity.setPos(
 		    //
-		    position.getX() + world.random.nextIntBetweenInclusive(
+		    position.getX() + world.getRandom().nextIntBetweenInclusive(
 			    (int) -BallistixConfig.INSTANCE.EXPLOSIVE_ENDER_RADIUS.getAsDouble(),
 			    (int) BallistixConfig.INSTANCE.EXPLOSIVE_ENDER_RADIUS.getAsDouble()),
 		    //
-		    position.getY() + world.random.nextIntBetweenInclusive(
+		    position.getY() + world.getRandom().nextIntBetweenInclusive(
 			    (int) -BallistixConfig.INSTANCE.EXPLOSIVE_ENDER_RADIUS.getAsDouble(),
 			    (int) BallistixConfig.INSTANCE.EXPLOSIVE_ENDER_RADIUS.getAsDouble()),
 		    //
-		    position.getZ() + world.random.nextIntBetweenInclusive(
+		    position.getZ() + world.getRandom().nextIntBetweenInclusive(
 			    (int) -BallistixConfig.INSTANCE.EXPLOSIVE_ENDER_RADIUS.getAsDouble(),
 			    (int) BallistixConfig.INSTANCE.EXPLOSIVE_ENDER_RADIUS.getAsDouble())
 	    //
@@ -110,8 +111,6 @@ public class BlastEnder extends Blast implements IHasCustomRender {
 
 	return true;
     }
-
-    @OnlyIn(Dist.CLIENT)
     @Override
     public void produceParticles() {
 	float x = position.getX() + 0.5f;
@@ -133,7 +132,7 @@ public class BlastEnder extends Blast implements IHasCustomRender {
 		for (int dz = z0; dz < z1; dz++) {
 		    if ((x - dx) * (x - dx) + (y - dy) * (y - dy) + (z - dz) * (z - dz) <= (2 * size + 1)
 			    * (2 * size + 1)) {
-			if (world.random.nextFloat() < 1 / 40.0) {
+			if (world.getRandom().nextFloat() < 1 / 40.0) {
 			    ParticleOptions particle = new ParticleOptionsShockwave().setParameters(0.933F, 0.212F,
 				    0.933F, 1, (float) 0.1, 15, false, 1);
 			    Minecraft.getInstance().particleEngine.createParticle(particle, dx, dy, dz, (x - dx) / 15.0,

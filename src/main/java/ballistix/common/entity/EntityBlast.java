@@ -2,7 +2,7 @@ package ballistix.common.entity;
 
 import java.util.UUID;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.Ballistix;
 import ballistix.api.blast.IBlast;
@@ -62,8 +62,8 @@ public class EntityBlast extends Entity implements TraceableEntity {
     private static final EntityDataAccessor<Float> RADIUS_FRACTION = SynchedEntityData.defineId(EntityBlast.class,
 	    EntityDataSerializers.FLOAT);
 
-    private Blast blast;
-    public Identifier blastId;
+    private @Nullable Blast blast;
+    public @Nullable Identifier blastId;
     public int callcount = 0;
     public boolean shouldRenderCustom = false;
     public int ticksWhenCustomRender;
@@ -143,15 +143,11 @@ public class EntityBlast extends Entity implements TraceableEntity {
 
     public void setBlastType(IBlast explosive) {
 	blastId = explosive.id();
-	blast = getBlastType().createBlast(level(), blockPosition(), getOwner(), this);
+	blast = explosive.createBlast(level(), blockPosition(), getOwner(), this);
     }
 
     public @Nullable IBlast getIBlastType() {
-	return Blast.BLAST_MAP.get(blastId);
-    }
-
-    private IBlast getBlastType() {
-	return Blast.BLAST_MAP.get(blastId);
+	return blastId == null ? null : Blast.BLAST_MAP.get(blastId);
     }
 
     @Override
@@ -174,6 +170,7 @@ public class EntityBlast extends Entity implements TraceableEntity {
     @Override
     public void tick() {
 	tickCount++;
+	Blast activeBlast = blast;
 	if (detonated /* || tickCount > 1000 */) {
 	    if (!level().isClientSide() && tickCount > 20) {
 		remove(RemovalReason.DISCARDED);
@@ -186,7 +183,7 @@ public class EntityBlast extends Entity implements TraceableEntity {
 		entityData.set(TYPE, blastId.toString());
 	    }
 	    entityData.set(CALLCOUNT, callcount);
-	    entityData.set(SHOULDSTARTCUSTOMRENDER, blast instanceof IHasCustomRender has && has.shouldRender());
+	    entityData.set(SHOULDSTARTCUSTOMRENDER, activeBlast instanceof IHasCustomRender has && has.shouldRender());
 	    entityData.set(TICKCOUNT, tickCount);
 	    entityData.set(SHOULD_PERSIST, shouldPersist);
 	    entityData.set(PERSISTANCE_TICKS, persistanceTicks);
@@ -197,7 +194,7 @@ public class EntityBlast extends Entity implements TraceableEntity {
 	    entityData.set(MOVING, moving);
 	    entityData.set(TICKS_MOVING, ticksMoving);
 	    entityData.set(RADIUS_FRACTION,
-		    hasMatured ? 1f : blast instanceof BlastDarkmatter dark ? dark.radiusFraction() : 0f);
+		    hasMatured ? 1f : activeBlast instanceof BlastDarkmatter dark ? dark.radiusFraction() : 0f);
 	} else {
 	    String str = entityData.get(TYPE);
 	    if (!str.isEmpty()) {
@@ -208,8 +205,8 @@ public class EntityBlast extends Entity implements TraceableEntity {
 		ticksWhenCustomRender = tickCount;
 	    }
 	    shouldRenderCustom = entityData.get(SHOULDSTARTCUSTOMRENDER);
-	    if (blast != null) {
-		blast.shouldRenderCustomClient = shouldRenderCustom;
+	    if (activeBlast != null) {
+		activeBlast.shouldRenderCustomClient = shouldRenderCustom;
 	    }
 	    tickCount = entityData.get(TICKCOUNT);
 	    shouldPersist = entityData.get(SHOULD_PERSIST);
@@ -221,132 +218,131 @@ public class EntityBlast extends Entity implements TraceableEntity {
 	    moving = entityData.get(MOVING);
 	    ticksMoving = entityData.get(TICKS_MOVING);
 	    radiusFraction = entityData.get(RADIUS_FRACTION);
-	    if (blast instanceof BlastLasting lasting) {
+	    if (activeBlast instanceof BlastLasting lasting) {
 		lasting.ticksSinceBlastStart = tickCount - ticksWhenCustomRender;
 	    }
 	}
 
-	if (blastId == null) {
+	IBlast type = getIBlastType();
+	if (type == null) {
 	    return;
 	}
 
-	if (blast == null) {
-	    blast = getBlastType().createBlast(level(), blockPosition(), getOwner(), this);
+	if (activeBlast == null) {
+	    activeBlast = type.createBlast(level(), blockPosition(), getOwner(), this);
+	    blast = activeBlast;
 	    if (shouldPersist && hasMatured) {
-		blast.isRepeating = true;
+		activeBlast.isRepeating = true;
 	    }
 	}
 
-	if (blast != null) {
+	if (shouldPersist) {
 
-	    if (shouldPersist) {
+	    if (persistanceTicks == -1 || ticksPersisted > persistanceTicks) {
+		detonated = true;
+		return;
+	    }
 
-		if (persistanceTicks == -1 || ticksPersisted > persistanceTicks) {
-		    detonated = true;
-		    return;
-		}
+	    if (hasMatured) {
 
-		if (hasMatured) {
+		if (moving) {
 
-		    if (moving) {
+		    setPos(getX() + getDeltaMovement().x, getY() + getDeltaMovement().y,
+			    getZ() + getDeltaMovement().z);
 
-			setPos(getX() + getDeltaMovement().x, getY() + getDeltaMovement().y,
-				getZ() + getDeltaMovement().z);
+		    ticksMoving++;
 
-			ticksMoving++;
-
-			if (ticksMoving >= movementTicks) {
-			    moving = false;
-			    ticksMoving = 0;
-			    callcount = 0;
-			    blast = getBlastType().createBlast(level(), blockPosition(), getOwner(), this);
-			    blast.isRepeating = true;
-			}
-
-		    } else {
-
-			if (callcount == 0) {
-			    blast.preExplode();
-			} else if (blast.explode(callcount)) {
-			    blast.postExplode();
-			    if (!level().isClientSide()) {
-				double dX = level().random.nextDouble() * (level().random.nextBoolean() ? 1 : -1);
-				double dY = level().random.nextDouble() * (level().random.nextBoolean() ? 1 : -1);
-				double dZ = level().random.nextDouble() * (level().random.nextBoolean() ? 1 : -1);
-
-				// Weights to keep it between min and max build heights
-
-				int deltaHeight = level().getMaxY() - level().getMinY();
-
-				float fifths = deltaHeight / 5.0F;
-
-				// min weight
-
-				if (dY < 0 && getY() <= level().getMinY() + fifths) {
-
-				    float relativeHeight = (float) (getY() - level().getMinY());
-				    float perc = 1.0F - relativeHeight / fifths;
-
-				    if (level().random.nextFloat() <= perc) {
-					dY = Math.abs(dY);
-				    }
-
-				}
-
-				// max weight
-
-				if (dY > 0 && getY() >= level().getMinY() + fifths * 3) {
-
-				    float relativeHeight = (float) (getY() - level().getMinY());
-				    float perc = relativeHeight / (fifths * 5);
-
-				    if (level().random.nextFloat() <= perc) {
-					dY = -dY;
-				    }
-
-				}
-
-				setDeltaMovement(dX, dY, dZ);
-
-			    }
-			    moving = true;
-			    persistanceTicks++;
-			}
-			callcount++;
-
+		    if (ticksMoving >= movementTicks) {
+			moving = false;
+			ticksMoving = 0;
+			callcount = 0;
+			activeBlast = type.createBlast(level(), blockPosition(), getOwner(), this);
+			blast = activeBlast;
+			activeBlast.isRepeating = true;
 		    }
 
 		} else {
 
 		    if (callcount == 0) {
-			blast.preExplode();
-		    } else if (blast.explode(callcount)) {
-			blast.postExplode();
-			hasMatured = true;
-			ticksAtMaturity = tickCount;
-			ticksPersisted = 0;
-			ticksMoving = 0;
-			callcount = 0;
-			// unload the chunk at this point
-			ChunkPos pos = level().getChunk(blockPosition()).getPos();
-			ChunkloaderManager.TICKET_CONTROLLER.forceChunk((ServerLevel) level(), blockPosition(), pos.x,
-				pos.z, false, true);
-		    }
+			activeBlast.preExplode();
+		    } else if (activeBlast.explode(callcount)) {
+			activeBlast.postExplode();
+			if (!level().isClientSide()) {
+			    double dX = level().getRandom().nextDouble() * (level().getRandom().nextBoolean() ? 1 : -1);
+			    double dY = level().getRandom().nextDouble() * (level().getRandom().nextBoolean() ? 1 : -1);
+			    double dZ = level().getRandom().nextDouble() * (level().getRandom().nextBoolean() ? 1 : -1);
 
+			    // Weights to keep it between min and max build heights
+
+			    int deltaHeight = level().getMaxY() - level().getMinY();
+
+			    float fifths = deltaHeight / 5.0F;
+
+			    // min weight
+
+			    if (dY < 0 && getY() <= level().getMinY() + fifths) {
+
+				float relativeHeight = (float) (getY() - level().getMinY());
+				float perc = 1.0F - relativeHeight / fifths;
+
+				if (level().getRandom().nextFloat() <= perc) {
+				    dY = Math.abs(dY);
+				}
+
+			    }
+
+			    // max weight
+
+			    if (dY > 0 && getY() >= level().getMinY() + fifths * 3) {
+
+				float relativeHeight = (float) (getY() - level().getMinY());
+				float perc = relativeHeight / (fifths * 5);
+
+				if (level().getRandom().nextFloat() <= perc) {
+				    dY = -dY;
+				}
+
+			    }
+
+			    setDeltaMovement(dX, dY, dZ);
+
+			}
+			moving = true;
+			persistanceTicks++;
+		    }
 		    callcount++;
+
 		}
 
 	    } else {
+
 		if (callcount == 0) {
-		    blast.preExplode();
-		} else if (blast.explode(callcount)) {
-		    detonated = true;
-		    blast.postExplode();
+		    activeBlast.preExplode();
+		} else if (activeBlast.explode(callcount)) {
+		    activeBlast.postExplode();
+		    hasMatured = true;
+		    ticksAtMaturity = tickCount;
+		    ticksPersisted = 0;
+		    ticksMoving = 0;
+		    callcount = 0;
+		    // unload the chunk at this point
+		    ChunkPos pos = level().getChunk(blockPosition()).getPos();
+		    ChunkloaderManager.TICKET_CONTROLLER.forceChunk((ServerLevel) level(), blockPosition(), pos.x(),
+			    pos.z(), false, true);
 		}
 
 		callcount++;
-
 	    }
+
+	} else {
+	    if (callcount == 0) {
+		activeBlast.preExplode();
+	    } else if (activeBlast.explode(callcount)) {
+		detonated = true;
+		activeBlast.postExplode();
+	    }
+
+	    callcount++;
 
 	}
     }
@@ -356,7 +352,7 @@ public class EntityBlast extends Entity implements TraceableEntity {
 	super.onAddedToLevel();
 	if (!level().isClientSide() && !hasMatured) {
 	    ChunkPos pos = level().getChunk(blockPosition()).getPos();
-	    ChunkloaderManager.TICKET_CONTROLLER.forceChunk((ServerLevel) level(), blockPosition(), pos.x, pos.z, true,
+	    ChunkloaderManager.TICKET_CONTROLLER.forceChunk((ServerLevel) level(), blockPosition(), pos.x(), pos.z(), true,
 		    true);
 	}
     }
@@ -365,7 +361,7 @@ public class EntityBlast extends Entity implements TraceableEntity {
     public void remove(RemovalReason reason) {
 	if (!level().isClientSide() && reason == RemovalReason.DISCARDED && !hasMatured) {
 	    ChunkPos pos = level().getChunk(blockPosition()).getPos();
-	    ChunkloaderManager.TICKET_CONTROLLER.forceChunk((ServerLevel) level(), blockPosition(), pos.x, pos.z, false,
+	    ChunkloaderManager.TICKET_CONTROLLER.forceChunk((ServerLevel) level(), blockPosition(), pos.x(), pos.z(), false,
 		    true);
 	}
 	super.remove(reason);
@@ -398,10 +394,11 @@ public class EntityBlast extends Entity implements TraceableEntity {
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
-	blastId = input.read("type", Identifier.CODEC).orElse(blastId);
+	input.read("type", Identifier.CODEC).ifPresent(id -> blastId = id);
 	callcount = input.getIntOr("callcount", 0);
-	if (blastId != null) {
-	    setBlastType(getBlastType());
+	IBlast type = getIBlastType();
+	if (type != null) {
+	    setBlastType(type);
 	}
 	persistanceTicks = input.getIntOr("persistanceticks", 0);
 	ticksPersisted = input.getIntOr("tickspersisted", 0);
@@ -426,7 +423,7 @@ public class EntityBlast extends Entity implements TraceableEntity {
 	}
     }
 
-    public Blast getBlast() {
+    public @Nullable Blast getBlast() {
 	return blast;
     }
 

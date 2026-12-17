@@ -3,6 +3,8 @@ package ballistix.api.silo;
 import java.util.HashMap;
 import java.util.HashSet;
 
+import org.jspecify.annotations.Nullable;
+
 import ballistix.registers.BallistixAttachmentTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -12,6 +14,8 @@ public class SiloRegistry {
 
     public static void registerSilo(int frequency, ILauncherControlPanel silo) {
 	ServerLevel overworld = getOverworld();
+	if (overworld == null)
+	    return;
 
 	HashMap<Integer, HashSet<BlockPos>> siloRegistry = overworld.getData(BallistixAttachmentTypes.SILO_FREQUENCIES);
 
@@ -28,6 +32,8 @@ public class SiloRegistry {
     public static void unregisterSilo(int frequency, ILauncherControlPanel silo) {
 
 	ServerLevel overworld = getOverworld();
+	if (overworld == null)
+	    return;
 
 	HashMap<Integer, HashSet<BlockPos>> siloRegistry = overworld.getData(BallistixAttachmentTypes.SILO_FREQUENCIES);
 
@@ -43,6 +49,8 @@ public class SiloRegistry {
     public static HashSet<ILauncherControlPanel> getSilos(int freq) {
 
 	ServerLevel overworld = getOverworld();
+	if (overworld == null)
+	    return new HashSet<>();
 
 	HashMap<Integer, HashSet<BlockPos>> siloRegistry = overworld.getData(BallistixAttachmentTypes.SILO_FREQUENCIES);
 
@@ -60,7 +68,8 @@ public class SiloRegistry {
 
     }
 
-    public static ServerLevel getOverworld() {
-	return ServerLifecycleHooks.getCurrentServer().overworld();
+    public static @Nullable ServerLevel getOverworld() {
+	var server = ServerLifecycleHooks.getCurrentServer();
+	return server == null ? null : server.overworld();
     }
 }

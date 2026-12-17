@@ -6,7 +6,7 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.Ballistix;
 import ballistix.api.missile.virtual.VirtualMissile;
@@ -26,7 +26,7 @@ public class MissileManager {
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post event) {
 
-	ServerLevel overworld = getOverworld();
+	ServerLevel overworld = event.getServer().overworld();
 
 	HashMap<ResourceKey<Level>, HashMap<UUID, VirtualMissile>> missiles = overworld
 		.getData(BallistixAttachmentTypes.ACTIVE_MISSILES);
@@ -155,6 +155,8 @@ public class MissileManager {
     public static void addMissile(@Nullable ResourceKey<Level> key, VirtualMissile missile) {
 
 	ServerLevel overworld = getOverworld();
+	if (overworld == null)
+	    return;
 
 	HashMap<ResourceKey<Level>, HashMap<UUID, VirtualMissile>> data = overworld
 		.getData(BallistixAttachmentTypes.ACTIVE_MISSILES);
@@ -172,6 +174,8 @@ public class MissileManager {
     public static void removeMissile(@Nullable ResourceKey<Level> level, @Nullable UUID id) {
 
 	ServerLevel overworld = getOverworld();
+	if (overworld == null)
+	    return;
 
 	HashMap<ResourceKey<Level>, HashMap<UUID, VirtualMissile>> data = overworld
 		.getData(BallistixAttachmentTypes.ACTIVE_MISSILES);
@@ -186,6 +190,8 @@ public class MissileManager {
 
     public static Collection<VirtualMissile> getMissilesForLevel(@Nullable ResourceKey<Level> level) {
 	ServerLevel overworld = getOverworld();
+	if (overworld == null)
+	    return java.util.List.of();
 
 	HashMap<ResourceKey<Level>, HashMap<UUID, VirtualMissile>> data = overworld
 		.getData(BallistixAttachmentTypes.ACTIVE_MISSILES);
@@ -198,6 +204,8 @@ public class MissileManager {
     @Nullable
     public static VirtualMissile getMissile(@Nullable ResourceKey<Level> level, @Nullable UUID id) {
 	ServerLevel overworld = getOverworld();
+	if (overworld == null)
+	    return null;
 
 	HashMap<ResourceKey<Level>, HashMap<UUID, VirtualMissile>> data = overworld
 		.getData(BallistixAttachmentTypes.ACTIVE_MISSILES);
@@ -208,11 +216,16 @@ public class MissileManager {
     }
 
     public static void wipeAllMissiles() {
-	getOverworld().removeData(BallistixAttachmentTypes.ACTIVE_MISSILES);
+	ServerLevel overworld = getOverworld();
+	if (overworld == null)
+	    return;
+	overworld.removeData(BallistixAttachmentTypes.ACTIVE_MISSILES);
     }
 
     public static void addBullet(@Nullable ResourceKey<Level> key, VirtualProjectile.VirtualBullet bullet) {
 	ServerLevel overworld = getOverworld();
+	if (overworld == null)
+	    return;
 
 	HashMap<ResourceKey<Level>, HashMap<UUID, VirtualProjectile.VirtualBullet>> data = overworld
 		.getData(BallistixAttachmentTypes.ACTIVE_BULLETS);
@@ -226,9 +239,10 @@ public class MissileManager {
 	overworld.setData(BallistixAttachmentTypes.ACTIVE_BULLETS, data);
     }
 
-    @Nullable
-    public static VirtualProjectile.VirtualBullet getBullet(@Nullable ResourceKey<Level> level, @Nullable UUID id) {
+    public static VirtualProjectile.@Nullable VirtualBullet getBullet(@Nullable ResourceKey<Level> level, @Nullable UUID id) {
 	ServerLevel overworld = getOverworld();
+	if (overworld == null)
+	    return null;
 
 	HashMap<ResourceKey<Level>, HashMap<UUID, VirtualProjectile.VirtualBullet>> data = overworld
 		.getData(BallistixAttachmentTypes.ACTIVE_BULLETS);
@@ -240,6 +254,8 @@ public class MissileManager {
 
     public static Collection<VirtualProjectile.VirtualBullet> getBulletsForLevel(@Nullable ResourceKey<Level> level) {
 	ServerLevel overworld = getOverworld();
+	if (overworld == null)
+	    return java.util.List.of();
 
 	HashMap<ResourceKey<Level>, HashMap<UUID, VirtualProjectile.VirtualBullet>> data = overworld
 		.getData(BallistixAttachmentTypes.ACTIVE_BULLETS);
@@ -250,12 +266,17 @@ public class MissileManager {
     }
 
     public static void wipeAllBullets() {
-	getOverworld().removeData(BallistixAttachmentTypes.ACTIVE_BULLETS);
+	ServerLevel overworld = getOverworld();
+	if (overworld == null)
+	    return;
+	overworld.removeData(BallistixAttachmentTypes.ACTIVE_BULLETS);
     }
 
     public static void addRailgunRound(@Nullable ResourceKey<Level> key,
 	    VirtualProjectile.VirtualRailgunRound railgun) {
 	ServerLevel overworld = getOverworld();
+	if (overworld == null)
+	    return;
 
 	HashMap<ResourceKey<Level>, HashMap<UUID, VirtualProjectile.VirtualRailgunRound>> data = overworld
 		.getData(BallistixAttachmentTypes.ACTIVE_RAILGUNROUNDS);
@@ -269,10 +290,11 @@ public class MissileManager {
 	overworld.setData(BallistixAttachmentTypes.ACTIVE_RAILGUNROUNDS, data);
     }
 
-    @Nullable
-    public static VirtualProjectile.VirtualRailgunRound getRailgunRound(@Nullable ResourceKey<Level> level,
+    public static VirtualProjectile.@Nullable VirtualRailgunRound getRailgunRound(@Nullable ResourceKey<Level> level,
 	    @Nullable UUID id) {
 	ServerLevel overworld = getOverworld();
+	if (overworld == null)
+	    return null;
 
 	HashMap<ResourceKey<Level>, HashMap<UUID, VirtualProjectile.VirtualRailgunRound>> data = overworld
 		.getData(BallistixAttachmentTypes.ACTIVE_RAILGUNROUNDS);
@@ -285,6 +307,8 @@ public class MissileManager {
     public static Collection<VirtualProjectile.VirtualRailgunRound> getRailgunRoundsForLevel(
 	    @Nullable ResourceKey<Level> level) {
 	ServerLevel overworld = getOverworld();
+	if (overworld == null)
+	    return java.util.List.of();
 
 	HashMap<ResourceKey<Level>, HashMap<UUID, VirtualProjectile.VirtualRailgunRound>> data = overworld
 		.getData(BallistixAttachmentTypes.ACTIVE_RAILGUNROUNDS);
@@ -295,11 +319,16 @@ public class MissileManager {
     }
 
     public static void wipeAllRailgunRounds() {
-	getOverworld().removeData(BallistixAttachmentTypes.ACTIVE_RAILGUNROUNDS);
+	ServerLevel overworld = getOverworld();
+	if (overworld == null)
+	    return;
+	overworld.removeData(BallistixAttachmentTypes.ACTIVE_RAILGUNROUNDS);
     }
 
     public static void addSAM(ResourceKey<Level> key, VirtualProjectile.VirtualSAM bullet) {
 	ServerLevel overworld = getOverworld();
+	if (overworld == null)
+	    return;
 
 	HashMap<ResourceKey<Level>, HashMap<UUID, VirtualProjectile.VirtualSAM>> data = overworld
 		.getData(BallistixAttachmentTypes.ACTIVE_SAMS);
@@ -313,9 +342,10 @@ public class MissileManager {
 	overworld.setData(BallistixAttachmentTypes.ACTIVE_SAMS, data);
     }
 
-    @Nullable
-    public static VirtualProjectile.VirtualSAM getSAM(@Nullable ResourceKey<Level> level, @Nullable UUID id) {
+    public static VirtualProjectile.@Nullable VirtualSAM getSAM(@Nullable ResourceKey<Level> level, @Nullable UUID id) {
 	ServerLevel overworld = getOverworld();
+	if (overworld == null)
+	    return null;
 
 	HashMap<ResourceKey<Level>, HashMap<UUID, VirtualProjectile.VirtualSAM>> data = overworld
 		.getData(BallistixAttachmentTypes.ACTIVE_SAMS);
@@ -327,6 +357,8 @@ public class MissileManager {
 
     public static Collection<VirtualProjectile.VirtualSAM> getSAMsForLevel(@Nullable ResourceKey<Level> level) {
 	ServerLevel overworld = getOverworld();
+	if (overworld == null)
+	    return java.util.List.of();
 
 	HashMap<ResourceKey<Level>, HashMap<UUID, VirtualProjectile.VirtualSAM>> data = overworld
 		.getData(BallistixAttachmentTypes.ACTIVE_SAMS);
@@ -337,11 +369,15 @@ public class MissileManager {
     }
 
     public static void wipeAllSAMs() {
-	getOverworld().removeData(BallistixAttachmentTypes.ACTIVE_SAMS);
+	ServerLevel overworld = getOverworld();
+	if (overworld == null)
+	    return;
+	overworld.removeData(BallistixAttachmentTypes.ACTIVE_SAMS);
     }
 
-    private static ServerLevel getOverworld() {
-	return ServerLifecycleHooks.getCurrentServer().overworld();
+    private static @Nullable ServerLevel getOverworld() {
+	var server = ServerLifecycleHooks.getCurrentServer();
+	return server == null ? null : server.overworld();
     }
 
 }

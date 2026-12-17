@@ -5,7 +5,7 @@ import java.util.List;
 import ballistix.client.screen.ScreenFireControlRadar;
 import ballistix.common.settings.BallistixConfig;
 import ballistix.common.tile.radar.TileFireControlRadar;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 import voltaic.api.screen.IScreenWrapper;
 import voltaic.prefab.screen.component.ScreenComponentGeneric;
@@ -24,7 +24,7 @@ public class ScreenComponentRadarGrid extends ScreenComponentGeneric {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
+    public void renderBackground(GuiGraphicsExtractor graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
 
 	int x = xLocation + guiWidth;
 	int y = yLocation + guiHeight;
@@ -109,7 +109,7 @@ public class ScreenComponentRadarGrid extends ScreenComponentGeneric {
 
 	// Rotating about the pivot in 3D (translate + quaternion about Z +
 	// translate-back) collapses to a
-	// 2D rotateAbout now that GuiGraphics exposes an org.joml.Matrix3x2fStack
+	// 2D rotateAbout now that GuiGraphicsExtractor exposes an org.joml.Matrix3x2fStack
 	// instead of a PoseStack.
 	graphics.pose().rotateAbout((float) (theta / 180.0F * Math.PI), x + center, y + center);
 

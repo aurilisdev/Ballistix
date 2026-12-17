@@ -2,7 +2,7 @@ package ballistix.common.blast.tier1;
 
 import java.util.List;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.common.blast.util.Blast;
 import ballistix.common.block.subtype.SubtypeBlast;
@@ -47,13 +47,13 @@ public class BlastDebilitation extends Blast {
 		for (int y = -radius; y <= radius; y++) {
 		    for (int z = -radius; z <= radius; z++) {
 
-			double xPos = position.getX() + x + 0.5 + world.random.nextDouble() - 1.0;
-			double yPos = position.getY() + y + 0.5 + world.random.nextDouble() - 1.0;
-			double zPos = position.getZ() + z + 0.5 + world.random.nextDouble() - 1.0;
+			double xPos = position.getX() + x + 0.5 + world.getRandom().nextDouble() - 1.0;
+			double yPos = position.getY() + y + 0.5 + world.getRandom().nextDouble() - 1.0;
+			double zPos = position.getZ() + z + 0.5 + world.getRandom().nextDouble() - 1.0;
 
 			boolean add = canSpawnParticle(new BlockPos((int) xPos, (int) yPos, (int) zPos));
 
-			if (add && x * x + y * y + z * z < radius * radius && world.random.nextDouble() < 1 / 10.0) {
+			if (add && x * x + y * y + z * z < radius * radius && world.getRandom().nextDouble() < 1 / 10.0) {
 			    Minecraft.getInstance().particleEngine.createParticle(new DustParticleOptions(0xFFFFFF, 20),
 				    xPos, yPos, zPos, 0.0D, 0.0D, 0.0D);
 			}

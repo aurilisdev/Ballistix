@@ -47,7 +47,7 @@ public class BlastScene {
 	this.origin = origin;
 	this.style = style;
 	this.radius = radius;
-	long seed = level.random.nextLong();
+	long seed = level.getRandom().nextLong();
 	random = RandomSource.create(seed);
 	hazeRandom = RandomSource.create(~seed);
 	wind = direction(random.nextDouble() * Mth.TWO_PI, 0);

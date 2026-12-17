@@ -1,9 +1,10 @@
 package ballistix.common.blast.tier3;
 
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.api.blast.IBlast;
 import ballistix.api.blast.IHasCustomRender;
@@ -23,12 +24,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import voltaic.api.electricity.ICapabilityElectrodynamic;
 import voltaic.api.item.IItemElectric;
 import voltaic.registers.VoltaicCapabilities;
@@ -42,7 +41,7 @@ public class BlastEMP extends Blast implements IHasCustomRender {
     @Override
     public void doPreExplode() {
 	if (!world.isClientSide()) {
-	    thread = new ThreadSimpleBlast(world, position,
+	    ThreadSimpleBlast thread = this.thread = new ThreadSimpleBlast(world, position,
 		    (int) BallistixConfig.INSTANCE.EXPLOSIVE_EMP_RADIUS.getAsDouble(), Integer.MAX_VALUE, null,
 		    getBlastType().id());
 	    thread.start();
@@ -50,7 +49,7 @@ public class BlastEMP extends Blast implements IHasCustomRender {
 	}
     }
 
-    private ThreadSimpleBlast thread;
+    private @Nullable ThreadSimpleBlast thread;
     private int pertick = -1;
 
     @Override
@@ -58,15 +57,15 @@ public class BlastEMP extends Blast implements IHasCustomRender {
 	return pertick > 0;
     }
 
-    private Iterator<BlockPos> cachedIterator;
+    private Iterator<BlockPos> cachedIterator = Collections.emptyIterator();
 
-    @SuppressWarnings("null")
     @Override
     public boolean doExplode(int callCount) {
 	super.doExplode(callCount);
 	if (world.isClientSide()) {
 	    return false;
 	}
+	ThreadSimpleBlast thread = this.thread;
 	if (thread == null) {
 	    return true;
 	}
@@ -161,24 +160,25 @@ public class BlastEMP extends Blast implements IHasCustomRender {
 	return false;
     }
 
-    private static void drainEnergy(EnergyHandler energy) {
-	if (energy == null) {
-		return;
-	}
-	IEnergyStorage storage = IEnergyStorage.of(energy);
-	if (!storage.canExtract()) {
+    private static void drainEnergy(@Nullable EnergyHandler energy) {
+	if (energy == null || energy.getCapacityAsLong() <= 0) {
 	    return;
 	}
 
 	for (int i = 0; i < 100; i++) {
-	    int before = storage.getEnergyStored();
+	    int before = energy.getAmountAsInt();
 
 	    if (before <= 0) {
 		return;
 	    }
 
-	    int extracted = storage.extractEnergy(before, false);
-	    int after = storage.getEnergyStored();
+	    // Commit each extraction before checking progress, as the legacy adapter did.
+	    int extracted;
+	    try (Transaction transaction = Transaction.openRoot()) {
+		extracted = energy.extract(before, transaction);
+		transaction.commit();
+	    }
+	    int after = energy.getAmountAsInt();
 
 	    if (extracted <= 0 || after >= before) {
 		return;
@@ -203,8 +203,6 @@ public class BlastEMP extends Blast implements IHasCustomRender {
 	    }
 	}
     }
-
-    @OnlyIn(Dist.CLIENT)
     @Override
     public void produceParticles() {
     }

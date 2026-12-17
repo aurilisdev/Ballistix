@@ -1,4 +1,4 @@
-@NothingNullByDefault
+@NullMarked
 package ballistix.api.missile.virtual;
 
-import voltaic.api.annotation.NothingNullByDefault;
+import org.jspecify.annotations.NullMarked;

@@ -1,8 +1,8 @@
 package ballistix.prefab.screen;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import voltaic.api.screen.IScreenWrapper;
 import voltaic.api.screen.ITexture;
@@ -12,14 +12,14 @@ import voltaic.prefab.utilities.math.Color;
 
 public class ScreenComponentWhitelistedPlayer extends ScreenComponentGeneric {
 
-    private String playerName = null;
+    private @Nullable String playerName;
 
     public ScreenComponentWhitelistedPlayer(int x, int y, int width, int height) {
 	super(x, y, width, height);
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
+    public void renderBackground(GuiGraphicsExtractor graphics, int xAxis, int yAxis, int guiWidth, int guiHeight) {
 	if (!isVisible()) {
 	    return;
 	}
@@ -34,11 +34,12 @@ public class ScreenComponentWhitelistedPlayer extends ScreenComponentGeneric {
 	ScreenComponentEditBox.drawExpandedBox(graphics, texture.getLocation(), xLocation + guiWidth,
 		yLocation + guiHeight, width, height);
 
-	if (playerName == null) {
+	String name = playerName;
+	if (name == null) {
 	    return;
 	}
 
-	graphics.drawString(pGui.getFontRenderer(), Component.literal(playerName), guiWidth + xLocation + 5,
+	graphics.text(pGui.getFontRenderer(), Component.literal(name), guiWidth + xLocation + 5,
 		guiHeight + yLocation + 5, Color.WHITE.color(), false);
 
     }
@@ -47,7 +48,7 @@ public class ScreenComponentWhitelistedPlayer extends ScreenComponentGeneric {
 	playerName = name;
     }
 
-    public String getName() {
+    public @Nullable String getName() {
 	return playerName;
     }
 

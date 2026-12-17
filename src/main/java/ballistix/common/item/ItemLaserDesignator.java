@@ -14,8 +14,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -57,8 +57,8 @@ public class ItemLaserDesignator extends ItemElectric {
 	if (silo != null && !context.getLevel().isClientSide()) {
 	    Player player = context.getPlayer();
 	    if (player != null) {
-		player.displayClientMessage(
-			BallistixTextUtils.chatMessage("laserdesignator.setfrequency", silo.getFrequency()), false);
+		// MC 26.1 removed Player#displayClientMessage; the action-bar variant is gone.
+		player.sendSystemMessage(BallistixTextUtils.chatMessage("laserdesignator.setfrequency", silo.getFrequency()));
 
 		stack.set(BallistixDataComponentTypes.BOUND_FREQUENCY, silo.getFrequency());
 
@@ -127,9 +127,9 @@ public class ItemLaserDesignator extends ItemElectric {
 
 	}
 
-	playerIn.displayClientMessage(BallistixTextUtils.chatMessage("laserdesignator.launch", frequency), false);
-	playerIn.displayClientMessage(BallistixTextUtils.chatMessage("laserdesignator.launchsend", trace.toString()),
-		false);
+	// MC 26.1 removed Player#displayClientMessage; the action-bar variant is gone.
+	playerIn.sendSystemMessage(BallistixTextUtils.chatMessage("laserdesignator.launch", frequency));
+	playerIn.sendSystemMessage(BallistixTextUtils.chatMessage("laserdesignator.launchsend", trace.toString()));
 
 	return super.use(worldIn, playerIn, handIn);
     }

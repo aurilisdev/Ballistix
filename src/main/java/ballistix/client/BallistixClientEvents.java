@@ -3,6 +3,9 @@ package ballistix.client;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import ballistix.api.silo.ILauncherControlPanel;
@@ -22,8 +25,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import org.joml.Matrix4f;
-import org.joml.Quaternionf;
 import voltaic.client.event.AbstractLevelStageHandler;
 import voltaic.prefab.utilities.math.MathUtils;
 import voltaic.prefab.utilities.object.Location;
@@ -45,39 +46,31 @@ public class BallistixClientEvents {
      * invoked from that subclass only. Same pattern as Electrodynamics and
      * Nuclear-Science client events. See PORTING_NOTES_1.21.8.md.
      */
+    // MC 26.1: the AFTER_TRIPWIRE_BLOCKS stage was dropped; AfterTranslucentParticles is
+    // the next stage after translucent blocks (same substitution as Electrodynamics).
     @SubscribeEvent
-    public static void handleRenderAfterTripwireBlocks(RenderLevelStageEvent.AfterTripwireBlocks event) {
+    public static void handleRenderAfterTripwireBlocks(RenderLevelStageEvent.AfterTranslucentParticles event) {
 	// MC 1.21.11 removed getCamera/getFrustum/getRenderTick/getPartialTick from
-	// RenderLevelStageEvent; only getLevelRenderer/getLevelRenderState/getPoseStack/
-	// getModelViewMatrix/getRenderableSections remain. Rebuild the culling inputs the
-	// way vanilla GameRenderer#renderLevel does, widening FOV to options*1.5 (the max
-	// fov-modifier clamp) so on-screen geometry is never wrongly culled. The render tick
-	// reads world game time from the level render state and the delta tracker the frame
-	// tracker; no current handler consumes either. Mirrors ElectrodynamicsClientEvents.
+	// RenderLevelStageEvent. The camera comes from the game renderer; the culling frustum
+	// is rebuilt with vanilla's view-rotation matrix and the render state's actual frame
+	// projection matrix (GameRenderer#getProjectionMatrix is gone in MC 26.1), so no
+	// options-FOV widening is required. The render tick passes world game time and the
+	// delta tracker the frame tracker; no current handler reads either. Same pattern as
+	// ElectrodynamicsClientEvents.
 	PoseStack poseStack = event.getPoseStack();
-	if (poseStack == null) {
-		return;
-	}
 	Minecraft minecraft = Minecraft.getInstance();
 	Camera camera = minecraft.gameRenderer.getMainCamera();
 	Frustum frustum = new Frustum(new Matrix4f().rotation(camera.rotation().conjugate(new Quaternionf())),
-		minecraft.gameRenderer.getProjectionMatrix(
-			Math.max(minecraft.options.fov().get().floatValue() * 1.5F, 90.0F)));
+		new Matrix4f(event.getLevelRenderState().cameraRenderState.projectionMatrix));
 	Vec3 cameraPosition = camera.position();
 	frustum.prepare(cameraPosition.x, cameraPosition.y, cameraPosition.z);
 	int renderTick = (int) event.getLevelRenderState().gameTime;
 	LEVEL_STAGE_RENDER_HANDLERS.forEach(handler -> {
 	    if (handler.shouldRender()) {
-		// TODO(1.21.8-open-question): RenderLevelStageEvent.getProjectionMatrix() was
-		// removed in 1.21.8; only
-		// getModelViewMatrix() remains on the event. HandlerDetectorLines draws line
-		// boxes through the event
-		// PoseStack and does not consume this matrix, so the substitution is expected
-		// to preserve behaviour, but
-		// visual parity is unverified (a fresh world has no detector lines to exercise
-		// it).
+		// MC 26.1: getModelViewMatrix() returns the immutable Matrix4fc; the handler
+		// contract takes a mutable Matrix4f, so copy the snapshot.
 		handler.render(camera, frustum, event.getLevelRenderer(), poseStack,
-			event.getModelViewMatrix(), minecraft, renderTick,
+			new Matrix4f(event.getModelViewMatrix()), minecraft, renderTick,
 			minecraft.getDeltaTracker());
 	    }
 	});
@@ -112,8 +105,8 @@ public class BallistixClientEvents {
 	    return;
 	}
 
-	player.displayClientMessage(BallistixTextUtils.chatMessage("radargun.text", trace.toBlockPos().toShortString()),
-		true);
+	// MC 26.1 removed Player#displayClientMessage; the action-bar variant is gone.
+	player.sendSystemMessage(BallistixTextUtils.chatMessage("radargun.text", trace.toBlockPos().toShortString()));
     }
 
     @SubscribeEvent

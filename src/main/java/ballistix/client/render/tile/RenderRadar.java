@@ -1,20 +1,18 @@
 package ballistix.client.render.tile;
 
-import java.util.List;
-
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import ballistix.client.BallistixClientRegister;
 import ballistix.common.tile.radar.TileSearchRadar;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.Sheets;
-import net.minecraft.client.renderer.block.model.BlockModelPart;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import voltaic.client.render.AbstractTileRenderer;
+import voltaic.prefab.utilities.RenderingUtils;
 import voltaic.prefab.utilities.math.MathUtils;
 
 public class RenderRadar extends AbstractTileRenderer<TileSearchRadar> {
@@ -31,7 +29,7 @@ public class RenderRadar extends AbstractTileRenderer<TileSearchRadar> {
 	if (level == null)
 	    return;
 
-	BlockModelPart radardish = BallistixClientRegister.standaloneModel(BallistixClientRegister.MODEL_RADARDISH);
+	BlockStateModelPart radardish = BallistixClientRegister.standaloneModel(BallistixClientRegister.MODEL_RADARDISH);
 
 	float partial = (float) (partialTicks * tileEntityIn.clientRotationSpeed);
 
@@ -49,9 +47,7 @@ public class RenderRadar extends AbstractTileRenderer<TileSearchRadar> {
 	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg(0, (float) -yRot, 0));
 	// matrixStackIn.mulPose(new Quaternion(0,(float)
 	// ((tileEntityIn.savedTickRotation + partial)), 0, true));
-	Minecraft.getInstance().getBlockRenderer().getModelRenderer().tesselateBlock(level, List.of(radardish),
-		tileEntityIn.getBlockState(), tileEntityIn.getBlockPos(), matrixStackIn,
-		bufferIn.getBuffer(Sheets.solidBlockSheet()), false, 0);
+	RenderingUtils.renderModel(radardish, ChunkSectionLayer.SOLID, matrixStackIn, bufferIn, 0, 0);
     }
 
 }

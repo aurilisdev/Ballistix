@@ -2,17 +2,19 @@ package ballistix.client.render.entity;
 
 import java.util.HashMap;
 
+import org.jspecify.annotations.Nullable;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import ballistix.api.blast.IBlast;
 import ballistix.client.event.RegisterBlastRenderersEvent;
 import ballistix.common.entity.EntityBlast;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
@@ -27,7 +29,7 @@ public class RenderBlast extends EntityRenderer<EntityBlast, RenderBlast.RenderB
      * entity per renderer instance.
      */
     public static class RenderBlastState extends EntityRenderState {
-	public EntityBlast entity;
+	public @Nullable EntityBlast entity;
 	public float entityYaw;
     }
 
@@ -53,6 +55,8 @@ public class RenderBlast extends EntityRenderer<EntityBlast, RenderBlast.RenderB
     @Override
     public void submit(RenderBlastState state, PoseStack matrixStack, SubmitNodeCollector collector, CameraRenderState camera) {
 	EntityBlast entityIn = state.entity;
+	if (entityIn == null)
+	    return;
 	float entityYaw = state.entityYaw;
 	float partialTicks = state.partialTick;
 

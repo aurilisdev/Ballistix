@@ -4,7 +4,7 @@ import java.util.Iterator;
 import java.util.Map.Entry;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.Ballistix;
 import ballistix.api.blast.IHasCustomRender;
@@ -29,8 +29,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.network.PacketDistributor;
 import voltaic.prefab.utilities.object.Location;
 
@@ -101,7 +99,7 @@ public class BlastThermobaric extends BlastLasting implements IHasCustomRender {
 		    BlockState toPlace = Blocks.AIR.defaultBlockState();
 		    double dis = new Location(p.getX(), 0, p.getZ())
 			    .distance(new Location(position.getX(), 0, position.getZ()));
-		    if (world.random.nextFloat() < 1 / (3 * Math.sqrt(dis))) {
+		    if (world.getRandom().nextFloat() < 1 / (3 * Math.sqrt(dis))) {
 			BlockPos offset = p.relative(Direction.DOWN);
 			if (!thread.results.contains(offset)) {
 			    toPlace = Blocks.FIRE.defaultBlockState();
@@ -110,8 +108,8 @@ public class BlastThermobaric extends BlastLasting implements IHasCustomRender {
 		    block.wasExploded((ServerLevel) world, p, ex);
 		    world.setBlock(p, toPlace,
 			    Block.UPDATE_NEIGHBORS | Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
-		    if (world.random.nextFloat() < 1 / 20.0 && world instanceof ServerLevel serverlevel) {
-			serverlevel.getChunkSource().chunkMap.getPlayers(new ChunkPos(p), false)
+		    if (world.getRandom().nextFloat() < 1 / 20.0 && world instanceof ServerLevel serverlevel) {
+			serverlevel.getChunkSource().chunkMap.getPlayers(ChunkPos.containing(p), false)
 				.forEach(pl -> PacketDistributor.sendToPlayer(pl,
 					new PacketSpawnBlastParticle(p, BlastParticleSpawnType.EXPLOSIVE_BLOCK_BREAK)));
 		    }
@@ -144,7 +142,6 @@ public class BlastThermobaric extends BlastLasting implements IHasCustomRender {
     }
 
     @Override
-    @OnlyIn(Dist.CLIENT)
     public void produceParticles() {
 	startClientEffects();
     }

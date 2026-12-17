@@ -147,7 +147,7 @@ public class TileProximityDetector extends GenericTile {
 
 	    for (LivingEntity entity : entities) {
 
-		if (!entity.isAlive()) {
+		if (entity == null || !entity.isAlive()) {
 		    continue;
 		}
 

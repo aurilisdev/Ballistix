@@ -1,9 +1,10 @@
 package ballistix.common.blast.tier3;
 
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.api.blast.IBlast;
 import ballistix.common.blast.util.BlastLasting;
@@ -24,8 +25,8 @@ import net.minecraft.world.phys.AABB;
 
 public class BlastHypersonic extends BlastLasting {
 
-    private ThreadSimpleBlast thread;
-    private Iterator<BlockPos> iterator;
+    private @Nullable ThreadSimpleBlast thread;
+    private Iterator<BlockPos> iterator = Collections.emptyIterator();
     private int pertick = -1;
 
     public BlastHypersonic(Level world, BlockPos position, @Nullable Entity owner, @Nullable Entity blastEntity) {
@@ -40,7 +41,7 @@ public class BlastHypersonic extends BlastLasting {
     @Override
     public void doPreExplode() {
 	if (!world.isClientSide()) {
-	    thread = new ThreadSimpleBlast(world, position,
+	    ThreadSimpleBlast thread = this.thread = new ThreadSimpleBlast(world, position,
 		    (int) BallistixConfig.INSTANCE.EXPLOSIVE_HYPERSONIC_RADIUS.getAsDouble(), Integer.MAX_VALUE, null,
 		    getBlastType().id(), true);
 	    thread.start();
@@ -53,6 +54,7 @@ public class BlastHypersonic extends BlastLasting {
     public boolean doExplode(int callCount) {
 	hasStarted = true;
 	super.doExplode(callCount);
+	ThreadSimpleBlast thread = this.thread;
 	if (thread == null) {
 	    return !world.isClientSide();
 	}
@@ -98,7 +100,7 @@ public class BlastHypersonic extends BlastLasting {
 	    movingBlock.setDeltaMovement(velX * 0.33, velY * 3, velZ * 0.33);
 	    world.setBlock(p, state.getFluidState().createLegacyBlock(),
 		    Block.UPDATE_NEIGHBORS | Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
-	    if (world.random.nextFloat() < 1.0 / 6.0) {
+	    if (world.getRandom().nextFloat() < 1.0 / 6.0) {
 		world.addFreshEntity(movingBlock);
 	    }
 	}
@@ -158,6 +160,7 @@ public class BlastHypersonic extends BlastLasting {
 	if (world.isClientSide()) {
 	    return shouldRenderCustomClient;
 	}
+	ThreadSimpleBlast thread = this.thread;
 	return thread == null || thread.isComplete;
     }
 }

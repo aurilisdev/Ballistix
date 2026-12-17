@@ -1,5 +1,7 @@
 package ballistix.client.particle;
 
+import org.jspecify.annotations.Nullable;
+
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
@@ -7,8 +9,8 @@ import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.ParticleResources;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.state.QuadParticleRenderState;
+import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
@@ -42,7 +44,7 @@ public class ParticleShockwave extends SingleQuadParticle {
 	// Randomize values so particles don't look the same. Could be done in
 	// explosives, but this needs to be done for every explosive. Thus this saves
 	// space...
-	double brightnessRandom = 0.4 * level.random.nextDouble();
+	double brightnessRandom = 0.4 * level.getRandom().nextDouble();
 	rCol *= 0.6 + brightnessRandom;
 	gCol *= 0.6 + brightnessRandom;
 	bCol *= 0.6 + brightnessRandom;
@@ -55,8 +57,8 @@ public class ParticleShockwave extends SingleQuadParticle {
     }
 
     @Override
-    protected int getLightColor(float partialTicks) {
-	return LightTexture.FULL_BRIGHT;
+    protected int getLightCoords(float partialTicks) {
+	return LightCoordsUtil.FULL_BRIGHT;
     }
 
     @Override
@@ -87,7 +89,7 @@ public class ParticleShockwave extends SingleQuadParticle {
 	}
 
 	@Override
-	public Particle createParticle(ParticleOptionsShockwave type, ClientLevel level, double x, double y, double z,
+	public @Nullable Particle createParticle(ParticleOptionsShockwave type, ClientLevel level, double x, double y, double z,
 		double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
 	    return new ParticleShockwave(level, x, y, z, xSpeed, ySpeed, zSpeed, type, sprites);
 	}

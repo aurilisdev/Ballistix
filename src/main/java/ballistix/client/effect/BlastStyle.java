@@ -1,6 +1,6 @@
 package ballistix.client.effect;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.common.block.subtype.SubtypeBlast;
 

@@ -8,7 +8,6 @@ import ballistix.common.inventory.container.ContainerLaserTurret;
 import ballistix.common.settings.BallistixConfig;
 import ballistix.common.tile.turret.GenericTileTurret;
 import ballistix.prefab.BallistixIconTypes;
-import ballistix.prefab.screen.WrapperPlayerWhitelistTurret;
 import ballistix.prefab.utils.BallistixTextUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -20,7 +19,6 @@ import voltaic.prefab.inventory.container.slot.item.SlotGeneric;
 import voltaic.prefab.screen.component.button.ScreenComponentButton;
 import voltaic.prefab.screen.component.types.ScreenComponentCustomRender;
 import voltaic.prefab.screen.component.types.ScreenComponentSimpleLabel;
-import voltaic.prefab.screen.component.types.ScreenComponentVerticalSlider;
 import voltaic.prefab.screen.component.types.guitab.ScreenComponentElectricInfo;
 import voltaic.prefab.screen.component.types.guitab.ScreenComponentGuiTab;
 import voltaic.prefab.screen.component.utils.AbstractScreenComponentInfo;
@@ -35,18 +33,9 @@ public class ScreenLaserTurret extends ScreenPlayerWhitelistTurret<ContainerLase
     private final ScreenComponentSimpleLabel tempLabel;
 
     public ScreenLaserTurret(ContainerLaserTurret vertexconsumer, Inventory inv, Component title) {
-	super(vertexconsumer, inv, title);
-
-	inventoryLabelY += 10;
-	imageHeight += 10;
-
-	whitelistWrapper = new WrapperPlayerWhitelistTurret(this, -AbstractScreenComponentInfo.SIZE + 1,
-		AbstractScreenComponentInfo.SIZE * 2 + 2, 0, 0);
-	addComponent(whitelistSlider = new ScreenComponentVerticalSlider(11, 80, 75)
-		.setClickConsumer(whitelistWrapper.getSliderClickedConsumer())
-		.setDragConsumer(whitelistWrapper.getSliderDraggedConsumer()));
-
-	whitelistSlider.setVisible(false);
+	// MC 26.1: image size is final; HEAD grew the default 176x166 panel by +10,
+	// and inventoryLabelY is derived as imageHeight - 94 in the constructor.
+	super(vertexconsumer, inv, title, 176, 176, AbstractScreenComponentInfo.SIZE * 2 + 2);
 
 	addComponent(new ScreenComponentElectricInfo(-AbstractScreenComponentInfo.SIZE + 1, 2)
 		.wattage(BallistixConfig.INSTANCE.LASER_TURRET_USAGEPERTICK.get() * 20));
@@ -106,7 +95,7 @@ public class ScreenLaserTurret extends ScreenPlayerWhitelistTurret<ContainerLase
 		int width = getFontRenderer().width(label);
 		int height = getFontRenderer().lineHeight;
 
-		graphics.drawString(getFontRenderer(), label, x, y, Color.WHITE.color(), false);
+		graphics.text(getFontRenderer(), label, x, y, Color.WHITE.color(), false);
 
 		x += width;
 
@@ -126,7 +115,7 @@ public class ScreenLaserTurret extends ScreenPlayerWhitelistTurret<ContainerLase
 
 		graphics.pose().scale(scale, scale);
 
-		graphics.drawString(getFontRenderer(), radar, 0, 0, Color.WHITE.color(), false);
+		graphics.text(getFontRenderer(), radar, 0, 0, Color.WHITE.color(), false);
 
 		graphics.pose().popMatrix();
 	    });
@@ -189,8 +178,8 @@ public class ScreenLaserTurret extends ScreenPlayerWhitelistTurret<ContainerLase
 
 		graphics.fill(x, y, x + 156, y + 12, Color.TEXT_GRAY.color());
 
-		// 1.21.8 removed both GuiGraphics.bufferSource() and drawSpecial, so the hand
-		// rolled quad is gone. GuiGraphics.fillGradient is the remaining gradient
+		// 1.21.8 removed both GuiGraphicsExtractor.bufferSource() and drawSpecial, so the hand
+		// rolled quad is gone. GuiGraphicsExtractor.fillGradient is the remaining gradient
 		// primitive, but ColoredRectangleRenderState.buildVertices runs it top to
 		// bottom
 		// while this bar reads left to right. Rotating the pose by -90 degrees makes

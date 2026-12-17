@@ -1,6 +1,6 @@
 package ballistix.common.entity;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.api.blast.IBlast;
 import ballistix.api.entity.IDefusable;
@@ -27,7 +27,7 @@ public class EntityGrenade extends ThrowableProjectile implements IDefusable {
 	    EntityDataSerializers.INT);
     private static final EntityDataAccessor<String> TYPE = SynchedEntityData.defineId(EntityGrenade.class,
 	    EntityDataSerializers.STRING);
-    private Identifier blastId = null;
+    private @Nullable Identifier blastId;
     private int fuse = 80;
 
     public EntityGrenade(EntityType<? extends EntityGrenade> type, Level worldIn) {
@@ -52,8 +52,8 @@ public class EntityGrenade extends ThrowableProjectile implements IDefusable {
     @Override
     public void defuse() {
 	remove(RemovalReason.DISCARDED);
-	if (blastId != null) {
-	    IBlast explosive = Blast.BLAST_MAP.get(blastId);
+	IBlast explosive = getExplosiveType();
+	if (explosive != null) {
 	    ItemEntity item = new ItemEntity(level(), getBlockX() + 0.5, getBlockY() + 0.5, getBlockZ() + 0.5,
 		    new ItemStack(explosive.getExplosiveItem().get()));
 	    level().addFreshEntity(item);
@@ -97,15 +97,13 @@ public class EntityGrenade extends ThrowableProjectile implements IDefusable {
 	--fuse;
 	if (fuse <= 0) {
 	    remove(RemovalReason.DISCARDED);
-	    if (blastId != null) {
-		IBlast explosive = Blast.BLAST_MAP.get(blastId);
-		Blast b = explosive.createBlast(level(), blockPosition(), getOwner(), this);
-		if (b != null) {
-		    b.performExplosion();
-		}
+	    IBlast explosive = getExplosiveType();
+	    if (explosive != null) {
+		explosive.createBlast(level(), blockPosition(), getOwner(), this).performExplosion();
 	    }
 	} else {
-	    updateInWaterStateAndDoFluidPushing();
+	    // MC 26.1: the water-state/fluid-push step is now updateFluidInteraction().
+	    updateFluidInteraction();
 	    if (level().isClientSide()) {
 		level().addParticle(ParticleTypes.SMOKE, getX(), getY() + 0.5D, getZ(), 0.0D, 0.0D, 0.0D);
 	    }
@@ -116,7 +114,7 @@ public class EntityGrenade extends ThrowableProjectile implements IDefusable {
     protected void addAdditionalSaveData(ValueOutput output) {
 	super.addAdditionalSaveData(output);
 	output.putInt("Fuse", fuse);
-	output.store("type", Identifier.CODEC, blastId);
+	output.storeNullable("type", Identifier.CODEC, blastId);
     }
 
     @Override

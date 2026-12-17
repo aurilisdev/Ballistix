@@ -4,7 +4,7 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.Ballistix;
 import ballistix.api.blast.IBlast;
@@ -31,8 +31,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 public class BlastLargeAntimatter extends BlastLasting implements IHasCustomRender {
@@ -44,7 +42,7 @@ public class BlastLargeAntimatter extends BlastLasting implements IHasCustomRend
     @Override
     public void doPreExplode() {
 	if (!world.isClientSide()) {
-	    thread = new ThreadSimpleBlast(world, position,
+	    ThreadSimpleBlast thread = this.thread = new ThreadSimpleBlast(world, position,
 		    (int) BallistixConfig.INSTANCE.EXPLOSIVE_LARGEANTIMATTER_RADIUS.getAsDouble(), Integer.MAX_VALUE,
 		    null, getBlastType().id());
 	    thread.start();
@@ -54,7 +52,7 @@ public class BlastLargeAntimatter extends BlastLasting implements IHasCustomRend
     }
 
     private List<FortronProtectionRegion> protectionRegions = Collections.emptyList();
-    private ThreadSimpleBlast thread;
+    private @Nullable ThreadSimpleBlast thread;
     private int pertick = -1;
 
     @Override
@@ -62,11 +60,12 @@ public class BlastLargeAntimatter extends BlastLasting implements IHasCustomRend
 	return pertick > 0;
     }
 
-    private Iterator<BlockPos> iterator;
+    private Iterator<BlockPos> iterator = Collections.emptyIterator();
 
     @Override
     public boolean doExplode(int callCount) {
 	super.doExplode(callCount);
+	ThreadSimpleBlast thread = this.thread;
 	if (thread == null) {
 	    return !world.isClientSide();
 	}
@@ -133,8 +132,8 @@ public class BlastLargeAntimatter extends BlastLasting implements IHasCustomRend
 			    Block.UPDATE_NEIGHBORS | Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS))
 			recordCraterRemoval(p, state);
 		}
-		if (world.random.nextFloat() < 1 / 120.0 && world instanceof ServerLevel serverlevel) {
-		    serverlevel.getChunkSource().chunkMap.getPlayers(new ChunkPos(p), false)
+		if (world.getRandom().nextFloat() < 1 / 120.0 && world instanceof ServerLevel serverlevel) {
+		    serverlevel.getChunkSource().chunkMap.getPlayers(ChunkPos.containing(p), false)
 			    .forEach(pl -> PacketDistributor.sendToPlayer(pl,
 				    new PacketSpawnBlastParticle(p, BlastParticleSpawnType.EXPLOSIVE_BLOCK_BREAK)));
 		}
@@ -162,7 +161,6 @@ public class BlastLargeAntimatter extends BlastLasting implements IHasCustomRend
     }
 
     @Override
-    @OnlyIn(Dist.CLIENT)
     public void produceParticles() {
 	startClientEffects();
     }
@@ -177,6 +175,7 @@ public class BlastLargeAntimatter extends BlastLasting implements IHasCustomRend
 	if (world.isClientSide()) {
 	    return shouldRenderCustomClient;
 	}
+	ThreadSimpleBlast thread = this.thread;
 	return thread == null || thread.isComplete;
     }
 

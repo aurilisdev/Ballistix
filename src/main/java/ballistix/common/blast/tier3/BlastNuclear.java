@@ -1,10 +1,11 @@
 package ballistix.common.blast.tier3;
 
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.Map.Entry;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.Ballistix;
 import ballistix.api.blast.IBlast;
@@ -32,8 +33,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -50,10 +49,10 @@ public class BlastNuclear extends BlastLasting implements IHasCustomRender {
     @Override
     public void doPreExplode() {
 	if (!world.isClientSide()) {
-	    threadRay = new ThreadDynamicRaycastBlast(world, position,
+	    ThreadDynamicRaycastBlast threadRay = this.threadRay = new ThreadDynamicRaycastBlast(world, position,
 		    (int) BallistixConfig.INSTANCE.EXPLOSIVE_NUCLEAR_SIZE.getAsDouble(),
 		    (float) BallistixConfig.INSTANCE.EXPLOSIVE_NUCLEAR_ENERGY.getAsDouble(), null);
-	    threadSimple = new ThreadSimpleBlast(world, position,
+	    ThreadSimpleBlast threadSimple = this.threadSimple = new ThreadSimpleBlast(world, position,
 		    (int) BallistixConfig.INSTANCE.EXPLOSIVE_NUCLEAR_RADIATION_RADIUS.getAsDouble(), Integer.MAX_VALUE,
 		    null, getBlastType().id());
 	    if (BallistixConfig.INSTANCE.SHOULD_MULTITHREAD_RAYTRACING.isTrue()) {
@@ -70,11 +69,10 @@ public class BlastNuclear extends BlastLasting implements IHasCustomRender {
 	}
     }
 
-    private Iterator<BlockPos> cachedIteratorRay;
-    private Iterator<BlockPos> cachedIterator;
+    private Iterator<BlockPos> cachedIterator = Collections.emptyIterator();
 
-    private ThreadDynamicRaycastBlast threadRay;
-    private ThreadSimpleBlast threadSimple;
+    private @Nullable ThreadDynamicRaycastBlast threadRay;
+    private @Nullable ThreadSimpleBlast threadSimple;
     private int pertick = -1;
     private int perticksimple = -1;
     private boolean secondDamage = false;
@@ -90,7 +88,9 @@ public class BlastNuclear extends BlastLasting implements IHasCustomRender {
     @Override
     public boolean doExplode(int callCount) {
 	super.doExplode(callCount);
-	if (threadRay == null) {
+	ThreadDynamicRaycastBlast threadRay = this.threadRay;
+	ThreadSimpleBlast threadSimple = this.threadSimple;
+	if (threadRay == null || threadSimple == null) {
 	    return !world.isClientSide();
 	}
 	ServerExplosion ex = new ServerExplosion((ServerLevel) world, blastEntity,
@@ -110,7 +110,7 @@ public class BlastNuclear extends BlastLasting implements IHasCustomRender {
 			    / BallistixConfig.INSTANCE.EXPLOSIVE_NUCLEAR_DURATION.getAsDouble());
 		}
 		int finished = pertick;
-		cachedIteratorRay = threadRay.finishedBlocks.iterator();
+		Iterator<BlockPos> cachedIteratorRay = threadRay.finishedBlocks.iterator();
 		while (cachedIteratorRay.hasNext()) {
 		    if (finished-- < 0) {
 			break;
@@ -124,7 +124,7 @@ public class BlastNuclear extends BlastLasting implements IHasCustomRender {
 		    BlockState toPlace = Blocks.AIR.defaultBlockState();
 		    double dis = new Location(p.getX(), 0, p.getZ())
 			    .distance(new Location(position.getX(), 0, position.getZ()));
-		    if (world.random.nextFloat() < 1 / (3 * Math.sqrt(dis))) {
+		    if (world.getRandom().nextFloat() < 1 / (3 * Math.sqrt(dis))) {
 			BlockPos offset = p.relative(Direction.DOWN);
 			if (!threadRay.results.contains(offset)) {
 			    toPlace = Blocks.FIRE.defaultBlockState();
@@ -136,15 +136,15 @@ public class BlastNuclear extends BlastLasting implements IHasCustomRender {
 			recordCraterRemoval(p, state);
 		    if (world instanceof ServerLevel serverlevel) {
 			if (!sounded) {
-			    serverlevel.getChunkSource().chunkMap.getPlayers(new ChunkPos(p), false).forEach(player -> {
+			    serverlevel.getChunkSource().chunkMap.getPlayers(ChunkPos.containing(p), false).forEach(player -> {
 				serverlevel.playSound(null, player.getX(), player.getY(), player.getZ(),
 					BallistixSounds.SOUND_NUCLEAREXPLOSION.get(), // Change to your sound event
 					SoundSource.PLAYERS, 25, 1.0F);
 			    });
 			    sounded = true;
 			}
-			if (world.random.nextFloat() < 1 / 20.0) {
-			    serverlevel.getChunkSource().chunkMap.getPlayers(new ChunkPos(p), false)
+			if (world.getRandom().nextFloat() < 1 / 20.0) {
+			    serverlevel.getChunkSource().chunkMap.getPlayers(ChunkPos.containing(p), false)
 				    .forEach(pl -> PacketDistributor.sendToPlayer(pl, new PacketSpawnBlastParticle(p,
 					    BlastParticleSpawnType.EXPLOSIVE_BLOCK_BREAK)));
 			}
@@ -206,14 +206,14 @@ public class BlastNuclear extends BlastLasting implements IHasCustomRender {
 		if (ModList.get().isLoaded(Ballistix.NUCLEAR_SCIENCE_ID) && pos.distSqr(position)
 			/ (BallistixConfig.INSTANCE.EXPLOSIVE_NUCLEAR_RADIATION_RADIUS.getAsDouble()
 				* BallistixConfig.INSTANCE.EXPLOSIVE_NUCLEAR_RADIATION_RADIUS.getAsDouble()) < 0.6
-					+ 0.2 * world.random.nextDouble()) {
+					+ 0.2 * world.getRandom().nextDouble()) {
 		    RadiationHandler.addNuclearExplosiveIrradidatedBlock(pos, world);
 		    BlockState at = world.getBlockState(pos);
 		    if (at.is(Tags.Blocks.GLASS_BLOCKS)) {
 			world.setBlock(pos, Blocks.AIR.defaultBlockState(),
 				Block.UPDATE_NEIGHBORS | Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
-		    } else if (world.random.nextFloat() < 0.2) {
-			Direction dir = Direction.getRandom(world.random);
+		    } else if (world.getRandom().nextFloat() < 0.2) {
+			Direction dir = Direction.getRandom(world.getRandom());
 			if (at.isFlammable(world, pos, dir)) {
 			    world.setBlock(pos.relative(dir), Blocks.FIRE.defaultBlockState(),
 				    Block.UPDATE_NEIGHBORS | Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
@@ -236,7 +236,6 @@ public class BlastNuclear extends BlastLasting implements IHasCustomRender {
     }
 
     @Override
-    @OnlyIn(Dist.CLIENT)
     public void produceParticles() {
 	startClientEffects();
     }
@@ -246,6 +245,7 @@ public class BlastNuclear extends BlastLasting implements IHasCustomRender {
 	if (world.isClientSide()) {
 	    return shouldRenderCustomClient;
 	}
+	ThreadDynamicRaycastBlast threadRay = this.threadRay;
 	return threadRay == null || threadRay.isComplete;
     }
 

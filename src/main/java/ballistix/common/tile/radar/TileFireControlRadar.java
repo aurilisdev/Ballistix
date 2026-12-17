@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.Ballistix;
 import ballistix.api.missile.MissileManager;
@@ -84,7 +84,7 @@ public class TileFireControlRadar extends GenericTile {
     }
 
     private boolean isValidThreat(VirtualMissile missile) {
-	if (missile.hasExploded() || missile.getId() == null || !missile.getBoundingBox().intersects(searchArea)) {
+	if (missile.hasExploded() || !missile.getBoundingBox().intersects(searchArea)) {
 	    return false;
 	}
 
@@ -133,7 +133,7 @@ public class TileFireControlRadar extends GenericTile {
 
 	electro.joules(electro.getJoulesStored() - BallistixConfig.INSTANCE.RADAR_USAGE.get() / 20.0);
 
-	if (pTracking != null && (pTracking.hasExploded() || pTracking.getId() == null
+	if (pTracking != null && (pTracking.hasExploded()
 		|| MissileManager.getMissile(level.dimension(), pTracking.getId()) == null)) {
 	    pTracking = tracking = null;
 	    trackingPos.setValue(OUT_OF_REACH);
@@ -210,7 +210,7 @@ public class TileFireControlRadar extends GenericTile {
 
 	for (VirtualMissile missile : trackedMissiles) {
 
-	    if (missile.getId() == null || !isValidThreat(missile)) {
+	    if (!isValidThreat(missile)) {
 		continue;
 	    }
 
@@ -331,7 +331,7 @@ public class TileFireControlRadar extends GenericTile {
 	if (!level.isClientSide()) {
 	    TileESMTower.removeFireControlRadar(this);
 	    ChunkPos pos = level.getChunk(getBlockPos()).getPos();
-	    ChunkloaderManager.TICKET_CONTROLLER.forceChunk((ServerLevel) level, getBlockPos(), pos.x, pos.z, false,
+	    ChunkloaderManager.TICKET_CONTROLLER.forceChunk((ServerLevel) level, getBlockPos(), pos.x(), pos.z(), false,
 		    true);
 	}
 
@@ -342,7 +342,7 @@ public class TileFireControlRadar extends GenericTile {
 	super.onPlace(level, oldState, isMoving);
 	if (!level.isClientSide()) {
 	    ChunkPos pos = level.getChunk(getBlockPos()).getPos();
-	    ChunkloaderManager.TICKET_CONTROLLER.forceChunk((ServerLevel) level, getBlockPos(), pos.x, pos.z, true,
+	    ChunkloaderManager.TICKET_CONTROLLER.forceChunk((ServerLevel) level, getBlockPos(), pos.x(), pos.z(), true,
 		    true);
 	}
     }

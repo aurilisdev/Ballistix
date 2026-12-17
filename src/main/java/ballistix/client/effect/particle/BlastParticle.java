@@ -1,9 +1,8 @@
 package ballistix.client.effect.particle;
 
-import javax.annotation.Nullable;
-
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
@@ -11,9 +10,9 @@ import ballistix.prefab.utils.BallistixColors;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.SingleQuadParticle;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -63,9 +62,9 @@ public class BlastParticle extends SingleQuadParticle {
 	this.lifetime = lifetime;
 	this.hotColor = hotColor;
 	this.coolColor = coolColor;
-	spriteId = kind.pickSprite(level.random);
+	spriteId = kind.pickSprite(level.getRandom());
 	heatTicks = lifetime;
-	brightness = kind.selfLit ? 1 : 0.8f + level.random.nextFloat() * 0.2f;
+	brightness = kind.selfLit ? 1 : 0.8f + level.getRandom().nextFloat() * 0.2f;
 	xd = velocity.x;
 	yd = velocity.y;
 	zd = velocity.z;
@@ -75,7 +74,7 @@ public class BlastParticle extends SingleQuadParticle {
 	quadSize = size;
 	renderExtent = size * Math.max(1, kind.growth) * 1.5f;
 	if (kind.tumbles()) {
-	    oRoll = roll = level.random.nextFloat() * Mth.TWO_PI;
+	    oRoll = roll = level.getRandom().nextFloat() * Mth.TWO_PI;
 	}
 	updateLight();
     }
@@ -152,22 +151,22 @@ public class BlastParticle extends SingleQuadParticle {
 
     private void updateLight() {
 	if (!kind.selfLit || kind == ParticleKind.FIRE) {
-	    light = super.getLightColor(0);
-	    if (LightTexture.block(light) < minBlockLight)
-		light = LightTexture.pack(minBlockLight, LightTexture.sky(light));
+	    light = super.getLightCoords(0);
+	    if (LightCoordsUtil.block(light) < minBlockLight)
+		light = LightCoordsUtil.pack(minBlockLight, LightCoordsUtil.sky(light));
 	}
     }
 
     @Override
-    protected int getLightColor(float partialTick) {
+    protected int getLightCoords(float partialTick) {
 	if (kind == ParticleKind.FIRE) {
 	    // Fades from self-lit to world light across the heat window instead of
 	    // switching at one tick.
 	    float glow = 1 - smoothstep((heatProgress(partialTick) - 0.2f) / 0.45f);
-	    return LightTexture.pack(Math.round(Mth.lerp(glow, LightTexture.block(light), 15)),
-		    Math.round(Mth.lerp(glow, LightTexture.sky(light), 15)));
+	    return LightCoordsUtil.pack(Math.round(Mth.lerp(glow, LightCoordsUtil.block(light), 15)),
+		    Math.round(Mth.lerp(glow, LightCoordsUtil.sky(light), 15)));
 	}
-	return kind.selfLit ? LightTexture.FULL_BRIGHT : light;
+	return kind.selfLit ? LightCoordsUtil.FULL_BRIGHT : light;
     }
 
     private float lifeProgress(float partialTick) {
@@ -195,9 +194,9 @@ public class BlastParticle extends SingleQuadParticle {
 	    rotation.rotateZ(Mth.lerp(partialTick, oRoll, roll));
 	}
 	Vec3 cameraPos = camera.position();
-	float rx = (float) (Mth.lerp((double) partialTick, xo, x) - cameraPos.x());
-	float ry = (float) (Mth.lerp((double) partialTick, yo, y) - cameraPos.y());
-	float rz = (float) (Mth.lerp((double) partialTick, zo, z) - cameraPos.z());
+	float rx = (float) (Mth.lerp(partialTick, xo, x) - cameraPos.x());
+	float ry = (float) (Mth.lerp(partialTick, yo, y) - cameraPos.y());
+	float rz = (float) (Mth.lerp(partialTick, zo, z) - cameraPos.z());
 	renderRotatedQuad(buffer, rotation, rx, ry, rz, partialTick);
     }
 
@@ -206,7 +205,7 @@ public class BlastParticle extends SingleQuadParticle {
      * billboard now that particles are no longer extracted through the engine.
      */
     private void renderBillboard(VertexConsumer buffer, Quaternionf rotation, float x, float y, float z, float partialTick) {
-	int light = getLightColor(partialTick);
+	int light = getLightCoords(partialTick);
 	Vector3f corner = new Vector3f();
 	addHazeVertex(buffer, corner.set(-quadSize, -quadSize, 0).rotate(rotation), x, y, z, getU1(), getV1(), light);
 	addHazeVertex(buffer, corner.set(-quadSize, quadSize, 0).rotate(rotation), x, y, z, getU1(), getV0(), light);
@@ -247,7 +246,7 @@ public class BlastParticle extends SingleQuadParticle {
 	alpha = Mth.lerp(lift, kind.opacity, HAZE_LIFTED_OPACITY) * fade * appear;
 
 	float height = quadSize * Mth.lerp(lift, GROUND_HAZE_ASPECT, 1f);
-	int light = getLightColor(partialTick);
+	int light = getLightCoords(partialTick);
 	Vector3f corner = new Vector3f();
 	addHazeVertex(buffer, corner.set(-quadSize, -height, 0).rotate(rotation), x, y, z, getU1(), getV1(), light);
 	addHazeVertex(buffer, corner.set(-quadSize, height, 0).rotate(rotation), x, y, z, getU1(), getV0(), light);
@@ -281,6 +280,6 @@ public class BlastParticle extends SingleQuadParticle {
 	float u = Mth.lerp((dx + 1) * 0.5f, getU0(), getU1());
 	float v = Mth.lerp((dz + 1) * 0.5f, getV0(), getV1());
 	buffer.addVertex(x + dx * quadSize, y, z + dz * quadSize).setUv(u, v).setColor(rCol, gCol, bCol, alpha)
-		.setLight(LightTexture.FULL_BRIGHT);
+		.setLight(LightCoordsUtil.FULL_BRIGHT);
     }
 }

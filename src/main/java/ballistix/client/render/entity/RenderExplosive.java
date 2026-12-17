@@ -1,17 +1,24 @@
 package ballistix.client.render.entity;
 
+import org.jspecify.annotations.Nullable;
+
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.QuadInstance;
 
 import ballistix.api.blast.IBlast;
 import ballistix.common.entity.EntityExplosive;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.block.ModelBlockRenderer;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 import voltaic.prefab.utilities.math.MathUtils;
@@ -24,7 +31,7 @@ public class RenderExplosive extends EntityRenderer<EntityExplosive, RenderExplo
      * extraction.
      */
     public static class RenderExplosiveState extends EntityRenderState {
-	public EntityExplosive entity;
+	public @Nullable EntityExplosive entity;
     }
 
     public RenderExplosive(Context renderManagerIn) {
@@ -48,6 +55,8 @@ public class RenderExplosive extends EntityRenderer<EntityExplosive, RenderExplo
     public void submit(RenderExplosiveState state, PoseStack matrixStackIn, SubmitNodeCollector collector,
 	    CameraRenderState camera) {
 	EntityExplosive entityIn = state.entity;
+	if (entityIn == null)
+	    return;
 	float partialTicks = state.partialTick;
 	IBlast blast = entityIn.getBlastType();
 	if (blast != null) {
@@ -78,15 +87,27 @@ public class RenderExplosive extends EntityRenderer<EntityExplosive, RenderExplo
 
     public static void renderTntFlash(BlockState blockStateIn, PoseStack matrixStackIn,
 	    MultiBufferSource renderTypeBuffer, int combinedLight, boolean doFullBright) {
-	int i;
-	if (doFullBright) {
-	    i = OverlayTexture.pack(OverlayTexture.u(1.0F), 10);
-	} else {
-	    i = OverlayTexture.NO_OVERLAY;
-	}
+	// MC 26.1: BlockRenderDispatcher#renderSingleBlock is gone; the state's baked
+	// BlockStateModel is tessellated with vanilla's ModelBlockRenderer (same seam
+	// Electrodynamics' RenderConnectBlock uses). The old combinedLight/overlay arguments
+	// no longer reach the tesselator - lighting is baked into the quads, and standalone
+	// model geometry carries no light at all. The 1.21.1 full-bright flicker therefore
+	// now multiplies white into every vertex on lit frames; unlit frames keep the
+	// model's own texture colours, which reads as the same pulse.
+	ClientLevel level = Minecraft.getInstance().level;
+	if (level == null)
+	    return;
 
-	Minecraft.getInstance().getBlockRenderer().renderSingleBlock(blockStateIn, matrixStackIn, renderTypeBuffer,
-		combinedLight, i);
+	BlockStateModel model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(blockStateIn);
+	ModelBlockRenderer tesselator = new ModelBlockRenderer(true, false, Minecraft.getInstance().getBlockColors());
+	QuadInstance instance = new QuadInstance();
+	if (doFullBright) {
+	    instance.setColor(0xFFFFFFFF);
+	}
+	tesselator.tesselateBlock((x, y, z, quad, quadInstance) -> renderTypeBuffer
+		.getBuffer(RenderTypes.translucentMovingBlock()).putBakedQuad(matrixStackIn.last(), quad,
+			doFullBright ? instance : quadInstance), 0.0F, 0.0F, 0.0F, level, BlockPos.ZERO, blockStateIn,
+		model, blockStateIn.getSeed(BlockPos.ZERO));
     }
 
     // 1.21.4: EntityRenderer.getTextureLocation is gone. Explosives are drawn from

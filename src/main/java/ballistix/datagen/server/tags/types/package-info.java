@@ -1,4 +1,4 @@
-@NothingNullByDefault
+@NullMarked
 package ballistix.datagen.server.tags.types;
 
-import voltaic.api.annotation.NothingNullByDefault;
+import org.jspecify.annotations.NullMarked;

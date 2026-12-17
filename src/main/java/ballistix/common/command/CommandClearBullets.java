@@ -6,8 +6,8 @@ import ballistix.Ballistix;
 import ballistix.api.missile.MissileManager;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.permissions.Permissions;
 
 public class CommandClearBullets {
 

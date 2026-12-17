@@ -1,19 +1,21 @@
 package ballistix.client.render.entity;
 
+import org.jspecify.annotations.Nullable;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import ballistix.common.entity.EntityBullet;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.CameraRenderState;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.world.phys.AABB;
 import voltaic.client.VoltaicClientRegister;
@@ -32,7 +34,7 @@ public class RenderBullet extends EntityRenderer<EntityBullet, RenderBullet.Rend
      * extraction.
      */
     public static class RenderBulletState extends EntityRenderState {
-	public EntityBullet entity;
+	public @Nullable EntityBullet entity;
     }
 
     public RenderBullet(EntityRendererProvider.Context context) {
@@ -58,6 +60,8 @@ public class RenderBullet extends EntityRenderer<EntityBullet, RenderBullet.Rend
 	// vanilla leash and name-tag handling that used to happen around the old hook.
 	super.submit(state, matrixStackIn, collector, camera);
 	EntityBullet entity = state.entity;
+	if (entity == null)
+	    return;
 
 	if (entity.getDeltaMovement().length() <= 0) {
 	    return;

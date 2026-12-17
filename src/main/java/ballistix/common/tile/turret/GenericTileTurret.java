@@ -2,7 +2,7 @@ package ballistix.common.tile.turret;
 
 import java.util.ArrayList;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.Ballistix;
 import ballistix.api.turret.ITarget;
@@ -269,7 +269,7 @@ public abstract class GenericTileTurret extends GenericTile {
 
 	for (LivingEntity entity : level.getEntitiesOfClass(type, new AABB(getBlockPos()).inflate(range / 4))) {
 
-	    if (entity.isDeadOrDying() || entity.isRemoved()) {
+	    if (entity == null || entity.isDeadOrDying() || entity.isRemoved()) {
 		continue;
 	    }
 
@@ -465,7 +465,7 @@ public abstract class GenericTileTurret extends GenericTile {
 
 	if (!level.isClientSide()) {
 	    ChunkPos pos = level.getChunk(getBlockPos()).getPos();
-	    ChunkloaderManager.TICKET_CONTROLLER.forceChunk((ServerLevel) level, getBlockPos(), pos.x, pos.z, false,
+	    ChunkloaderManager.TICKET_CONTROLLER.forceChunk((ServerLevel) level, getBlockPos(), pos.x(), pos.z(), false,
 		    true);
 	}
 
@@ -476,7 +476,7 @@ public abstract class GenericTileTurret extends GenericTile {
 	super.onPlace(level, oldState, isMoving);
 	if (!level.isClientSide()) {
 	    ChunkPos pos = level.getChunk(getBlockPos()).getPos();
-	    ChunkloaderManager.TICKET_CONTROLLER.forceChunk((ServerLevel) level, getBlockPos(), pos.x, pos.z, true,
+	    ChunkloaderManager.TICKET_CONTROLLER.forceChunk((ServerLevel) level, getBlockPos(), pos.x(), pos.z(), true,
 		    true);
 	}
     }

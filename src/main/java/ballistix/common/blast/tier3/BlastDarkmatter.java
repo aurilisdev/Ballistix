@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.Ballistix;
 import ballistix.api.blast.IBlast;
@@ -59,7 +59,7 @@ public class BlastDarkmatter extends Blast implements IMovingBlast {
     @Override
     public void doPreExplode() {
 	if (!world.isClientSide()) {
-	    thread = new ThreadSimpleBlast(world, position,
+	    ThreadSimpleBlast thread = this.thread = new ThreadSimpleBlast(world, position,
 		    (int) BallistixConfig.INSTANCE.EXPLOSIVE_DARKMATTER_RADIUS.getAsDouble(), Integer.MAX_VALUE, null,
 		    getBlastType().id());
 	    thread.start();
@@ -73,17 +73,17 @@ public class BlastDarkmatter extends Blast implements IMovingBlast {
 
     private final Map<Long, LongArrayFIFOQueue> blockedFortronBlocks = new HashMap<>();
     private final ArrayDeque<LongArrayFIFOQueue> retryFortronBlocks = new ArrayDeque<>();
-    public ThreadSimpleBlast thread;
+    public @Nullable ThreadSimpleBlast thread;
     private int callAtStart = -1;
     private int pertick = -1;
     public boolean canceled = false;
 
-    private Iterator<BlockPos> cachedIterator;
+    private Iterator<BlockPos> cachedIterator = Collections.emptyIterator();
     /**
      * The next block of the shape, outward from the centre, that is not inside the
      * ball yet.
      */
-    private BlockPos pendingOffset;
+    private @Nullable BlockPos pendingOffset;
     /**
      * Offsets inside the current ball that are still to be destroyed. Blocks are
      * picked from it at random.
@@ -109,20 +109,21 @@ public class BlastDarkmatter extends Blast implements IMovingBlast {
 	double limit = radius * radius;
 	boolean everything = radiusFraction >= 1;
 	while (pendingOffset != null || cachedIterator.hasNext()) {
-	    if (pendingOffset == null) {
-		pendingOffset = cachedIterator.next();
+	    BlockPos offset = pendingOffset;
+	    if (offset == null) {
+		pendingOffset = offset = cachedIterator.next();
 	    }
-	    long x = pendingOffset.getX(), y = pendingOffset.getY(), z = pendingOffset.getZ();
+	    long x = offset.getX(), y = offset.getY(), z = offset.getZ();
 	    if (!everything && x * x + y * y + z * z > limit) {
 		return;
 	    }
-	    ball.add(pendingOffset.asLong());
+	    ball.add(offset.asLong());
 	    pendingOffset = null;
 	}
     }
 
     private long takeRandomFromBall() {
-	int index = world.random.nextInt(ball.size());
+	int index = world.getRandom().nextInt(ball.size());
 	long last = ball.removeLong(ball.size() - 1);
 	return index == ball.size() ? last : ball.set(index, last);
     }
@@ -134,6 +135,7 @@ public class BlastDarkmatter extends Blast implements IMovingBlast {
 	}
 
 	hasStarted = true;
+	ThreadSimpleBlast thread = this.thread;
 	if (thread == null || canceled) {
 	    return true;
 	}
@@ -384,7 +386,7 @@ public class BlastDarkmatter extends Blast implements IMovingBlast {
 
 	attackEntities((float) ((callCount - callAtStart) / 75.0), ex);
 
-	if (world.random.nextFloat() < 0.5) {
+	if (world.getRandom().nextFloat() < 0.5) {
 	    world.explode(null, position.getX(), position.getY(), position.getZ(), 2, ExplosionInteraction.NONE);
 	}
 

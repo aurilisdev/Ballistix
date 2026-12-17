@@ -1,6 +1,6 @@
 package ballistix.common.tile.silo;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import ballistix.api.blast.IBlast;
 import ballistix.api.missile.MissileManager;
@@ -171,8 +171,8 @@ public class TileLauncherPlatformT1 extends GenericTile implements ILauncherPlat
 
 	    } else {
 
-		double length = inaccuracy * level.random.nextDouble();
-		double angle = level.random.nextDouble() * 2 * Math.PI;
+		double length = inaccuracy * level.getRandom().nextDouble();
+		double angle = level.getRandom().nextDouble() * 2 * Math.PI;
 		int offsetX = (int) (length * Math.cos(angle));
 		int offsetZ = (int) (length * Math.sin(angle));
 

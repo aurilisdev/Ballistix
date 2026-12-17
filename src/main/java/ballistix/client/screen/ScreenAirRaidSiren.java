@@ -1,11 +1,10 @@
 package ballistix.client.screen;
 
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.Minecraft;
 import ballistix.common.inventory.container.ContainerAirRaidSiren;
 import ballistix.common.tile.TileAirRaidSiren;
 import ballistix.prefab.utils.BallistixTextUtils;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import voltaic.prefab.screen.GenericScreen;
@@ -253,7 +252,7 @@ public class ScreenAirRaidSiren extends GenericScreen<ContainerAirRaidSiren> {
 	    scroll *= 10;
 	}
 	final double finalScroll = scroll;
-	if (volumeSlider != null && isPointInRegion(volumeSlider.xLocation, volumeSlider.yLocation,
+	if (isPointInRegion(volumeSlider.xLocation, volumeSlider.yLocation,
 		mouseX - getGuiWidth(), mouseY - getGuiHeight(), volumeSlider.width, volumeSlider.height)) {
 	    getMenu().getSafeHost().ifPresent(siren -> {
 		int moveRoom = volumeSlider.width - 15 - 2;
@@ -263,7 +262,7 @@ public class ScreenAirRaidSiren extends GenericScreen<ContainerAirRaidSiren> {
 	    });
 	    return true;
 	}
-	if (pitchSlider != null && isPointInRegion(pitchSlider.xLocation, pitchSlider.yLocation, mouseX - getGuiWidth(),
+	if (isPointInRegion(pitchSlider.xLocation, pitchSlider.yLocation, mouseX - getGuiWidth(),
 		mouseY - getGuiHeight(), pitchSlider.width, pitchSlider.height)) {
 	    getMenu().getSafeHost().ifPresent(siren -> {
 		int moveRoom = pitchSlider.width - 15 - 2;
@@ -274,7 +273,7 @@ public class ScreenAirRaidSiren extends GenericScreen<ContainerAirRaidSiren> {
 	    });
 	    return true;
 	}
-	if (rangeSlider != null && isPointInRegion(rangeSlider.xLocation, rangeSlider.yLocation, mouseX - getGuiWidth(),
+	if (isPointInRegion(rangeSlider.xLocation, rangeSlider.yLocation, mouseX - getGuiWidth(),
 		mouseY - getGuiHeight(), rangeSlider.width, rangeSlider.height)) {
 	    getMenu().getSafeHost().ifPresent(siren -> {
 		int moveRoom = rangeSlider.width - 15 - 2;
@@ -292,15 +291,15 @@ public class ScreenAirRaidSiren extends GenericScreen<ContainerAirRaidSiren> {
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 	final double mouseX = event.x();
 	final double mouseY = event.y();
-	if (volumeSlider != null && isPointInRegion(volumeSlider.xLocation, volumeSlider.yLocation,
+	if (isPointInRegion(volumeSlider.xLocation, volumeSlider.yLocation,
 		mouseX - getGuiWidth(), mouseY - getGuiHeight(), volumeSlider.width, volumeSlider.height)) {
 	    volumeSlider.mouseClicked(event, doubleClick);
 	}
-	if (pitchSlider != null && isPointInRegion(pitchSlider.xLocation, pitchSlider.yLocation, mouseX - getGuiWidth(),
+	if (isPointInRegion(pitchSlider.xLocation, pitchSlider.yLocation, mouseX - getGuiWidth(),
 		mouseY - getGuiHeight(), pitchSlider.width, pitchSlider.height)) {
 	    pitchSlider.mouseClicked(event, doubleClick);
 	}
-	if (rangeSlider != null && isPointInRegion(rangeSlider.xLocation, rangeSlider.yLocation, mouseX - getGuiWidth(),
+	if (isPointInRegion(rangeSlider.xLocation, rangeSlider.yLocation, mouseX - getGuiWidth(),
 		mouseY - getGuiHeight(), rangeSlider.width, rangeSlider.height)) {
 	    rangeSlider.mouseClicked(event, doubleClick);
 	}
@@ -311,15 +310,15 @@ public class ScreenAirRaidSiren extends GenericScreen<ContainerAirRaidSiren> {
     public boolean mouseReleased(MouseButtonEvent event) {
 	final double mouseX = event.x();
 	final double mouseY = event.y();
-	if (volumeSlider != null && isPointInRegion(volumeSlider.xLocation, volumeSlider.yLocation,
+	if (isPointInRegion(volumeSlider.xLocation, volumeSlider.yLocation,
 		mouseX - getGuiWidth(), mouseY - getGuiHeight(), volumeSlider.width, volumeSlider.height)) {
 	    volumeSlider.mouseReleased(event);
 	}
-	if (pitchSlider != null && isPointInRegion(pitchSlider.xLocation, pitchSlider.yLocation, mouseX - getGuiWidth(),
+	if (isPointInRegion(pitchSlider.xLocation, pitchSlider.yLocation, mouseX - getGuiWidth(),
 		mouseY - getGuiHeight(), pitchSlider.width, pitchSlider.height)) {
 	    pitchSlider.mouseReleased(event);
 	}
-	if (rangeSlider != null && isPointInRegion(rangeSlider.xLocation, rangeSlider.yLocation, mouseX - getGuiWidth(),
+	if (isPointInRegion(rangeSlider.xLocation, rangeSlider.yLocation, mouseX - getGuiWidth(),
 		mouseY - getGuiHeight(), rangeSlider.width, rangeSlider.height)) {
 	    rangeSlider.mouseReleased(event);
 	}

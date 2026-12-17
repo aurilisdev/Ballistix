@@ -8,7 +8,6 @@ import ballistix.common.inventory.container.ContainerCIWSTurret;
 import ballistix.common.settings.BallistixConfig;
 import ballistix.common.tile.turret.GenericTileTurret;
 import ballistix.prefab.BallistixIconTypes;
-import ballistix.prefab.screen.WrapperPlayerWhitelistTurret;
 import ballistix.prefab.utils.BallistixTextUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -19,7 +18,6 @@ import voltaic.prefab.inventory.container.slot.item.SlotGeneric;
 import voltaic.prefab.screen.component.button.ScreenComponentButton;
 import voltaic.prefab.screen.component.types.ScreenComponentCustomRender;
 import voltaic.prefab.screen.component.types.ScreenComponentSimpleLabel;
-import voltaic.prefab.screen.component.types.ScreenComponentVerticalSlider;
 import voltaic.prefab.screen.component.types.guitab.ScreenComponentElectricInfo;
 import voltaic.prefab.screen.component.types.guitab.ScreenComponentGuiTab;
 import voltaic.prefab.screen.component.types.wrapper.WrapperInventoryIO;
@@ -34,18 +32,9 @@ public class ScreenCIWSTurret extends ScreenPlayerWhitelistTurret<ContainerCIWST
     private final WrapperInventoryIO wrapperInventoryIO;
 
     public ScreenCIWSTurret(ContainerCIWSTurret container, Inventory inv, Component title) {
-	super(container, inv, title);
-
-	inventoryLabelY += 10;
-	imageHeight += 10;
-
-	whitelistWrapper = new WrapperPlayerWhitelistTurret(this, -AbstractScreenComponentInfo.SIZE + 1,
-		AbstractScreenComponentInfo.SIZE + 2, 0, 0);
-	addComponent(whitelistSlider = new ScreenComponentVerticalSlider(11, 80, 75)
-		.setClickConsumer(whitelistWrapper.getSliderClickedConsumer())
-		.setDragConsumer(whitelistWrapper.getSliderDraggedConsumer()));
-
-	whitelistSlider.setVisible(false);
+	// MC 26.1: image size is final; HEAD grew the default 176x166 panel by +10,
+	// and inventoryLabelY is derived as imageHeight - 94 in the constructor.
+	super(container, inv, title, 176, 176);
 
 	addComponent(new ScreenComponentElectricInfo(-AbstractScreenComponentInfo.SIZE + 1, 2)
 		.wattage(BallistixConfig.INSTANCE.SAM_TURRET_USAGEPERTICK.getAsDouble() * 20));
@@ -105,7 +94,7 @@ public class ScreenCIWSTurret extends ScreenPlayerWhitelistTurret<ContainerCIWST
 		int width = getFontRenderer().width(label);
 		int height = getFontRenderer().lineHeight;
 
-		graphics.drawString(getFontRenderer(), label, x, y, Color.WHITE.color(), false);
+		graphics.text(getFontRenderer(), label, x, y, Color.WHITE.color(), false);
 
 		x += width;
 
@@ -125,7 +114,7 @@ public class ScreenCIWSTurret extends ScreenPlayerWhitelistTurret<ContainerCIWST
 
 		graphics.pose().scale(scale, scale);
 
-		graphics.drawString(getFontRenderer(), radar, 0, 0, Color.WHITE.color(), false);
+		graphics.text(getFontRenderer(), radar, 0, 0, Color.WHITE.color(), false);
 
 		graphics.pose().popMatrix();
 	    });

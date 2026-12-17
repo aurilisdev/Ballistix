@@ -3,7 +3,7 @@ package ballistix.common.item;
 import java.util.UUID;
 import java.util.function.Consumer;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -21,8 +21,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -144,7 +144,10 @@ public class ItemTracker extends ItemElectric {
 	    return;
 	}
 
-	Entity target = findTrackedEntity(level.getServer(), targetUuid);
+	var server = level.getServer();
+	if (server == null)
+	    return;
+	Entity target = findTrackedEntity(server, targetUuid);
 
 	if (target == null) {
 	    /*
@@ -213,7 +216,10 @@ public class ItemTracker extends ItemElectric {
 
 	    UUID targetUuid = entity.getUUID();
 
-	    long currentRevision = TrackerSecurityData.get(serverLevel.getServer()).getRevision(targetUuid);
+	    var server = serverLevel.getServer();
+	    if (server == null)
+		return InteractionResult.PASS;
+	    long currentRevision = TrackerSecurityData.get(server).getRevision(targetUuid);
 
 	    stack.set(BallistixDataComponentTypes.TRACKER_UUID, targetUuid);
 	    stack.set(BallistixDataComponentTypes.TRACKER_REVISION, currentRevision);
@@ -256,7 +262,10 @@ public class ItemTracker extends ItemElectric {
 
 	long trackerRevision = stack.getOrDefault(BallistixDataComponentTypes.TRACKER_REVISION, 0L);
 
-	long currentRevision = TrackerSecurityData.get(level.getServer()).getRevision(targetUuid);
+	var server = level.getServer();
+	if (server == null)
+	    return false;
+	long currentRevision = TrackerSecurityData.get(server).getRevision(targetUuid);
 
 	if (trackerRevision < currentRevision) {
 	    stack.remove(BallistixDataComponentTypes.TRACKER_UUID);

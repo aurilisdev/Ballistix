@@ -1,5 +1,7 @@
 package ballistix.common.tile.silo;
 
+import org.jspecify.annotations.Nullable;
+
 import ballistix.Ballistix;
 import ballistix.api.silo.ILauncherControlPanel;
 import ballistix.api.silo.ILauncherPlatform;
@@ -162,7 +164,7 @@ public class TileLauncherControlPanelT1 extends GenericTile implements ILauncher
 	ChunkPos chunkPos = level.getChunk(worldPosition).getPos();
 
 	if (BallistixConfig.INSTANCE.SHOULD_CHUNKLOAD.get()) {
-	    ChunkloaderManager.TICKET_CONTROLLER.forceChunk((ServerLevel) level, worldPosition, chunkPos.x, chunkPos.z,
+	    ChunkloaderManager.TICKET_CONTROLLER.forceChunk((ServerLevel) level, worldPosition, chunkPos.x(), chunkPos.z(),
 		    false, true);
 	}
 
@@ -177,7 +179,7 @@ public class TileLauncherControlPanelT1 extends GenericTile implements ILauncher
 	ChunkPos chunkPos = level.getChunk(worldPosition).getPos();
 
 	if (BallistixConfig.INSTANCE.SHOULD_CHUNKLOAD.get()) {
-	    ChunkloaderManager.TICKET_CONTROLLER.forceChunk((ServerLevel) level, worldPosition, chunkPos.x, chunkPos.z,
+	    ChunkloaderManager.TICKET_CONTROLLER.forceChunk((ServerLevel) level, worldPosition, chunkPos.x(), chunkPos.z(),
 		    true, true);
 	}
     }
@@ -279,7 +281,7 @@ public class TileLauncherControlPanelT1 extends GenericTile implements ILauncher
     }
 
     @Override
-    public ILauncherPlatform getPlatform() {
+    public @Nullable ILauncherPlatform getPlatform() {
 	Level level = this.level;
 	if (level == null)
 	    return null;
@@ -292,7 +294,7 @@ public class TileLauncherControlPanelT1 extends GenericTile implements ILauncher
     }
 
     @Override
-    public ILauncherSupportFrame getSupportFrame() {
+    public @Nullable ILauncherSupportFrame getSupportFrame() {
 	Level level = this.level;
 	if (level == null)
 	    return null;

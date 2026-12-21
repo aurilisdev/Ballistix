@@ -7,7 +7,7 @@ import ballistix.client.BallistixClientRegister;
 import ballistix.common.item.ItemMissile;
 import ballistix.registers.BallistixItems;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import voltaic.client.render.GeometryBufferSource;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
@@ -27,7 +27,7 @@ public class RenderLauncherPlatform<T extends GenericTile & ILauncherPlatform> e
     }
 
     @Override
-    public void render(T tileEntityIn, float partialTicks, PoseStack matrixStackIn, MultiBufferSource bufferIn,
+    public void render(T tileEntityIn, float partialTicks, PoseStack matrixStackIn, GeometryBufferSource bufferIn,
 	    int combinedLightIn, int combinedOverlayIn, Vec3 cameraPos) {
 
 	// level may be null in some contexts; guard against NPE

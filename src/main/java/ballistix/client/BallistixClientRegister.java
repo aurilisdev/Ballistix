@@ -57,7 +57,8 @@ import ballistix.registers.BallistixParticles;
 import ballistix.registers.BallistixTiles;
 import net.minecraft.client.GraphicsPreset;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import ballistix.client.render.RecordedBuffers;
+import voltaic.client.render.GeometryBufferSource;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BeaconRenderer;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
@@ -300,7 +301,7 @@ public class BallistixClientRegister {
      * big as the blast's ball currently is, so it starts small and grows with the
      * blast; the blocks are picked up at the ball's edge.
      */
-    private static void renderBlackHole(EntityBlast blast, float partialTick, PoseStack pose, MultiBufferSource buffer,
+    private static void renderBlackHole(EntityBlast blast, float partialTick, PoseStack pose, GeometryBufferSource buffer,
 	    int light) {
 	float fraction = blast.hasMatured ? 1 : blast.radiusFraction;
 	Vec3 centre = blast.getPosition(partialTick).add(0, 0.5, 0);
@@ -324,7 +325,7 @@ public class BallistixClientRegister {
      * how far it has grown.
      */
     private static float renderLegacyBlackHole(EntityBlast blast, float partialTick, PoseStack matrixStack,
-	    MultiBufferSource bufferIn, int packedLightIn) {
+	    GeometryBufferSource bufferIn, int packedLightIn) {
 	double x = blast.hasMatured ? blast.ticksAtMaturity : blast.tickCount;
 	double time = 4.0 / 3.0 * Math.PI
 		* Math.pow(BallistixConfig.INSTANCE.EXPLOSIVE_DARKMATTER_RADIUS.getAsDouble(), 3)
@@ -372,9 +373,9 @@ public class BallistixClientRegister {
     public static void registerBlastRenderers(RegisterBlastRenderersEvent event) {
 	event.register(SubtypeBlast.darkmatter, (entityIn, entityYaw, partialTicks, matrixStack, collector,
 		packedLightIn) -> {
-		MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+		RecordedBuffers buffers = new RecordedBuffers();
 		renderBlackHole(entityIn, partialTicks, matrixStack, buffers, packedLightIn);
-		buffers.endBatch();
+		buffers.submit(collector, matrixStack);
 	});
 
 	event.register(SubtypeBlast.emp, (entityIn, entityYaw, partialTicks, matrixStack, collector, packedLightIn) -> {
@@ -402,7 +403,7 @@ public class BallistixClientRegister {
 	    // atlas is the campaign-agreed stand-in (same choice Electrodynamics made for
 	    // its tank renderers).
 	    // Translucency parity for this EMP sphere is unverified.
-	    MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+	    RecordedBuffers buffers = new RecordedBuffers();
 	    // MC 26.1: the static ModelBlockRenderer#renderModel overloads are gone; the
 	    // baked standalone quads go straight into the buffer through
 	    // putBakedQuad with a white QuadInstance, exactly like Modular-Forcefields'
@@ -414,7 +415,7 @@ public class BallistixClientRegister {
 	    for (BakedQuad quad : modelSphere.getQuads(null)) {
 		buffers.getBuffer(empType).putBakedQuad(matrixStack.last(), quad, quadInstance);
 	    }
-	    buffers.endBatch();
+	    buffers.submit(collector, matrixStack);
 
 	});
 

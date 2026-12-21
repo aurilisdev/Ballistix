@@ -9,7 +9,7 @@ import ballistix.api.blast.IBlast;
 import ballistix.common.entity.EntityExplosive;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.MultiBufferSource;
+import ballistix.client.render.RecordedBuffers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
@@ -21,6 +21,7 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
+import voltaic.client.render.GeometryBufferSource;
 import voltaic.prefab.utilities.math.MathUtils;
 
 public class RenderExplosive extends EntityRenderer<EntityExplosive, RenderExplosive.RenderExplosiveState> {
@@ -76,17 +77,17 @@ public class RenderExplosive extends EntityRenderer<EntityExplosive, RenderExplo
 	    matrixStackIn.translate(-0.5D, -0.5D, 0.5D);
 	    matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(90.0F, MathUtils.YP));
 	    // matrixStackIn.mulPose(Vector3f.YP.rotationDegrees(90.0F));
-	    MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+	    RecordedBuffers buffers = new RecordedBuffers();
 	    renderTntFlash(blast.getExplosiveBlock().get().defaultBlockState(), matrixStackIn, buffers, state.lightCoords,
 		    entityIn.fuse / 5 % 2 == 0);
-	    buffers.endBatch();
+	    buffers.submit(collector, matrixStackIn);
 	    matrixStackIn.popPose();
 	}
 	super.submit(state, matrixStackIn, collector, camera);
     }
 
     public static void renderTntFlash(BlockState blockStateIn, PoseStack matrixStackIn,
-	    MultiBufferSource renderTypeBuffer, int combinedLight, boolean doFullBright) {
+	    GeometryBufferSource renderTypeBuffer, int combinedLight, boolean doFullBright) {
 	// MC 26.1: BlockRenderDispatcher#renderSingleBlock is gone; the state's baked
 	// BlockStateModel is tessellated with vanilla's ModelBlockRenderer (same seam
 	// Electrodynamics' RenderConnectBlock uses). The old combinedLight/overlay arguments

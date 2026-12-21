@@ -16,7 +16,7 @@ import ballistix.Ballistix;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.MultiBufferSource;
+import voltaic.client.render.GeometryBufferSource;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -223,7 +223,7 @@ public final class OrbitingDebris {
      * Draws the blocks circling the hole {@code id}, relative to the entity that
      * draws it.
      */
-    public static void render(int id, PoseStack pose, MultiBufferSource buffer, float partialTick) {
+    public static void render(int id, PoseStack pose, GeometryBufferSource buffer, float partialTick) {
 	Hole hole = HOLES.get(id);
 	ClientLevel level = Minecraft.getInstance().level;
 	if (hole == null || level == null || hole.orbiters.isEmpty())

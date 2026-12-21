@@ -8,7 +8,7 @@ import ballistix.client.BallistixClientRegister;
 import ballistix.common.entity.EntityMissile;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.MultiBufferSource;
+import ballistix.client.render.RecordedBuffers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
@@ -124,7 +124,7 @@ public class RenderMissile extends EntityRenderer<EntityMissile, RenderMissile.R
 	}
 
 	if (model != null) {
-	    MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+	    RecordedBuffers buffers = new RecordedBuffers();
 	    RenderType missileType = RenderTypes.entitySolid(TextureAtlas.LOCATION_BLOCKS);
 	    // MC 26.1: BlockRenderDispatcher#tesselateWithoutAO is gone; vanilla's
 	    // ModelBlockRenderer with ambient occlusion disabled reproduces it (same choice
@@ -136,7 +136,7 @@ public class RenderMissile extends EntityRenderer<EntityMissile, RenderMissile.R
 	    tesselator.tesselateBlock((x, y, z, quad, instance) -> buffers.getBuffer(missileType)
 		    .putBakedQuad(matrixStackIn.last(), quad, instance), 0.0F, 0.0F, 0.0F, world,
 		    entity.blockPosition(), Blocks.AIR.defaultBlockState(), new SingleVariant(model), 0L);
-	    buffers.endBatch(missileType);
+	    buffers.submit(collector, matrixStackIn);
 	}
 
 	matrixStackIn.popPose();

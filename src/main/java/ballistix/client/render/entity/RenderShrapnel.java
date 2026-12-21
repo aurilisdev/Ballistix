@@ -10,7 +10,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import ballistix.client.BallistixClientRegister;
 import ballistix.common.entity.EntityShrapnel;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import ballistix.client.render.RecordedBuffers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
@@ -69,7 +69,7 @@ public class RenderShrapnel extends EntityRenderer<EntityShrapnel, RenderShrapne
 	// stack.mulPose(Vector3f.XP.rotationDegrees(45.0F));
 	stack.scale(0.05625F, 0.05625F, 0.05625F);
 	stack.translate(-4.0D, 0.0D, 0.0D);
-	MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+	RecordedBuffers buffers = new RecordedBuffers();
 	int light = state.lightCoords;
 	VertexConsumer vertexconsumer = buffers
 		.getBuffer(RenderTypes.entityCutout(BallistixClientRegister.TEXTURE_SHRAPNEL));
@@ -92,7 +92,7 @@ public class RenderShrapnel extends EntityRenderer<EntityShrapnel, RenderShrapne
 	    vertex(matrix4f, pose, vertexconsumer, -8, 2, 0, 0.0F, 0.15625F, 0, 1, 0, light);
 	}
 
-	buffers.endBatch();
+	buffers.submit(collector, stack);
 	stack.popPose();
 	super.submit(state, stack, collector, camera);
     }

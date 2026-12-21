@@ -39,7 +39,7 @@ void main() {
     float reach = REACH * einstein;
 
     // Nothing is bent past the edge of the lens, and anything in front of the lens stays as it is.
-    if (r >= reach || texture(SceneDepth, texCoord).r < lens.w) {
+    if (r >= reach || texture(SceneDepth, texCoord).r > lens.w) {
         discard;
     }
 
@@ -51,7 +51,7 @@ void main() {
     for (int channel = 0; channel < 3; channel++) {
         vec2 source = mirror(lensSource(lens.xy, offset, aspect, r, einstein, window, channel));
         // A foreground object must not be dragged into the lens.
-        bool behind = texture(SceneDepth, source).r >= lens.w;
+        bool behind = texture(SceneDepth, source).r <= lens.w;
         colour[channel] = behind ? texture(Scene, source)[channel] : here[channel];
     }
 

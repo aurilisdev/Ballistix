@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 
 import ballistix.client.BallistixClientRegister;
 import ballistix.common.tile.radar.TileSearchRadar;
-import net.minecraft.client.renderer.MultiBufferSource;
+import voltaic.client.render.GeometryBufferSource;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
@@ -23,7 +23,7 @@ public class RenderRadar extends AbstractTileRenderer<TileSearchRadar> {
 
     @Override
     public void render(TileSearchRadar tileEntityIn, float partialTicks, PoseStack matrixStackIn,
-	    MultiBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn, Vec3 cameraPos) {
+	    GeometryBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn, Vec3 cameraPos) {
 
 	Level level = tileEntityIn.getLevel();
 	if (level == null)

@@ -9,7 +9,7 @@ import ballistix.common.entity.EntityMinecart;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.object.cart.MinecartModel;
-import net.minecraft.client.renderer.MultiBufferSource;
+import ballistix.client.render.RecordedBuffers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import voltaic.Voltaic;
+import voltaic.client.render.GeometryBufferSource;
 import voltaic.prefab.utilities.math.Color;
 import voltaic.prefab.utilities.math.MathUtils;
 
@@ -88,7 +89,7 @@ public class RenderMinecart extends EntityRenderer<EntityMinecart, RenderMinecar
 	float yaw = state.yaw;
 	float partial = state.partialTick;
 	int light = state.lightCoords;
-	MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+	RecordedBuffers buffers = new RecordedBuffers();
 	super.submit(state, stack, collector, camera);
 	stack.pushPose();
 	long i = entity.getId() * 493286711L;
@@ -152,12 +153,12 @@ public class RenderMinecart extends EntityRenderer<EntityMinecart, RenderMinecar
 	model.setupAnim(state);
 	VertexConsumer vertexconsumer = buffers.getBuffer(model.renderType(MINECART_LOCATION));
 	model.renderToBuffer(stack, vertexconsumer, light, OverlayTexture.NO_OVERLAY, Color.WHITE.color());
-	buffers.endBatch();
+	buffers.submit(collector, stack);
 	stack.popPose();
     }
 
     protected void renderMinecartContents(EntityMinecart entity, float p1, BlockState state, PoseStack stack,
-	    MultiBufferSource source, int p2) {
+	    GeometryBufferSource source, int p2) {
 	int i = entity.getFuse();
 	if (i > -1 && i - p1 + 1.0F < 10.0F) {
 	    float f = 1.0F - (i - p1 + 1.0F) / 10.0F;

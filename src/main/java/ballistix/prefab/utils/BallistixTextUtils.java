@@ -1,7 +1,7 @@
 package ballistix.prefab.utils;
 
 import ballistix.Ballistix;
-import net.minecraft.client.resources.language.I18n;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
@@ -77,7 +77,8 @@ public class BallistixTextUtils {
     }
 
     public static boolean translationExists(String base, String key) {
-	return I18n.exists(base + "." + Ballistix.ID + "." + key);
+	// MC 26.2: I18n#exists is gone; Language exposes the same check as has(...).
+	return Language.getInstance().has(base + "." + Ballistix.ID + "." + key);
     }
 
 }

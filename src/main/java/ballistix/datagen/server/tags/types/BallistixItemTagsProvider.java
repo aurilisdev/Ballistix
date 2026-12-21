@@ -4,10 +4,16 @@ import java.util.concurrent.CompletableFuture;
 
 import ballistix.Ballistix;
 import ballistix.common.tags.BallistixTags;
+import ballistix.datagen.server.tags.ValueTagAppender;
 import ballistix.registers.BallistixItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderLookup.Provider;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.common.data.ItemTagsProvider;
 
 public class BallistixItemTagsProvider extends ItemTagsProvider {
@@ -24,6 +30,15 @@ public class BallistixItemTagsProvider extends ItemTagsProvider {
     // and Modular Forcefields).
     public BallistixItemTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
 	super(output, lookupProvider, Ballistix.ID);
+    }
+
+    // MC 26.2: tag datagen adds ResourceKeys, not runtime values. The covariant appender keeps the
+    // value-based add(...) call site below unchanged (same pattern as the block provider and
+    // Electrodynamics/Nuclear-Science/Modular-Forcefields).
+    @Override
+    protected ValueTagAppender<Item> tag(TagKey<Item> tag) {
+	return new ValueTagAppender<>(super.tag(tag),
+		value -> ResourceKey.create(Registries.ITEM, BuiltInRegistries.ITEM.getKey(value)));
     }
 
     @Override

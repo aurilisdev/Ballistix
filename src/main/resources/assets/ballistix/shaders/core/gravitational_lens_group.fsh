@@ -46,13 +46,13 @@ void main() {
     bool touched = false;
     for (int ch = 0; ch < 3; ++ch) {
         vec2 offset = vec2(0.0), bend = vec2(0.0);
-        float lastRange = 0.0, frontDepth = 0.0;
+        float lastRange = 0.0, frontDepth = 1.0;
         float transmission = 1.0, localGlow = 0.0, escapedGlow = 0.0;
         for (int i = 0; i < int(lens_count.x); ++i) {
             int address = 5*i;
             vec4 lens = vec4(lensFloat(address, width), lensFloat(address + 1, width),
                              lensFloat(address + 2, width), lensFloat(address + 3, width));
-            if (terrain < lens.w) continue;
+            if (terrain > lens.w) continue;
             float range = lensFloat(address + 4, width);
 
             // A kick at distance D shifts a ray on plane R by (1 - D/R) times the kick.
@@ -62,11 +62,12 @@ void main() {
             vec2 ray = texCoord + atPlane;
             vec2 relative = (ray - lens.xy) * aspect;
             float r = length(relative), e = lens.z;
-            if (r >= REACH * e || texture(SceneDepth, mirror(ray)).r < lens.w) continue;
+            if (r >= REACH * e || texture(SceneDepth, mirror(ray)).r > lens.w) continue;
             touched = true;
             offset = atPlane;
             lastRange = range;
-            frontDepth = max(frontDepth, lens.w);
+            // Reversed depth: the farthest contributing lens has the smallest depth.
+            frontDepth = min(frontDepth, lens.w);
             float window = 1.0 - smoothstep(1.6 * e, REACH * e, r);
             bend += lensSource(lens.xy, relative, aspect, r, e, window, ch) - ray;
 
@@ -80,7 +81,7 @@ void main() {
         }
         if (lastRange > 0.0) {
             vec2 source = mirror(texCoord + bend);
-            float bg = texture(SceneDepth, source).r >= frontDepth ? texture(Scene, source)[ch] : here[ch];
+            float bg = texture(SceneDepth, source).r <= frontDepth ? texture(Scene, source)[ch] : here[ch];
             colour[ch] = transmission * bg + RIM[ch] * (escapedGlow + localGlow);
         }
     }

@@ -34,7 +34,9 @@ public class ItemDefuser extends ItemElectric {
     }
 
     @SubscribeEvent
-    public static void onInteractWithEntity(PlayerInteractEvent.EntityInteractSpecific event) {
+    // MC 26.2: PlayerInteractEvent.EntityInteractSpecific was renamed to EntityInteract; the
+    // location accessor stayed getLocation(), and getTarget()/getHand()/getLevel() are unchanged.
+    public static void onInteractWithEntity(PlayerInteractEvent.EntityInteract event) {
 
 	Level world = event.getLevel();
 

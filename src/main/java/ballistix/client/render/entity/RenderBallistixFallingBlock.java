@@ -79,7 +79,9 @@ public class RenderBallistixFallingBlock extends
 		 * the moving block is submitted through the node collector exactly like
 		 * vanilla's FallingBlockRenderer does with its MovingBlockRenderState.
 		 */
-		collector.submitMovingBlock(poseStack, state.movingBlock);
+		// MC 26.2: submitMovingBlock gained a trailing outline-colour argument; vanilla's
+		// FallingBlockRenderer passes its state's outline colour, an unlit block keeps 0.
+			collector.submitMovingBlock(poseStack, state.movingBlock, 0);
 		poseStack.popPose();
 		super.submit(state, poseStack, collector, camera);
 	    }

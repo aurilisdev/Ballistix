@@ -17,7 +17,7 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.level.Level;
@@ -86,7 +86,7 @@ public class BlastEnder extends Blast implements IHasCustomRender {
 	}
 
 	for (int i = 0; i < BallistixConfig.INSTANCE.EXPLOSIVE_ENDER_ENDERMANCOUNT.get(); i++) {
-	    EnderMan entity = new EnderMan(EntityType.ENDERMAN, world);
+	    EnderMan entity = new EnderMan(EntityTypes.ENDERMAN, world);
 	    entity.setPos(
 		    //
 		    position.getX() + world.getRandom().nextIntBetweenInclusive(

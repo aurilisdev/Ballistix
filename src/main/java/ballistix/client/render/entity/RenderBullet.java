@@ -6,7 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 
 import ballistix.common.entity.EntityBullet;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import ballistix.client.render.RecordedBuffers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -76,12 +76,12 @@ public class RenderBullet extends EntityRenderer<EntityBullet, RenderBullet.Rend
 	// RenderType.solid() was removed; entitySolid on the blocks atlas keeps the white
 	// sprite UVs valid, and packed light now comes from the render state.
 	RenderType bulletType = RenderTypes.entitySolid(TextureAtlas.LOCATION_BLOCKS);
-	MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+	RecordedBuffers buffers = new RecordedBuffers();
 
 	RenderingUtils.renderFilledBoxNoOverlay(matrixStackIn, buffers.getBuffer(bulletType), BOX,
 		COLOR.rFloat(), COLOR.gFloat(), COLOR.bFloat(), COLOR.aFloat(), sprite.getU0(), sprite.getV0(),
 		sprite.getU1(), sprite.getV1(), state.lightCoords, RenderingUtils.ALL_FACES);
-	buffers.endBatch(bulletType);
+	buffers.submit(collector, matrixStackIn);
 
 	matrixStackIn.popPose();
     }

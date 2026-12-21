@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.entity.ItemEntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.ItemEntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 
@@ -65,7 +65,7 @@ public class RenderGrenade extends EntityRenderer<EntityGrenade, RenderGrenade.R
 	    matrixStackIn.pushPose();
 	    ItemEntity itemEntity = this.itemEntity;
 	    if (itemEntity == null || itemEntity.level() != entityIn.level()) {
-		itemEntity = new ItemEntity(EntityType.ITEM, entityIn.level());
+		itemEntity = new ItemEntity(EntityTypes.ITEM, entityIn.level());
 		this.itemEntity = itemEntity;
 	    }
 	    itemEntity.setPos(entityIn.getX(), entityIn.getY(), entityIn.getZ());

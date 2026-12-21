@@ -10,7 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -33,7 +33,7 @@ public class BlastAnvil extends Blast {
 		float xVel = (world.getRandom().nextBoolean() ? 1.0F : -1.0F) * world.getRandom().nextFloat();
 		float yVel = 1.0F;
 		float zVel = (world.getRandom().nextBoolean() ? 1.0F : -1.0F) * world.getRandom().nextFloat();
-		FallingBlockEntity anvil = new FallingBlockEntity(EntityType.FALLING_BLOCK, world);
+		FallingBlockEntity anvil = new FallingBlockEntity(EntityTypes.FALLING_BLOCK, world);
 		anvil.blockState = Blocks.ANVIL.defaultBlockState();
 		anvil.blocksBuilding = true;
 		anvil.setPos(position.getX() + 0.5, position.getY() + 0.5, position.getZ() + 0.5);

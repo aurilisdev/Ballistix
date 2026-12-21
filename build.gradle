@@ -128,8 +128,8 @@ configurations {
 }
 
 dependencies {
-    implementation "voltaic:Voltaic:26.1-1.2.4"
-    implementation "electrodynamics:Electrodynamics:26.1-1.1.1"
+    implementation "voltaic:Voltaic:26.2-1.2.4"
+    implementation "electrodynamics:Electrodynamics:26.2-1.1.1"
     // Nuclear Science and Modular Forcefields are hard compile+runtime deps here
     // (BlastAntimatter/BlastDarkmatter/Blast read FortronFieldData, Blast reads MFFSConfig and
     // DynamicRay checks ModularForcefieldsBlocks, and the NS compat package touches
@@ -141,8 +141,8 @@ dependencies {
     // the 1.21.11 pins below follow the same pattern, published from their own 1.21.11 ports.
     // 26.1 campaign: all four pins updated to the 26.1 builds published from their own 26.1
     // ports (Voltaic, Electrodynamics, Nuclear-Science and Modular-Forcefields gates 0-8).
-    implementation "nuclearscience:Nuclear-Science:26.1-0.10.0"
-    implementation "modularforcefields:Modular-Forcefields:26.1-0.6.1"
+    implementation "nuclearscience:Nuclear-Science:26.2-0.10.0"
+    implementation "modularforcefields:Modular-Forcefields:26.2-0.6.1"
 
     compileOnly group: 'com.griefdefender', name: 'api', version: '2.1.1-SNAPSHOT'
 

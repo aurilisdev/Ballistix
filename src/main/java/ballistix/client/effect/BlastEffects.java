@@ -97,7 +97,8 @@ public class BlastEffects {
 	if (screenEffectScale == 0 || flashStrength == 0)
 	    return;
 
-	Camera camera = minecraft.gameRenderer.getMainCamera();
+	// MC 26.2: GameRenderer#getMainCamera is now mainCamera.
+	Camera camera = minecraft.gameRenderer.mainCamera();
 	float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
 	float strength = 0;
 	for (BlastSequence sequence : RUNNING) {

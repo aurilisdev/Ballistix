@@ -8,7 +8,7 @@ import ballistix.client.BallistixClientRegister;
 import ballistix.common.entity.EntitySAM;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.MultiBufferSource;
+import ballistix.client.render.RecordedBuffers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
@@ -96,7 +96,7 @@ public class RenderSAM extends EntityRenderer<EntitySAM, RenderSAM.RenderSAMStat
 	    matrixStackIn.popPose();
 	    return;
 	}
-	MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+	RecordedBuffers buffers = new RecordedBuffers();
 	RenderType samType = RenderTypes.entitySolid(TextureAtlas.LOCATION_BLOCKS);
 	// MC 26.1: BlockRenderDispatcher#tesselateWithoutAO is gone; vanilla's
 	// ModelBlockRenderer with ambient occlusion disabled reproduces it (same choice
@@ -108,7 +108,7 @@ public class RenderSAM extends EntityRenderer<EntitySAM, RenderSAM.RenderSAMStat
 	tesselator.tesselateBlock((x, y, z, quad, instance) -> buffers.getBuffer(samType)
 		.putBakedQuad(matrixStackIn.last(), quad, instance), 0.0F, 0.0F, 0.0F, world,
 		entity.blockPosition(), Blocks.AIR.defaultBlockState(), new SingleVariant(model), 0L);
-	buffers.endBatch(samType);
+	buffers.submit(collector, matrixStackIn);
 
 	matrixStackIn.popPose();
 

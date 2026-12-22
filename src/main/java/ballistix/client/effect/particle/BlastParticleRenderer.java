@@ -9,25 +9,25 @@ import java.util.OptionalDouble;
 
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-import org.joml.Vector4f;
 import org.jspecify.annotations.Nullable;
 
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.IndexType;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.platform.BlendFactor;
-import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.systems.RenderPass;
+import com.mojang.renderpearl.api.pipeline.IndexType;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.pipeline.BlendFactor;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.systems.ScissorState;
-import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -106,32 +106,10 @@ public class BlastParticleRenderer {
 	}
     }
 
-    /*
-     * 1.21.8: RenderLevelStageEvent became abstract and lost getStage() plus the
-     * Stage enum, so each render stage is its own event subclass. The fabulous
-     * check that used to pick between AFTER_PARTICLES and AFTER_WEATHER is now
-     * encoded in which subclass fires; re-checking it here keeps a batch from being
-     * drawn twice if the setting changes mid-frame. MC 26.1 dropped AFTER_PARTICLES;
-     * AfterTranslucentParticles is the stage right after the vanilla particle pass
-     * (same substitution as Electrodynamics and Nuclear-Science).
-     */
+    // Both transparency paths have closed their passes here. Upload and draw the sorted
+    // batch once, before lens compositing and before the HUD replaces world projection.
     @SubscribeEvent
-    public static void onRenderAfterParticles(RenderLevelStageEvent.AfterTranslucentParticles event) {
-	// MC 26.2: the static Minecraft#useShaderTransparency is gone; the flag lives on the
-	// game renderer's render state (vanilla's own feature renderers read it there).
-	if (Minecraft.getInstance().gameRenderer.gameRenderState().useShaderTransparency()) {
-	    onRenderLevel(event, true);
-	}
-    }
-
-    @SubscribeEvent
-    public static void onRenderAfterWeather(RenderLevelStageEvent.AfterWeather event) {
-	if (!Minecraft.getInstance().gameRenderer.gameRenderState().useShaderTransparency()) {
-	    onRenderLevel(event, false);
-	}
-    }
-
-    private static void onRenderLevel(RenderLevelStageEvent event, boolean fabulous) {
+    public static void onRenderAfterLevel(RenderLevelStageEvent.AfterLevel event) {
 	if (PARTICLES.isEmpty())
 	    return;
 
@@ -142,14 +120,9 @@ public class BlastParticleRenderer {
 		.getTexture(TextureAtlas.LOCATION_PARTICLES) instanceof TextureAtlas atlas))
 	    return;
 
-	// Frame-graph attachments are only valid inside their own pass. Never cache
-	// them. MC 26.2: LevelRenderer#getParticlesTarget became particlesTarget (it may be null
-	// when the frame graph provides none) and the main target moved to the game renderer;
-	// vanilla's QuadParticleFeatureRenderer makes the same nullable-target choice for its
-	// translucent pass.
-	RenderTarget particleTarget = event.getLevelRenderer().particlesTarget();
-	RenderTarget target = fabulous && particleTarget != null ? particleTarget
-		: minecraft.gameRenderer.mainRenderTarget();
+	// MC 26.3: LevelRenderer no longer owns a particles render target; the batch always draws
+	// into the main target held by the game renderer.
+	RenderTarget target = minecraft.gameRenderer.mainRenderTarget();
 	if (target == null)
 	    return;
 
@@ -187,15 +160,20 @@ public class BlastParticleRenderer {
 		// forwardVector() returns a Vector3fc, so wrap it to keep the Vector3f::dot depth sort.
 		Vector3f look = new Vector3f(camera.forwardVector());
 		mesh.sortQuads(scratch, VertexSorting.byDistance(look::dot));
-		draw(mesh, minecraft, atlas, target, fabulous);
+		draw(mesh, minecraft, atlas, target, event.getLevelRenderState().cameraRenderState.viewRotationMatrix);
 	    }
 	}
     }
 
     private static void draw(MeshData mesh, Minecraft minecraft, TextureAtlas atlas, RenderTarget target,
-	    boolean fabulous) {
+	    Matrix4f modelView) {
 	GpuTextureView color = target.getColorTextureView();
 	if (color == null)
+	    return;
+	// MC 26.3: render passes consume compiled pipelines; skip the batch when the registered
+	// particle program failed to compile.
+	CompiledRenderPipeline compiled = RenderSystem.getCompiledPipelineNullable(PARTICLES_MAIN);
+	if (compiled == null)
 	    return;
 	// MC 26.2: the per-vertex-format uploadImmediate* helpers are gone, so these uploads now
 	// belong to this pass and are released after it has recorded them (the vanilla sky and
@@ -230,10 +208,8 @@ public class BlastParticleRenderer {
 	    // billboards in world space, so the model view is the current camera matrix;
 	    // tint, offset and
 	    // texture matrix stay neutral because each particle already carries its own
-	    // vertex colour. MC 26.2: getModelViewMatrix() became getModelViewMatrixCopy().
-	    GpuBufferSlice dynamicTransforms = RenderSystem.getDynamicUniforms().writeTransform(
-		    RenderSystem.getModelViewMatrixCopy(), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(),
-		    new Matrix4f());
+	    // vertex colour. LevelRenderer has already popped its camera transform at AfterLevel.
+	    GpuBufferSlice dynamicTransforms = RenderSystem.getDynamicUniforms().writeTransform(modelView);
 	    // 1.21.8: attachments and samplers are GpuTextureViews, createRenderPass wants
 	    // a debug label
 	    // first, and the global scissor state moved to a per-draw-call helper with
@@ -241,16 +217,16 @@ public class BlastParticleRenderer {
 	    try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
 		    () -> "Ballistix blast particles", color, Optional.empty(), target.getDepthTextureView(),
 		    OptionalDouble.empty())) {
-		// Fabulous requires accumulated alpha and depth writes in the PARTICLES target.
-		pass.setPipeline(fabulous ? RenderPipelines.WEATHER_DEPTH_WRITE : PARTICLES_MAIN);
+				// MC 26.3: single compiled pipeline for every graphics mode (see draw() top).
+		pass.setPipeline(compiled);
 		RenderSystem.bindDefaultUniforms(pass);
 		pass.setUniform("DynamicTransforms", dynamicTransforms);
 		// 1.21.11: bindSampler(name, view) became bindTexture(name, view, sampler); the lightmap has no
 		// attached sampler, so bind one from the cache. MC 26.1: gameRenderer.lightTexture() became
 		// gameRenderer.lightmap() (a GpuTextureView), and vanilla's own particle pass samples it with a
 		// clamp-to-edge LINEAR filter (ParticleFeatureRenderer#prepareRenderPass) - matched here exactly.
-		pass.bindTexture("Sampler0", atlas.getTextureView(), atlas.getSampler());
-		pass.bindTexture("Sampler2", minecraft.gameRenderer.lightmap(),
+		pass.setUniform("Sampler0", atlas.getTextureView(), atlas.getSampler());
+		pass.setUniform("Sampler2", minecraft.gameRenderer.lightmap(),
 		RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
 		// MC 26.2: setVertexBuffer takes a GpuBufferSlice; a whole-buffer slice replaces the raw
 		// buffer binding of 1.21.x.

@@ -84,7 +84,7 @@ public class RenderBlast extends EntityRenderer<EntityBlast, RenderBlast.RenderB
     }
 
     @Override
-    public boolean shouldRender(EntityBlast b, Frustum f, double x, double y, double z) {
+    public boolean shouldRender(EntityBlast b, Frustum f, double x, double y, double z, float partialTicks) {
 	return true;
     }
 

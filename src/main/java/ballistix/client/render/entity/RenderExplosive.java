@@ -1,5 +1,6 @@
 package ballistix.client.render.entity;
 
+import org.joml.Matrix4f;
 import org.jspecify.annotations.Nullable;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -72,11 +73,11 @@ public class RenderExplosive extends EntityRenderer<EntityExplosive, RenderExplo
 		matrixStackIn.scale(f1, f1, f1);
 	    }
 
-	    matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(-90.0F, MathUtils.YP));
-	    // matrixStackIn.mulPose(Vector3f.YP.rotationDegrees(-90.0F));
+	    matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionDeg(-90.0F, MathUtils.YP)));
+	    // matrixStackIn.mulPose(new Matrix4f().set(Vector3f.YP.rotationDegrees(-90.0F)));
 	    matrixStackIn.translate(-0.5D, -0.5D, 0.5D);
-	    matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(90.0F, MathUtils.YP));
-	    // matrixStackIn.mulPose(Vector3f.YP.rotationDegrees(90.0F));
+	    matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionDeg(90.0F, MathUtils.YP)));
+	    // matrixStackIn.mulPose(new Matrix4f().set(Vector3f.YP.rotationDegrees(90.0F)));
 	    RecordedBuffers buffers = new RecordedBuffers();
 	    renderTntFlash(blast.getExplosiveBlock().get().defaultBlockState(), matrixStackIn, buffers, state.lightCoords,
 		    entityIn.fuse / 5 % 2 == 0);

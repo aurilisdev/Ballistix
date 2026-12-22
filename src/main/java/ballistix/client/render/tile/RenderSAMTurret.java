@@ -1,5 +1,6 @@
 package ballistix.client.render.tile;
 
+import org.joml.Matrix4f;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import ballistix.client.BallistixClientRegister;
@@ -44,7 +45,7 @@ public class RenderSAMTurret extends AbstractTileRenderer<TileTurretSAM> {
 	matrixStackIn.pushPose();
 	// matrixStackIn.translate(7.75 / 16.0, 11.0 / 16.0, 7.75 / 16.0);
 	matrixStackIn.translate(0.5, 0.5, 0.5);
-	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg(0, (float) -yRot, 0));
+	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotQuaternionDeg(0, (float) -yRot, 0)));
 	matrixStackIn.translate(-0.5, -0.5, -0.5);
 
 	// matrixStackIn.mulPose(new Quaternion(0,(float)
@@ -56,7 +57,7 @@ public class RenderSAMTurret extends AbstractTileRenderer<TileTurretSAM> {
 	matrixStackIn.pushPose();
 
 	matrixStackIn.translate(0.5, 0.8125, 0.5);
-	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg(0, (float) -yRot, elevRot));
+	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotQuaternionDeg(0, (float) -yRot, elevRot)));
 	matrixStackIn.translate(-0.5, -0.8125, -0.5);
 
 	model = BallistixClientRegister.standaloneModel(BallistixClientRegister.MODEL_SAMTURRET_RAIL);
@@ -75,7 +76,7 @@ public class RenderSAMTurret extends AbstractTileRenderer<TileTurretSAM> {
 
 	matrixStackIn.translate(0.5, 0.90625, 0.5);
 
-	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg(0, (float) -yRot - 180, 90 - elevRot));
+	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotQuaternionDeg(0, (float) -yRot - 180, 90 - elevRot)));
 
 	matrixStackIn.translate(-0.5, -0.90625, -0.5);
 
@@ -85,7 +86,7 @@ public class RenderSAMTurret extends AbstractTileRenderer<TileTurretSAM> {
 									   // hate rotating models in this game
 
 	model = BallistixClientRegister.standaloneModel(BallistixClientRegister.MODEL_AAMISSILE);
-	RenderingUtils.renderModel(model, ChunkSectionLayer.SOLID, matrixStackIn, bufferIn, 0, 0);
+	RenderingUtils.renderModelAtOrigin(model, ChunkSectionLayer.SOLID, matrixStackIn, bufferIn, 0, 0);
 
 	matrixStackIn.popPose();
 

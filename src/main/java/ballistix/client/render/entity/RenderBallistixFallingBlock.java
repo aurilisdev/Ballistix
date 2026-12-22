@@ -94,7 +94,7 @@ public class RenderBallistixFallingBlock extends
 
     @Override
     public boolean shouldRender(EntityBallistixFallingBlock livingEntity, Frustum camera, double camX, double camY,
-	    double camZ) {
+	    double camZ, float partialTicks) {
 	return camera.isVisible(livingEntity.getBoundingBox());
     }
 }

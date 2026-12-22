@@ -1,5 +1,6 @@
 package ballistix.client.render.tile;
 
+import org.joml.Matrix4f;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import ballistix.client.BallistixClientRegister;
@@ -48,7 +49,7 @@ public class RenderLaserTurret extends AbstractTileRenderer<TileTurretLaser> {
 	matrixStackIn.pushPose();
 	// matrixStackIn.translate(7.75 / 16.0, 11.0 / 16.0, 7.75 / 16.0);
 	matrixStackIn.translate(0.5, 0.5, 0.5);
-	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg(0, (float) -yRot, 0));
+	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotQuaternionDeg(0, (float) -yRot, 0)));
 	matrixStackIn.translate(-0.5, -0.5, -0.5);
 
 	// matrixStackIn.mulPose(new Quaternion(0,(float)
@@ -60,7 +61,7 @@ public class RenderLaserTurret extends AbstractTileRenderer<TileTurretLaser> {
 	matrixStackIn.pushPose();
 
 	matrixStackIn.translate(0.5, 0.8125, 0.5);
-	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg(0, (float) -yRot, elevRot));
+	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotQuaternionDeg(0, (float) -yRot, elevRot)));
 	matrixStackIn.translate(-0.5, -0.8125, -0.5);
 
 	model = BallistixClientRegister.standaloneModel(BallistixClientRegister.MODEL_LASERTURRET_HEAD);
@@ -76,7 +77,7 @@ public class RenderLaserTurret extends AbstractTileRenderer<TileTurretLaser> {
 	matrixStackIn.pushPose();
 
 	matrixStackIn.translate(0.5, 0.8125, 0.5);
-	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg(0, (float) -yRot, elevRot));
+	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotQuaternionDeg(0, (float) -yRot, elevRot)));
 	matrixStackIn.translate(-0.5, -0.8125, -0.5);
 
 	// matrixStackIn.translate(0.5, 0.5, 0.5);

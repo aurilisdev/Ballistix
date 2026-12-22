@@ -12,7 +12,7 @@ import ballistix.registers.BallistixItems;
 import electrodynamics.common.block.subtype.SubtypeMachine;
 import electrodynamics.common.block.subtype.SubtypeWire;
 import electrodynamics.registers.ElectrodynamicsItems;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.data.worldgen.BootstrapContextAccess;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
@@ -32,9 +32,12 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 
     private static final ModLoadedCondition ELECTRO_LOADED = new ModLoadedCondition("electrodynamics");
     private static final NotCondition ELECTRO_NOT_LOADED = new NotCondition(ELECTRO_LOADED);
+    // Nuclear Science requires Electro and supplies the fuel rod and cell tags.
+    private static final ModLoadedCondition NUCLEAR_LOADED = new ModLoadedCondition("nuclearscience");
+    private static final NotCondition NUCLEAR_NOT_LOADED = new NotCondition(NUCLEAR_LOADED);
 
     @Override
-    public void addRecipes(RecipeOutput output, HolderLookup.Provider registries) {
+    public void addRecipes(RecipeOutput output, BootstrapContextAccess registries) {
 
 	ShapedCraftingRecipeBuilder
 		.start(BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.launcherplatformtier1), 1,
@@ -1114,7 +1117,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 
     }
 
-    private static void addExplosives(RecipeOutput output, HolderLookup.Provider registries) {
+    private static void addExplosives(RecipeOutput output, BootstrapContextAccess registries) {
 	ShapedCraftingRecipeBuilder
 		.start(BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.antimatter), 1, registries)
 		//
@@ -1128,7 +1131,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addKey('N', BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.nuclear))
 		//
-		.addConditions(ELECTRO_LOADED)
+		.addConditions(NUCLEAR_LOADED)
 		//
 		.complete(Ballistix.ID, "explosive_antimatter_electro", output);
 
@@ -1145,7 +1148,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addKey('N', BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.nuclear))
 		//
-		.addConditions(ELECTRO_NOT_LOADED)
+		.addConditions(NUCLEAR_NOT_LOADED)
 		//
 		.complete(Ballistix.ID, "explosive_antimatter_noelectro", output);
 
@@ -1162,7 +1165,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addKey('A', BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.antimatter))
 		//
-		.addConditions(ELECTRO_LOADED)
+		.addConditions(NUCLEAR_LOADED)
 		//
 		.complete(Ballistix.ID, "explosive_antimatterlarge_electro", output);
 
@@ -1179,7 +1182,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addKey('A', BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.antimatter))
 		//
-		.addConditions(ELECTRO_NOT_LOADED)
+		.addConditions(NUCLEAR_NOT_LOADED)
 		//
 		.complete(Ballistix.ID, "explosive_antimatterlarge_noelectro", output);
 
@@ -1291,7 +1294,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addKey('A', BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.largeantimatter))
 		//
-		.addConditions(ELECTRO_LOADED)
+		.addConditions(NUCLEAR_LOADED)
 		//
 		.complete(Ballistix.ID, "explosive_darkmatter_electro", output);
 
@@ -1308,7 +1311,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addKey('A', BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.largeantimatter))
 		//
-		.addConditions(ELECTRO_NOT_LOADED)
+		.addConditions(NUCLEAR_NOT_LOADED)
 		//
 		.complete(Ballistix.ID, "explosive_darkmatter_noelectro", output);
 
@@ -1523,7 +1526,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addKey('R', BallistixTags.Items.FUELROD_URANIUM_HIGH_EN)
 		//
-		.addConditions(ELECTRO_LOADED)
+		.addConditions(NUCLEAR_LOADED)
 		//
 		.complete(Ballistix.ID, "explosive_nuclear_electro", output);
 
@@ -1541,7 +1544,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addKey('R', Items.NETHERITE_SCRAP)
 		//
-		.addConditions(ELECTRO_NOT_LOADED)
+		.addConditions(NUCLEAR_NOT_LOADED)
 		//
 		.complete(Ballistix.ID, "explosive_nuclear_noelectro", output);
 
@@ -1585,7 +1588,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addKey('E', BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.condensive))
 		//
-		.addConditions(ELECTRO_LOADED)
+		.addConditions(NUCLEAR_LOADED)
 		//
 		.complete(Ballistix.ID, "explosive_rejuvination_electro", output);
 
@@ -1602,7 +1605,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addKey('E', BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.condensive))
 		//
-		.addConditions(ELECTRO_NOT_LOADED)
+		.addConditions(NUCLEAR_NOT_LOADED)
 		//
 		.complete(Ballistix.ID, "explosive_rejuvination_noelectro", output);
 
@@ -1718,7 +1721,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 	 */
     }
 
-    private static void addGear(RecipeOutput output, HolderLookup.Provider registries) {
+    private static void addGear(RecipeOutput output, BootstrapContextAccess registries) {
 
 	ShapedCraftingRecipeBuilder.start(BallistixItems.ITEM_DEFUSER.get(), 1, registries)
 		//

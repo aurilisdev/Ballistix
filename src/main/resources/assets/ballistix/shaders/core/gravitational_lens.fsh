@@ -1,4 +1,5 @@
-#version 150
+#version 330
+#extension GL_ARB_separate_shader_objects : require
 
 // Point-mass gravitational lens, applied to a copy of the finished frame.
 // Every pixel is an observed image position; the lens equation  beta = theta - E^2 / theta
@@ -15,21 +16,21 @@ uniform sampler2D SceneDepth;
  * std140 uniform block whose name must match the name given to RenderPipeline.Builder.withUniform.
  * Each member is a vec4 so the std140 offsets are unambiguous; unused components are zero filled.
  */
-uniform Lens {
+layout(std140) uniform Lens {
     vec4 lens; // xy: centre (uv), z: Einstein radius (uv, in screen heights), w: depth of the lens
 };
 
-uniform Params {
+layout(std140) uniform Params {
     vec4 params; // x: strength 0..1, y: aspect ratio (width / height)
 };
 
-uniform GameTime {
+layout(std140) uniform GameTime {
     vec4 game_time; // .x: level game time in ticks, drives the shimmer in lens_field.glsl
 };
-#moj_import <ballistix:lens_field.glsl>
+#include <ballistix:lens_field.glsl>
 
-in vec2 texCoord;
-out vec4 fragColor;
+layout(location = 0) in vec2 texCoord;
+layout(location = 0) out vec4 fragColor;
 
 void main() {
     vec2 aspect = vec2(params.y, 1.0);

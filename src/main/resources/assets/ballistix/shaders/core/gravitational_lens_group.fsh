@@ -1,4 +1,5 @@
-#version 150
+#version 330
+#extension GL_ARB_separate_shader_objects : require
 
 uniform sampler2D Scene;
 uniform sampler2D SceneDepth;
@@ -9,21 +10,21 @@ uniform sampler2D LensData;
  * note in gravitational_lens.fsh). Each member is a vec4 so the offsets are unambiguous; the scalar
  * values live in .x and the remaining components are zero filled.
  */
-uniform LensCount {
+layout(std140) uniform LensCount {
     vec4 lens_count; // .x: number of lens planes packed into LensData
 };
 
-uniform Aspect {
+layout(std140) uniform Aspect {
     vec4 aspect_ratio; // .x: width / height
 };
 
-uniform GameTime {
+layout(std140) uniform GameTime {
     vec4 game_time; // .x: level game time in ticks, drives the shimmer in lens_field.glsl
 };
-#moj_import <ballistix:lens_field.glsl>
+#include <ballistix:lens_field.glsl>
 
-in vec2 texCoord;
-out vec4 fragColor;
+layout(location = 0) in vec2 texCoord;
+layout(location = 0) out vec4 fragColor;
 
 // One IEEE754 float per RGBA8 texel, least-significant byte in R. GLSL 150
 // does not provide uintBitsToFloat, so reconstruct finite values arithmetically.

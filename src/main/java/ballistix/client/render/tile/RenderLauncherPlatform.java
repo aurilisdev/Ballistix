@@ -75,7 +75,7 @@ public class RenderLauncherPlatform<T extends GenericTile & ILauncherPlatform> e
 		matrixStackIn.scale(1f, 1.25f, 1f);
 	    }
 
-	    RenderingUtils.renderModel(model, ChunkSectionLayer.SOLID, matrixStackIn, bufferIn, 0, 0);
+	    RenderingUtils.renderModelAtOrigin(model, ChunkSectionLayer.SOLID, matrixStackIn, bufferIn, 0, 0);
 
 	    matrixStackIn.popPose();
 
@@ -88,7 +88,7 @@ public class RenderLauncherPlatform<T extends GenericTile & ILauncherPlatform> e
 	    matrixStackIn.translate(0.5f, 1F, 0.5f);
 	    // matrixStackIn.scale(1.5f, 2.5f, 1.5f);
 
-	    RenderingUtils.renderModel(model, ChunkSectionLayer.SOLID, matrixStackIn, bufferIn, 0, 0);
+	    RenderingUtils.renderModelAtOrigin(model, ChunkSectionLayer.SOLID, matrixStackIn, bufferIn, 0, 0);
 
 	    matrixStackIn.popPose();
 

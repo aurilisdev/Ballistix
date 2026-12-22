@@ -45,7 +45,8 @@ public final class Ballistix {
     public static final boolean MFFS_LOADED = ModList.get().isLoaded("modularforcefields");
 
     public Ballistix(IEventBus bus, ModContainer container) {
-	container.registerConfig(ModConfig.Type.COMMON, BallistixConfig.INSTANCE.SPEC);
+	// 26.3: COMMON removed; LOCAL keeps both-sides loading without sync. Historical filename preserved on purpose.
+	container.registerConfig(ModConfig.Type.LOCAL, BallistixConfig.INSTANCE.SPEC, "ballistix-local.toml");
 	if (FMLEnvironment.getDist() == Dist.CLIENT) {
 	    container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
 	}

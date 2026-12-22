@@ -82,7 +82,7 @@ public class BlastEMP extends Blast implements IHasCustomRender {
 	    if (finished-- < 0) {
 		break;
 	    }
-	    BlockPos p = new BlockPos(cachedIterator.next()).offset(position);
+	    BlockPos p = cachedIterator.next().offset(position);
 
 	    if (!canHarmBlock(p)) {
 		continue;

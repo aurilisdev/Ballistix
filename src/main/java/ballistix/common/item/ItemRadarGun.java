@@ -56,15 +56,15 @@ public class ItemRadarGun extends ItemElectric {
 	if (tile instanceof ILauncherControlPanel silo) {
 	    silo.setTargetFromDesignator(pos);
 
-	    // MC 26.1 removed Player#displayClientMessage; the action-bar variant is gone.
-	    player.sendSystemMessage(BallistixTextUtils.chatMessage("radargun.inserted", pos.toShortString()));
+	    // MC 26.3: show the stored position as an overlay.
+	    player.sendOverlayMessage(BallistixTextUtils.chatMessage("radargun.inserted", pos.toShortString()));
 	    return InteractionResult.FAIL;
 	} else if (tile instanceof TileTurretAntimissile turret) {
 	    if (turret.bindFireControlRadar(pos)) {
-		// MC 26.1 removed Player#displayClientMessage; the action-bar variant is gone.
-		player.sendSystemMessage(BallistixTextUtils.chatMessage("radargun.turretsucess"));
+		// MC 26.3: show turret binding feedback as an overlay.
+		player.sendOverlayMessage(BallistixTextUtils.chatMessage("radargun.turretsucess"));
 	    } else {
-		player.sendSystemMessage(BallistixTextUtils.chatMessage("radargun.turrettoofar"));
+		player.sendOverlayMessage(BallistixTextUtils.chatMessage("radargun.turrettoofar"));
 	    }
 	}
 

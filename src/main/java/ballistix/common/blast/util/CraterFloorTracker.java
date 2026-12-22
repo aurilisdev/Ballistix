@@ -76,7 +76,7 @@ final class CraterFloorTracker {
 	    BlockState state = level.getBlockState(probe);
 	    if (!state.getFluidState().isEmpty())
 		break;
-	    if (state.blocksMotion())
+	    if (!state.getCollisionShape(level, probe).isEmpty())
 		return y;
 	}
 	return level.getMinY() - 1;

@@ -7,14 +7,14 @@ import ballistix.common.block.subtype.SubtypeBallistixMachine;
 import ballistix.common.block.subtype.SubtypeBlast;
 import ballistix.registers.BallistixBlocks;
 import ballistix.registers.BallistixTiles;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.data.loot.LootTableSubProvider;
 import net.minecraft.world.level.block.Block;
 import voltaic.datagen.utils.server.loottable.BaseLootTablesProvider;
 
 public class BallistixLootTablesProvider extends BaseLootTablesProvider {
 
-    public BallistixLootTablesProvider(HolderLookup.Provider provider) {
-	super(Ballistix.ID, provider);
+    public BallistixLootTablesProvider(LootTableSubProvider.Context context) {
+	super(Ballistix.ID, context);
     }
 
     @Override

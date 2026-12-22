@@ -6,7 +6,6 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "M": "electrodynamics:motor",
     "N": "minecraft:note_block",

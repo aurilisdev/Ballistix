@@ -73,7 +73,7 @@ public class BlastSonic extends BlastLasting {
 	    if (finished-- < 0) {
 		break;
 	    }
-	    BlockPos p = new BlockPos(iterator.next()).offset(position);
+	    BlockPos p = iterator.next().offset(position);
 	    BlockState state = world.getBlockState(p);
 
 	    if (state.isAir() || state.getDestroySpeed(world, p) < 0 || state.getDestroySpeed(world,

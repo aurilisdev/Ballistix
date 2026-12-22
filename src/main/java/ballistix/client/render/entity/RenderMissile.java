@@ -1,5 +1,6 @@
 package ballistix.client.render.entity;
 
+import org.joml.Matrix4f;
 import org.jspecify.annotations.Nullable;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -84,9 +85,9 @@ public class RenderMissile extends EntityRenderer<EntityMissile, RenderMissile.R
 
 	float pitch = Mth.lerp(partialTicks, entity.xRotO, entity.getXRot());
 
-	matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(entityYaw + 90.0F, MathUtils.YP));
+	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionDeg(entityYaw + 90.0F, MathUtils.YP)));
 
-	matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(90.0F - pitch, MathUtils.ZP));
+	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionDeg(90.0F - pitch, MathUtils.ZP)));
 
 	BlockStateModelPart model = null;
 	if (type == 1) {
@@ -143,7 +144,7 @@ public class RenderMissile extends EntityRenderer<EntityMissile, RenderMissile.R
     }
 
     @Override
-    public boolean shouldRender(EntityMissile livingEntityIn, Frustum camera, double camX, double camY, double camZ) {
+    public boolean shouldRender(EntityMissile livingEntityIn, Frustum camera, double camX, double camY, double camZ, float partialTicks) {
 	return true;
     }
 

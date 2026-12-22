@@ -17,6 +17,7 @@ import ballistix.api.blast.IMovingBlast;
 import ballistix.common.blast.util.Blast;
 import ballistix.common.blast.util.thread.ThreadSimpleBlast;
 import ballistix.common.block.subtype.SubtypeBlast;
+import ballistix.common.packet.type.client.PacketDarkMatterImpulse;
 import ballistix.common.settings.BallistixConfig;
 import ballistix.registers.BallistixSounds;
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
@@ -26,6 +27,7 @@ import modularforcefields.common.world.FortronProtectionRegion;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -34,13 +36,13 @@ import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.Level.ExplosionInteraction;
 import net.minecraft.world.level.ServerExplosion;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.EventHooks;
 import voltaic.prefab.utilities.WorldUtils;
 
 public class BlastDarkmatter extends Blast implements IMovingBlast {
@@ -376,8 +378,7 @@ public class BlastDarkmatter extends Blast implements IMovingBlast {
 
 	    if (entity instanceof ServerPlayer serverplayerentity) {
 		if (!serverplayerentity.isCreative()) {
-		    serverplayerentity.connection
-			    .send(explodePacket(new Vec3(x, y, z), new Vec3(pushX, pushY, pushZ), size));
+		    PacketDarkMatterImpulse.send(serverplayerentity, new Vec3(pushX, pushY, pushZ));
 		}
 	    } else if (entity instanceof FallingBlockEntity) {
 		entity.remove(RemovalReason.DISCARDED);
@@ -387,10 +388,30 @@ public class BlastDarkmatter extends Blast implements IMovingBlast {
 	attackEntities((float) ((callCount - callAtStart) / 75.0), ex);
 
 	if (world.getRandom().nextFloat() < 0.5) {
-	    world.explode(null, position.getX(), position.getY(), position.getZ(), 2, ExplosionInteraction.NONE);
+	    // Keep the vanilla damage, player impulse and sound, but not the explosion particles.
+	    ServerExplosion pulse = new ServerExplosion((ServerLevel) world, null, world.damageSources().explosion(null, null), null,
+		    new Vec3(position.getX(), position.getY(), position.getZ()), 2.0F, false,
+		    Explosion.BlockInteraction.KEEP);
+	    if (EventHooks.onExplosionStart(world, pulse)) {
+		return false;
+	    }
+	    pulse.explode();
+	    pulse.getHitPlayers().forEach((player, impulse) -> {
+		if (player instanceof ServerPlayer serverPlayer) {
+		    PacketDarkMatterImpulse.send(serverPlayer, impulse);
+		}
+	    });
+	    float pitch = (1.0F + (world.getRandom().nextFloat() - world.getRandom().nextFloat()) * 0.2F) * 0.7F;
+	    world.playSound(null, position.getX(), position.getY(), position.getZ(), SoundEvents.GENERIC_EXPLODE,
+		    SoundSource.BLOCKS, 4.0F, pitch);
 	}
 
 	return false;
+    }
+
+    @Override
+    protected void sendPlayerKnockback(ServerPlayer player, Vec3 center, Vec3 impulse, float size) {
+	PacketDarkMatterImpulse.send(player, impulse);
     }
 
     @Override

@@ -1,5 +1,6 @@
 package ballistix.client.render.tile;
 
+import org.joml.Matrix4f;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import ballistix.client.BallistixClientRegister;
@@ -45,7 +46,7 @@ public class RenderFireControlRadar extends AbstractTileRenderer<TileFireControl
 	}
 
 	matrixStackIn.translate(7.75 / 16.0, 11.0 / 16.0, 7.75 / 16.0);
-	matrixStackIn.mulPose(MathUtils.rotQuaternionDeg(0, (float) -yRot, 0));
+	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotQuaternionDeg(0, (float) -yRot, 0)));
 	// matrixStackIn.mulPose(new Quaternion(0,(float)
 	// ((tileEntityIn.savedTickRotation + partial)), 0, true));
 	RenderingUtils.renderModel(radardish, ChunkSectionLayer.SOLID, matrixStackIn, bufferIn, 0, 0);

@@ -106,8 +106,8 @@ public class BallistixClientEvents {
 	    return;
 	}
 
-	// MC 26.1 removed Player#displayClientMessage; the action-bar variant is gone.
-	player.sendSystemMessage(BallistixTextUtils.chatMessage("radargun.text", trace.toBlockPos().toShortString()));
+	// MC 26.3: show the held-item coordinates as an overlay.
+	player.sendOverlayMessage(BallistixTextUtils.chatMessage("radargun.text", trace.toBlockPos().toShortString()));
     }
 
     @SubscribeEvent

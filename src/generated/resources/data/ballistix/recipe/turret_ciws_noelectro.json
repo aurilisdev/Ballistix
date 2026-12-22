@@ -9,7 +9,6 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "C": "#c:ingots/copper",
     "M": "#c:storage_blocks/redstone",

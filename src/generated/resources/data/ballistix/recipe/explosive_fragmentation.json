@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "I": "ballistix:incendiary",
     "S": "ballistix:shrapnel"

@@ -2,11 +2,10 @@
   "neoforge:conditions": [
     {
       "type": "neoforge:mod_loaded",
-      "modid": "electrodynamics"
+      "modid": "nuclearscience"
     }
   ],
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "D": "#c:cells/dark_matter",
     "E": "ballistix:condensive"

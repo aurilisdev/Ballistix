@@ -51,7 +51,7 @@ public class EntityShrapnel extends ThrowableProjectile {
 	setBoundingBox(new AABB(getX() - size.width() * 2, getY() - size.height() * 2, getZ() - size.width() * 2,
 		getX() + size.width() * 2, getY() + size.height() * 2, getZ() + size.width() * 2));
 	if (onGround() || tickCount > (isExplosive ? 400 : 100)
-		|| level().getBlockState(blockPosition()).blocksMotion()) {
+		|| !level().getBlockState(blockPosition()).getCollisionShape(level(), blockPosition()).isEmpty()) {
 	    remove(RemovalReason.DISCARDED);
 	}
 

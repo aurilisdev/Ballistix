@@ -1,5 +1,6 @@
 package ballistix.client;
 
+import org.joml.Matrix4f;
 import org.jspecify.annotations.Nullable;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -341,9 +342,9 @@ public class BallistixClientRegister {
 
 	matrixStack.pushPose();
 	matrixStack.scale(scale * 6, scale * 6, scale * 6);
-	matrixStack.mulPose(MathUtils.rotVectorQuaternionRad(-animationRadians, MathUtils.YP));
-	matrixStack.mulPose(MathUtils.rotVectorQuaternionRad(-animationRadians, MathUtils.XP));
-	matrixStack.mulPose(MathUtils.rotVectorQuaternionRad(-animationRadians, MathUtils.ZP));
+	matrixStack.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionRad(-animationRadians, MathUtils.YP)));
+	matrixStack.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionRad(-animationRadians, MathUtils.XP)));
+	matrixStack.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionRad(-animationRadians, MathUtils.ZP)));
 	RenderingUtils.renderModel(modelSphere, ChunkSectionLayer.SOLID, matrixStack, bufferIn, packedLightIn,
 		packedLightIn);
 	matrixStack.popPose();
@@ -351,7 +352,7 @@ public class BallistixClientRegister {
 	matrixStack.pushPose();
 	matrixStack.translate(0, 0.5, 0);
 	matrixStack.scale(scale, scale, scale);
-	matrixStack.mulPose(MathUtils.rotVectorQuaternionRad(-animationRadians, MathUtils.YP));
+	matrixStack.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionRad(-animationRadians, MathUtils.YP)));
 	matrixStack.scale(1.25f, 1.25f, 1.25f);
 	// TODO(1.21.8-open-question): RenderType.translucent() is gone;
 	// ChunkSectionLayer.TRANSLUCENT is the

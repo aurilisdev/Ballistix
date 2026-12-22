@@ -42,7 +42,7 @@ public abstract class BlastLasting extends Blast {
 
     protected final void recordCraterRemoval(BlockPos removed, BlockState removedState) {
 	CraterFloorTracker lCraterFloors = craterFloors;
-	if (lCraterFloors != null && removedState.blocksMotion())
+	if (lCraterFloors != null && !removedState.getCollisionShape(world, removed).isEmpty())
 	    lCraterFloors.recordRemoval(removed);
     }
 

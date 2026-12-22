@@ -1,5 +1,6 @@
 package ballistix.client.render.entity;
 
+import org.joml.Matrix4f;
 import org.jspecify.annotations.Nullable;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -68,8 +69,8 @@ public class RenderRailgunRound extends EntityRenderer<EntityRailgunRound, Rende
 
 	matrixStackIn.pushPose();
 
-	matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(entity.getYRot() + 90.0F, MathUtils.YP));
-	matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(90 - entity.getXRot(), MathUtils.ZP));
+	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionDeg(entity.getYRot() + 90.0F, MathUtils.YP)));
+	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionDeg(90 - entity.getXRot(), MathUtils.ZP)));
 
 	RenderType railgunType = RenderTypes.entitySolid(TextureAtlas.LOCATION_BLOCKS);
 	RecordedBuffers buffers = new RecordedBuffers();
@@ -83,7 +84,7 @@ public class RenderRailgunRound extends EntityRenderer<EntityRailgunRound, Rende
 
     @Override
     public boolean shouldRender(EntityRailgunRound livingEntity, Frustum camera, double camX, double camY,
-	    double camZ) {
+	    double camZ, float partialTicks) {
 	return true;
     }
 

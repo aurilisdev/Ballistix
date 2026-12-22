@@ -1,5 +1,6 @@
 package ballistix.client.effect;
 
+import org.joml.Matrix4f;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -247,7 +248,7 @@ public final class OrbitingDebris {
 	    float scale = orbiter.scale(partialTick);
 	    pose.pushPose();
 	    pose.translate(at.x, at.y, at.z);
-	    pose.mulPose(new Quaternionf().rotationAxis(orbiter.spin(partialTick), orbiter.spinAxis));
+	    pose.mulPose(new Matrix4f().set(new Quaternionf().rotationAxis(orbiter.spin(partialTick), orbiter.spinAxis)));
 	    pose.scale(scale, scale, scale);
 	    pose.translate(-0.5f, -0.5f, -0.5f);
 	    BlockStateModel model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(orbiter.state);

@@ -68,6 +68,9 @@ public class RenderGrenade extends EntityRenderer<EntityGrenade, RenderGrenade.R
 		itemEntity = new ItemEntity(EntityTypes.ITEM, entityIn.level());
 		this.itemEntity = itemEntity;
 	    }
+	    // This item entity is render-only and is not registered with the level.
+	    // 26.4 item model resolution still requires an assigned entity ID.
+	    itemEntity.setId(entityIn.getId());
 	    itemEntity.setPos(entityIn.getX(), entityIn.getY(), entityIn.getZ());
 	    itemEntity.setItem(new ItemStack(Blast.BLAST_TO_GRENADE_MAP.get(blast)));
 	    matrixStackIn.translate(0, -0.5 / 16.0, 0);

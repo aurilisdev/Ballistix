@@ -80,7 +80,6 @@ public class BlastAntigravity extends BlastLasting {
 		    * BallistixConfig.INSTANCE.EXPLOSIVE_ANTIGRAVITY_GRAVITYFACTOR.get();
 
 	    entity.push(0, lift, 0);
-	    entity.hurtMarked = true;
 	}
     }
 

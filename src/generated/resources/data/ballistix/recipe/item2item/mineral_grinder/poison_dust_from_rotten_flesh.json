@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "electrodynamics"
+    }
+  ],
   "type": "electrodynamics:mineral_grinder_recipe",
   "experience": 0.10000000149011612,
   "group": "ballistix",

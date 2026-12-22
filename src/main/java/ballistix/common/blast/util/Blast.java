@@ -273,7 +273,7 @@ public abstract class Blast {
      */
     protected static ClientboundExplodePacket explodePacket(Vec3 center, @Nullable Vec3 knockback, float size) {
 	return new ClientboundExplodePacket(center, size, 0, Optional.ofNullable(knockback),
-		size <= 2.0F ? ParticleTypes.EXPLOSION : ParticleTypes.EXPLOSION_EMITTER, SoundEvents.GENERIC_EXPLODE, WeightedList.<ExplosionParticleInfo>builder().build());
+		size <= 2.0F ? ParticleTypes.EXPLOSION : ParticleTypes.EXPLOSION_EMITTER, SoundEvents.GENERIC_EXPLODE, WeightedList.<ExplosionParticleInfo>builder().build(), true);
     }
 
     protected void attackEntities(float size, boolean useRaytrace, Explosion explosion) {
@@ -345,9 +345,13 @@ public abstract class Blast {
 	}
 	for (Entry<Player, Vec3> entry : playerKnockbackMap.entrySet()) {
 	    if (entry.getKey() instanceof ServerPlayer serverplayerentity) {
-		serverplayerentity.connection.send(explodePacket(posVector, entry.getValue(), size));
+		sendPlayerKnockback(serverplayerentity, posVector, entry.getValue(), size);
 	    }
 	}
+    }
+
+    protected void sendPlayerKnockback(ServerPlayer player, Vec3 center, Vec3 impulse, float size) {
+	player.connection.send(explodePacket(center, impulse, size));
     }
 
     // public FakePlayer getFakePlayer(ServerLevel level) {

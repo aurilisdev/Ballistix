@@ -6,7 +6,6 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "A": "#c:plates/aluminum",
     "C": "#c:circuits/elite",

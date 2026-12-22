@@ -4,12 +4,11 @@
       "type": "neoforge:not",
       "value": {
         "type": "neoforge:mod_loaded",
-        "modid": "electrodynamics"
+        "modid": "nuclearscience"
       }
     }
   ],
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "D": "#c:nether_stars",
     "E": "ballistix:condensive"

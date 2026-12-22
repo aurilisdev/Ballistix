@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "F": "ballistix:fragmentation",
     "P": "minecraft:stone_pressure_plate",

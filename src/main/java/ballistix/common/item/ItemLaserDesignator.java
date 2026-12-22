@@ -57,8 +57,8 @@ public class ItemLaserDesignator extends ItemElectric {
 	if (silo != null && !context.getLevel().isClientSide()) {
 	    Player player = context.getPlayer();
 	    if (player != null) {
-		// MC 26.1 removed Player#displayClientMessage; the action-bar variant is gone.
-		player.sendSystemMessage(BallistixTextUtils.chatMessage("laserdesignator.setfrequency", silo.getFrequency()));
+		// Show the selected frequency as an overlay instead of chat.
+		player.sendOverlayMessage(BallistixTextUtils.chatMessage("laserdesignator.setfrequency", silo.getFrequency()));
 
 		stack.set(BallistixDataComponentTypes.BOUND_FREQUENCY, silo.getFrequency());
 
@@ -127,9 +127,9 @@ public class ItemLaserDesignator extends ItemElectric {
 
 	}
 
-	// MC 26.1 removed Player#displayClientMessage; the action-bar variant is gone.
-	playerIn.sendSystemMessage(BallistixTextUtils.chatMessage("laserdesignator.launch", frequency));
-	playerIn.sendSystemMessage(BallistixTextUtils.chatMessage("laserdesignator.launchsend", trace.toString()));
+	// MC 26.3: show launch feedback and coordinates as overlays, not chat spam.
+	playerIn.sendOverlayMessage(BallistixTextUtils.chatMessage("laserdesignator.launch", frequency));
+	playerIn.sendOverlayMessage(BallistixTextUtils.chatMessage("laserdesignator.launchsend", trace.toString()));
 
 	return super.use(worldIn, playerIn, handIn);
     }

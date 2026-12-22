@@ -6,7 +6,6 @@
     }
   ],
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "A": "#c:circuits/advanced",
     "C": "ballistix:launchercontrolpaneltier1",

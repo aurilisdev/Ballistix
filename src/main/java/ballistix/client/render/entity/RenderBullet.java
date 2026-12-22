@@ -1,5 +1,6 @@
 package ballistix.client.render.entity;
 
+import org.joml.Matrix4f;
 import org.jspecify.annotations.Nullable;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -71,8 +72,8 @@ public class RenderBullet extends EntityRenderer<EntityBullet, RenderBullet.Rend
 
 	matrixStackIn.pushPose();
 
-	matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(entity.getYRot() + 90.0F, MathUtils.YP));
-	matrixStackIn.mulPose(MathUtils.rotVectorQuaternionDeg(90 - entity.getXRot(), MathUtils.ZP));
+	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionDeg(entity.getYRot() + 90.0F, MathUtils.YP)));
+	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionDeg(90 - entity.getXRot(), MathUtils.ZP)));
 	// RenderType.solid() was removed; entitySolid on the blocks atlas keeps the white
 	// sprite UVs valid, and packed light now comes from the render state.
 	RenderType bulletType = RenderTypes.entitySolid(TextureAtlas.LOCATION_BLOCKS);
@@ -87,7 +88,7 @@ public class RenderBullet extends EntityRenderer<EntityBullet, RenderBullet.Rend
     }
 
     @Override
-    public boolean shouldRender(EntityBullet livingEntity, Frustum camera, double camX, double camY, double camZ) {
+    public boolean shouldRender(EntityBullet livingEntity, Frustum camera, double camX, double camY, double camZ, float partialTicks) {
 	return true;
     }
 

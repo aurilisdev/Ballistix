@@ -57,16 +57,14 @@ public class RenderShrapnel extends EntityRenderer<EntityShrapnel, RenderShrapne
 	    return;
 	float partialticks = state.partialTick;
 	stack.pushPose();
-	stack.mulPose(MathUtils.rotVectorQuaternionDeg(
-		Mth.lerp(partialticks, entityShrapnel.yRotO, entityShrapnel.getYRot()) - 90.0F, MathUtils.YP));
-	stack.mulPose(MathUtils.rotVectorQuaternionDeg(
-		Mth.lerp(partialticks, entityShrapnel.xRotO, entityShrapnel.getXRot()), MathUtils.ZP));
-	stack.mulPose(MathUtils.rotVectorQuaternionDeg(45.0F, MathUtils.XP));
+	stack.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionDeg( Mth.lerp(partialticks, entityShrapnel.yRotO, entityShrapnel.getYRot()) - 90.0F, MathUtils.YP)));
+	stack.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionDeg( Mth.lerp(partialticks, entityShrapnel.xRotO, entityShrapnel.getXRot()), MathUtils.ZP)));
+	stack.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionDeg(45.0F, MathUtils.XP)));
 	// stack.mulPose(Vector3f.YP.rotationDegrees(Mth.lerp(partialticks,
 	// entityShrapnel.yRotO, entityShrapnel.getYRot()) - 90.0F));
 	// stack.mulPose(Vector3f.ZP.rotationDegrees(Mth.lerp(partialticks,
 	// entityShrapnel.xRotO, entityShrapnel.getXRot())));
-	// stack.mulPose(Vector3f.XP.rotationDegrees(45.0F));
+	// stack.mulPose(new Matrix4f().set(Vector3f.XP.rotationDegrees(45.0F)));
 	stack.scale(0.05625F, 0.05625F, 0.05625F);
 	stack.translate(-4.0D, 0.0D, 0.0D);
 	RecordedBuffers buffers = new RecordedBuffers();
@@ -84,8 +82,8 @@ public class RenderShrapnel extends EntityRenderer<EntityShrapnel, RenderShrapne
 	vertex(matrix4f, pose, vertexconsumer, -7, -2, 2, 0.15625F, 0.3125F, 1, 0, 0, light);
 	vertex(matrix4f, pose, vertexconsumer, -7, -2, -2, 0.0F, 0.3125F, 1, 0, 0, light);
 	for (int j = 0; j < 4; ++j) {
-	    stack.mulPose(MathUtils.rotVectorQuaternionDeg(90.0F, MathUtils.XP));
-	    // stack.mulPose(Vector3f.XP.rotationDegrees(90.0F));
+	    stack.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionDeg(90.0F, MathUtils.XP)));
+	    // stack.mulPose(new Matrix4f().set(Vector3f.XP.rotationDegrees(90.0F)));
 	    vertex(matrix4f, pose, vertexconsumer, -8, -2, 0, 0.0F, 0.0F, 0, 1, 0, light);
 	    vertex(matrix4f, pose, vertexconsumer, 8, -2, 0, 0.5F, 0.0F, 0, 1, 0, light);
 	    vertex(matrix4f, pose, vertexconsumer, 8, 2, 0, 0.5F, 0.15625F, 0, 1, 0, light);

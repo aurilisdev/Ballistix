@@ -1,6 +1,7 @@
 package ballistix.common.packet;
 
 import ballistix.Ballistix;
+import ballistix.common.packet.type.client.PacketDarkMatterImpulse;
 import ballistix.common.packet.type.client.PacketPushPlayer;
 import ballistix.common.packet.type.client.PacketSetSearchRadarTrackedClient;
 import ballistix.common.packet.type.client.particle.PacketCraterGround;
@@ -28,6 +29,7 @@ public class NetworkHandler {
 	registry.playToClient(PacketSpawnBlastParticle.TYPE, PacketSpawnBlastParticle.CODEC,
 		PacketSpawnBlastParticle::handle);
 	registry.playToClient(PacketPushPlayer.TYPE, PacketPushPlayer.CODEC, PacketPushPlayer::handle);
+	registry.playToClient(PacketDarkMatterImpulse.TYPE, PacketDarkMatterImpulse.CODEC, PacketDarkMatterImpulse::handle);
 	registry.playToClient(PacketStartBlastEffects.TYPE, PacketStartBlastEffects.CODEC,
 		PacketStartBlastEffects::handle);
 	registry.playToClient(PacketCraterGround.TYPE, PacketCraterGround.CODEC, PacketCraterGround::handle);

@@ -1,57 +1,31 @@
 package ballistix.datagen.server.recipe;
 
-import java.util.concurrent.CompletableFuture;
-
 import ballistix.datagen.server.recipe.custom.item2item.BallistixMineralGrinderRecipes;
 import ballistix.datagen.server.recipe.vanilla.BallistixCraftingTableRecipes;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.data.PackOutput;
-import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.world.item.crafting.Recipe;
 import voltaic.datagen.utils.server.recipe.BaseRecipeProvider;
 
 /**
- * MC 1.21.4 port.
+ * MC 26.3 port (mirrors nuclearscience.datagen...NuclearScienceRecipeProvider).
  *
- * RecipeProvider is no longer a DataProvider, so DataGenerators can no longer
- * hand it to addProvider directly. RecipeProvider.Runner is the DataProvider
- * now: it owns the PackOutput and creates the real provider once the registry
- * lookup future completes. This mirrors NeoForge's own
- * NeoForgeRecipeProvider.Runner and the Voltaic / Electrodynamics / Nuclear
- * Science / Modular Forcefields ports.
- *
- * The generator list moved into the inner provider, because BaseRecipeProvider
- * already owns generators plus the registries/output those
- * AbstractRecipeGenerator instances need.
+ * RecipeProvider.Runner is gone and providers are no longer DataProviders - the datapack
+ * registry gatherer builds this one via .recipe(...) with the recipe and advancement
+ * bootstrap contexts, wired in ballistix.datagen.DataGenerators. The generator list lives
+ * directly in addRecipes(), exactly like the Voltaic / Electrodynamics / Nuclear Science /
+ * Modular Forcefields ports.
  */
-public class BallistixRecipeProvider extends RecipeProvider.Runner {
+public class BallistixRecipeProvider extends BaseRecipeProvider {
 
-    public BallistixRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-	super(output, lookupProvider);
+    public BallistixRecipeProvider(BootstrapContext<Recipe<?>> recipes, BootstrapContext<Advancement> advancements) {
+        super(recipes, advancements);
     }
 
     @Override
-    protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
-	return new BallistixRecipes(registries, output);
-    }
-
-    @Override
-    public String getName() {
-	return "Ballistix Recipes";
-    }
-
-    private static class BallistixRecipes extends BaseRecipeProvider {
-
-	protected BallistixRecipes(HolderLookup.Provider registries, RecipeOutput output) {
-	    super(registries, output);
-	}
-
-	@Override
-	public void addRecipes() {
-	    generators.add(new BallistixCraftingTableRecipes());
-	    generators.add(new BallistixMineralGrinderRecipes());
-	}
-
+    public void addRecipes() {
+        generators.add(new BallistixCraftingTableRecipes());
+        generators.add(new BallistixMineralGrinderRecipes());
     }
 
 }

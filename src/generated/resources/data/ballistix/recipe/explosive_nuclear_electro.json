@@ -2,11 +2,10 @@
   "neoforge:conditions": [
     {
       "type": "neoforge:mod_loaded",
-      "modid": "electrodynamics"
+      "modid": "nuclearscience"
     }
   ],
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "C": "#c:circuits/basic",
     "R": "#c:fuel_rods/heuo2",

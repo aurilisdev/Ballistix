@@ -75,7 +75,7 @@ public class BlastExothermic extends BlastLasting implements IHasCustomRender {
 	    if (finished-- < 0) {
 		break;
 	    }
-	    BlockPos p = new BlockPos(iterator.next()).offset(position);
+	    BlockPos p = iterator.next().offset(position);
 	    BlockState state = world.getBlockState(p);
 
 	    if (state.isAir() || !(state.getBlock() instanceof LiquidBlock)

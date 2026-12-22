@@ -63,7 +63,7 @@ public class BlockExplosive extends Block {
      */
     @Override
     public boolean onCaughtFire(BlockState state, Level world, BlockPos pos, @Nullable Direction face,
-	    @Nullable LivingEntity igniter) {
+	    @Nullable LivingEntity igniter, ItemStack ignitionItem) {
 	explode(world, pos, explosive, igniter);
 	return true;
     }
@@ -71,7 +71,7 @@ public class BlockExplosive extends Block {
     @Override
     public void onPlace(BlockState state, Level worldIn, BlockPos pos, BlockState oldState, boolean isMoving) {
 	if (!oldState.is(state.getBlock()) && worldIn.hasNeighborSignal(pos)) {
-	    onCaughtFire(state, worldIn, pos, null, null);
+	    onCaughtFire(state, worldIn, pos, null, null, ItemStack.EMPTY);
 	    worldIn.removeBlock(pos, false);
 	}
     }
@@ -87,7 +87,7 @@ public class BlockExplosive extends Block {
     public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn,
 	    @Nullable Orientation fromPos, boolean isMoving) {
 	if (worldIn.hasNeighborSignal(pos)) {
-	    onCaughtFire(state, worldIn, pos, null, null);
+	    onCaughtFire(state, worldIn, pos, null, null, ItemStack.EMPTY);
 	    worldIn.removeBlock(pos, false);
 	}
 
@@ -126,7 +126,7 @@ public class BlockExplosive extends Block {
 	if (item != Items.FLINT_AND_STEEL && item != Items.FIRE_CHARGE) {
 	    return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
 	}
-	onCaughtFire(state, level, pos, hitResult.getDirection(), player);
+	onCaughtFire(state, level, pos, hitResult.getDirection(), player, itemstack);
 	level.setBlock(pos, Blocks.AIR.defaultBlockState(), 11);
 	if (!player.isCreative() && !level.isClientSide()) {
 	    if (item == Items.FLINT_AND_STEEL) {
@@ -145,7 +145,7 @@ public class BlockExplosive extends Block {
 	    Entity entity = projectile.getOwner();
 	    if (projectile.isOnFire()) {
 		BlockPos blockpos = hit.getBlockPos();
-		onCaughtFire(state, worldIn, blockpos, null, entity instanceof LivingEntity l ? l : null);
+		onCaughtFire(state, worldIn, blockpos, null, entity instanceof LivingEntity l ? l : null, ItemStack.EMPTY);
 		worldIn.removeBlock(blockpos, false);
 	    }
 	}

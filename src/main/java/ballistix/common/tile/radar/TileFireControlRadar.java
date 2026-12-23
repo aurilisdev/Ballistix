@@ -21,7 +21,6 @@ import ballistix.registers.BallistixTiles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -247,7 +246,7 @@ public class TileFireControlRadar extends GenericTile {
     public void tickClient(Level level, ComponentTickable tickable) {
 	clientRotation += clientRotationSpeed;
 
-	clientRotationSpeed = Mth.clamp(clientRotationSpeed + 0.25 * (running.getValue() ? 1 : -1), 0.0, 20.0);
+	clientRotationSpeed = Math.clamp(clientRotationSpeed + 0.25 * (running.getValue() ? 1 : -1), 0.0, 20.0);
 	if (tickable.getTicks() % PULSE_TIME_TICKS == 0 && running.getValue()) {
 	    SoundAPI.playSound(BallistixSounds.SOUND_FIRECONTROLRADAR.get(), SoundSource.BLOCKS, 1.0F, 1.0F,
 		    worldPosition);

@@ -79,12 +79,12 @@ public class BlastAttractive extends Blast implements IHasCustomRender {
 	    double d11 = -BallistixConfig.INSTANCE.EXPLOSIVE_ATTRACTIVE_REPULSIVE_PUSH_STRENGTH.getAsDouble();
 	    entity.push(deltaX * d11, deltaY * d11, deltaZ * d11);
 	    if (entity instanceof ServerPlayer serverplayerentity) {
-		serverplayerentity.connection.send(
-			explodePacket(new Vec3(x, y, z), new Vec3(deltaX * d11, deltaY * d11, deltaZ * d11), size));
+		serverplayerentity.connection.send(explodePacket(new Vec3(x, y, z), size));
 	    }
 	}
 	return true;
     }
+
     @Override
     public void produceParticles() {
 	float x = position.getX() + 0.5f;

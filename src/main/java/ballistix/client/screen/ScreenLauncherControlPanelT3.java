@@ -198,8 +198,8 @@ public class ScreenLauncherControlPanelT3 extends GenericScreen<ContainerLaunche
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-	super.extractContents(graphics, mouseX, mouseY, partialTicks);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+	super.extractRenderState(graphics);
 	menu.getSafeHost().ifPresent(silo -> {
 	    if (needsUpdate) {
 		needsUpdate = false;

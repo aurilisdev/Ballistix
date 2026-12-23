@@ -239,7 +239,8 @@ public class MissileManager {
 	overworld.setData(BallistixAttachmentTypes.ACTIVE_BULLETS, data);
     }
 
-    public static VirtualProjectile.@Nullable VirtualBullet getBullet(@Nullable ResourceKey<Level> level, @Nullable UUID id) {
+    public static VirtualProjectile.@Nullable VirtualBullet getBullet(@Nullable ResourceKey<Level> level,
+	    @Nullable UUID id) {
 	ServerLevel overworld = getOverworld();
 	if (overworld == null)
 	    return null;

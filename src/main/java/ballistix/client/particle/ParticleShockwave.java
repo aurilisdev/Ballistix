@@ -11,7 +11,6 @@ import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
 public class ParticleShockwave extends SingleQuadParticle {
@@ -71,9 +70,11 @@ public class ParticleShockwave extends SingleQuadParticle {
 
     @Override
     public void extract(QuadParticleRenderState renderState, Camera renderInfo, float partialTicks) {
-	// 1.21.11 extracts quads to a render state instead of drawing directly, so the old per-frame
-	// render() animation stays here; super.extract() submits the quad using the fields set below.
-	float lifeProgress = Mth.clamp((age + partialTicks) / lifetime, 0f, 1f);
+	// 1.21.11 extracts quads to a render state instead of drawing directly, so the
+	// old per-frame
+	// render() animation stays here; super.extract() submits the quad using the
+	// fields set below.
+	float lifeProgress = Math.clamp((age + partialTicks) / lifetime, 0f, 1f);
 	quadSize = startQuadSize * (0.65f + lifeProgress * 0.65f);
 	alpha = startAlpha * (1f - lifeProgress) * (1f - lifeProgress);
 	super.extract(renderState, renderInfo, partialTicks);
@@ -89,8 +90,8 @@ public class ParticleShockwave extends SingleQuadParticle {
 	}
 
 	@Override
-	public @Nullable Particle createParticle(ParticleOptionsShockwave type, ClientLevel level, double x, double y, double z,
-		double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
+	public @Nullable Particle createParticle(@SuppressWarnings("null") ParticleOptionsShockwave type, ClientLevel level, double x, double y,
+		double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
 	    return new ParticleShockwave(level, x, y, z, xSpeed, ySpeed, zSpeed, type, sprites);
 	}
 

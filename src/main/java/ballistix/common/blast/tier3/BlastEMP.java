@@ -98,8 +98,8 @@ public class BlastEMP extends Blast implements IHasCustomRender {
 		    if (electro != null) {
 			electro.setJoulesStored(0);
 		    } else {
-			EnergyHandler fe = world.getCapability(Capabilities.Energy.BLOCK, p,
-				world.getBlockState(p), entity, dir);
+			EnergyHandler fe = world.getCapability(Capabilities.Energy.BLOCK, p, world.getBlockState(p),
+				entity, dir);
 
 			drainEnergy(fe);
 		    }
@@ -203,6 +203,7 @@ public class BlastEMP extends Blast implements IHasCustomRender {
 	    }
 	}
     }
+
     @Override
     public void produceParticles() {
     }

@@ -32,11 +32,11 @@ public abstract class ScreenPlayerWhitelistTurret<T extends GenericContainerBloc
 	this(container, inv, title, imageWidth, imageHeight, AbstractScreenComponentInfo.SIZE + 2);
     }
 
-    protected ScreenPlayerWhitelistTurret(T container, Inventory inv, Component title, int imageWidth,
-	    int imageHeight, int whitelistY) {
+    protected ScreenPlayerWhitelistTurret(T container, Inventory inv, Component title, int imageWidth, int imageHeight,
+	    int whitelistY) {
 	super(container, inv, title, imageWidth, imageHeight);
-	whitelistWrapper = new WrapperPlayerWhitelistTurret(this, -AbstractScreenComponentInfo.SIZE + 1,
-		whitelistY, 0, 0);
+	whitelistWrapper = new WrapperPlayerWhitelistTurret(this, -AbstractScreenComponentInfo.SIZE + 1, whitelistY, 0,
+		0);
 	whitelistSlider = new ScreenComponentVerticalSlider(11, 80, 75)
 		.setClickConsumer(whitelistWrapper.getSliderClickedConsumer())
 		.setDragConsumer(whitelistWrapper.getSliderDraggedConsumer());

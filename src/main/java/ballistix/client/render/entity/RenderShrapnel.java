@@ -1,16 +1,14 @@
 package ballistix.client.render.entity;
 
-import org.jspecify.annotations.Nullable;
-
 import org.joml.Matrix4f;
+import org.jspecify.annotations.Nullable;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 import ballistix.client.BallistixClientRegister;
-import ballistix.common.entity.EntityShrapnel;
-import net.minecraft.client.Minecraft;
 import ballistix.client.render.RecordedBuffers;
+import ballistix.common.entity.EntityShrapnel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
@@ -44,21 +42,24 @@ public class RenderShrapnel extends EntityRenderer<EntityShrapnel, RenderShrapne
     }
 
     @Override
-    public void extractRenderState(EntityShrapnel entity, RenderShrapnelState state, float partialTick) {
+    public void extractRenderState(@SuppressWarnings("null")     EntityShrapnel entity, @SuppressWarnings("null")     RenderShrapnelState state, float partialTick) {
 	super.extractRenderState(entity, state, partialTick);
 	state.entity = entity;
 	state.partialTick = partialTick;
     }
 
     @Override
-    public void submit(RenderShrapnelState state, PoseStack stack, SubmitNodeCollector collector, CameraRenderState camera) {
+    public void submit(@SuppressWarnings("null")     RenderShrapnelState state, PoseStack stack, SubmitNodeCollector collector,
+	    CameraRenderState camera) {
 	EntityShrapnel entityShrapnel = state.entity;
 	if (entityShrapnel == null)
 	    return;
 	float partialticks = state.partialTick;
 	stack.pushPose();
-	stack.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionDeg( Mth.lerp(partialticks, entityShrapnel.yRotO, entityShrapnel.getYRot()) - 90.0F, MathUtils.YP)));
-	stack.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionDeg( Mth.lerp(partialticks, entityShrapnel.xRotO, entityShrapnel.getXRot()), MathUtils.ZP)));
+	stack.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionDeg(
+		Mth.lerp(partialticks, entityShrapnel.yRotO, entityShrapnel.getYRot()) - 90.0F, MathUtils.YP)));
+	stack.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionDeg(
+		Mth.lerp(partialticks, entityShrapnel.xRotO, entityShrapnel.getXRot()), MathUtils.ZP)));
 	stack.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionDeg(45.0F, MathUtils.XP)));
 	// stack.mulPose(Vector3f.YP.rotationDegrees(Mth.lerp(partialticks,
 	// entityShrapnel.yRotO, entityShrapnel.getYRot()) - 90.0F));

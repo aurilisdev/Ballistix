@@ -53,8 +53,10 @@ public class BlastParticle extends SingleQuadParticle {
 
     public BlastParticle(ClientLevel level, ParticleKind kind, Vec3 pos, Vec3 velocity, float size, int lifetime,
 	    int hotColor, int coolColor) {
-	// The engine never extracts this particle (BlastParticleRenderer draws it directly), so the sprite
-	// is resolved from spriteId at render time and handed to setSprite(); a null placeholder satisfies
+	// The engine never extracts this particle (BlastParticleRenderer draws it
+	// directly), so the sprite
+	// is resolved from spriteId at render time and handed to setSprite(); a null
+	// placeholder satisfies
 	// the SingleQuadParticle constructor without touching the texture atlas here.
 	super(level, pos.x, pos.y, pos.z, null);
 	this.kind = kind;
@@ -100,7 +102,8 @@ public class BlastParticle extends SingleQuadParticle {
 
     @Override
     protected Layer getLayer() {
-	// Unused: BlastParticleRenderer submits these billboards itself, so the particle engine never
+	// Unused: BlastParticleRenderer submits these billboards itself, so the
+	// particle engine never
 	// extracts them. Satisfying the abstract contract is all that is required here.
 	return Layer.TRANSLUCENT;
     }
@@ -139,10 +142,10 @@ public class BlastParticle extends SingleQuadParticle {
 	    }
 	}
 
-	double turn = Mth.clamp((age / (double) lifetime - 0.06) / 0.16, 0, 1);
-	double lift = turn * (1 - Mth.clamp(distance / draft.liftRadius, 0, 1));
-	double followGround = Mth.clamp((groundHeight - y) * 0.14, -0.24, 0.24);
-	double headroom = Mth.clamp((draft.top - groundHeight - size * GROUND_HAZE_ASPECT) / size, 0, 1);
+	double turn = Math.clamp((age / (double) lifetime - 0.06) / 0.16, 0, 1);
+	double lift = turn * (1 - Math.clamp(distance / draft.liftRadius, 0, 1));
+	double followGround = Math.clamp((groundHeight - y) * 0.14, -0.24, 0.24);
+	double headroom = Math.clamp((draft.top - groundHeight - size * GROUND_HAZE_ASPECT) / size, 0, 1);
 	draft.easeLiftTowards((float) (lift * headroom));
 	double halfHeight = size * kind.growth * Mth.lerp(draft.lift(), GROUND_HAZE_ASPECT, 1f);
 	double clearance = draft.top - y - halfHeight;
@@ -170,24 +173,27 @@ public class BlastParticle extends SingleQuadParticle {
     }
 
     private float lifeProgress(float partialTick) {
-	return Mth.clamp((age + partialTick) / lifetime, 0, 1);
+	return Math.clamp((age + partialTick) / lifetime, 0, 1);
     }
 
     private float heatProgress(float partialTick) {
-	return Mth.clamp((age + partialTick) / heatTicks, 0, 1);
+	return Math.clamp((age + partialTick) / heatTicks, 0, 1);
     }
 
     private static float smoothstep(float t) {
-	t = Mth.clamp(t, 0, 1);
+	t = Math.clamp(t, 0, 1);
 	return t * t * (3 - 2 * t);
     }
 
     public void render(VertexConsumer buffer, Camera camera, float partialTick, TextureAtlas atlas) {
 	setSprite(atlas.getSprite(spriteId));
 
-	// 1.21.11: particles no longer render through the engine's VertexConsumer path; BlastParticleRenderer
-	// draws this billboard directly. Replicate SingleQuadParticle.extract()'s camera-facing orientation,
-	// roll and camera-relative position, then hand off to the existing quad dispatch below.
+	// 1.21.11: particles no longer render through the engine's VertexConsumer path;
+	// BlastParticleRenderer
+	// draws this billboard directly. Replicate SingleQuadParticle.extract()'s
+	// camera-facing orientation,
+	// roll and camera-relative position, then hand off to the existing quad
+	// dispatch below.
 	Quaternionf rotation = new Quaternionf();
 	rotation.set(camera.rotation());
 	if (roll != 0.0F) {
@@ -201,10 +207,12 @@ public class BlastParticle extends SingleQuadParticle {
     }
 
     /**
-     * Draws a camera-facing textured quad, replacing the 1.21.8 base-class renderRotatedQuad()
-     * billboard now that particles are no longer extracted through the engine.
+     * Draws a camera-facing textured quad, replacing the 1.21.8 base-class
+     * renderRotatedQuad() billboard now that particles are no longer extracted
+     * through the engine.
      */
-    private void renderBillboard(VertexConsumer buffer, Quaternionf rotation, float x, float y, float z, float partialTick) {
+    private void renderBillboard(VertexConsumer buffer, Quaternionf rotation, float x, float y, float z,
+	    float partialTick) {
 	int light = getLightCoords(partialTick);
 	Vector3f corner = new Vector3f();
 	addHazeVertex(buffer, corner.set(-quadSize, -quadSize, 0).rotate(rotation), x, y, z, getU1(), getV1(), light);
@@ -221,7 +229,7 @@ public class BlastParticle extends SingleQuadParticle {
     private void renderRotatedQuad(VertexConsumer buffer, Quaternionf rotation, float x, float y, float z,
 	    float partialTick) {
 	float progress = lifeProgress(partialTick);
-	float fade = 1 - Mth.clamp((progress - kind.fadeStart) / (1 - kind.fadeStart), 0, 1);
+	float fade = 1 - Math.clamp((progress - kind.fadeStart) / (1 - kind.fadeStart), 0, 1);
 	float cooling = kind == ParticleKind.FIRE ? smoothstep(heatProgress(partialTick) * 1.7f)
 		: Math.min(1, progress * 1.15f);
 	int color = BallistixColors.lerp(cooling, hotColor, coolColor);
@@ -242,7 +250,7 @@ public class BlastParticle extends SingleQuadParticle {
     private void renderHaze(VertexConsumer buffer, Quaternionf rotation, float x, float y, float z, float partialTick,
 	    float fade) {
 	float lift = updraft == null ? 0 : updraft.lift(partialTick);
-	float appear = Mth.clamp((age + partialTick) / HAZE_APPEAR_TICKS, 0, 1);
+	float appear = Math.clamp((age + partialTick) / HAZE_APPEAR_TICKS, 0, 1);
 	alpha = Mth.lerp(lift, kind.opacity, HAZE_LIFTED_OPACITY) * fade * appear;
 
 	float height = quadSize * Mth.lerp(lift, GROUND_HAZE_ASPECT, 1f);

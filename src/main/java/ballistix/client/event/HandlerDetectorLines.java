@@ -38,10 +38,11 @@ public class HandlerDetectorLines extends AbstractLevelStageHandler {
     }
 
     /*
-     * MC 26.2: MultiBufferSource, ShapeRenderer and Minecraft#renderBuffers are gone and level-stage
-     * events expose no submit collector, so the outlines go through the per-frame gizmo pipeline -
-     * the sanctioned world-overlay route (same substitution Modular-Forcefields' FortronBeamRenderer
-     * makes). Gizmos are world-space, which drops the old camera translation; the white outline is
+     * MC 26.2: MultiBufferSource, ShapeRenderer and Minecraft#renderBuffers are
+     * gone and level-stage events expose no submit collector, so the outlines go
+     * through the per-frame gizmo pipeline - the sanctioned world-overlay route
+     * (same substitution Modular-Forcefields' FortronBeamRenderer makes). Gizmos
+     * are world-space, which drops the old camera translation; the white outline is
      * drawn edge by edge at the original 1 px line width.
      */
     @Override
@@ -51,7 +52,7 @@ public class HandlerDetectorLines extends AbstractLevelStageHandler {
 	if (outlines.isEmpty())
 	    return;
 
-	try (var ignored = minecraft.levelRenderer.collectPerFrameRenderThreadGizmos()) {
+	try (var _ = minecraft.levelRenderer.collectPerFrameRenderThreadGizmos()) {
 	    for (Map.Entry<BlockPos, AABB> en : outlines.entrySet()) {
 		AABB box = en.getValue().deflate(0.001);
 		Vec3 minX = new Vec3(box.minX, box.minY, box.minZ);
@@ -76,7 +77,10 @@ public class HandlerDetectorLines extends AbstractLevelStageHandler {
 
     }
 
-    /** Draws one AABB edge; the axis flags pick which min/max corner each endpoint uses. */
+    /**
+     * Draws one AABB edge; the axis flags pick which min/max corner each endpoint
+     * uses.
+     */
     private static void outlineEdge(Vec3 min, Vec3 max, int ax0, int ay0, int az0, int ax1, int ay1, int az1) {
 	Gizmos.line(corner(min, max, ax0, ay0, az0), corner(min, max, ax1, ay1, az1), 0xFFFFFFFF, 1.0F);
     }

@@ -8,7 +8,6 @@ import ballistix.common.tile.TileESMTower;
 import ballistix.prefab.utils.BallistixTextUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import voltaic.prefab.screen.component.types.ScreenComponentSimpleLabel;
 import voltaic.prefab.screen.component.types.ScreenComponentVerticalSlider;
 import voltaic.prefab.utilities.math.Color;
@@ -96,7 +95,7 @@ public class WrapperESMTowerDetections {
 	    if (topRowIndex >= lastRowCount) {
 		topRowIndex = lastRowIndex - (BUTTON_COUNT - 1);
 	    }
-	    topRowIndex = Mth.clamp(topRowIndex += dir, 0, lastRowIndex - (BUTTON_COUNT - 1));
+	    topRowIndex = Math.clamp(topRowIndex += dir, 0, lastRowIndex - (BUTTON_COUNT - 1));
 	} else {
 	    topRowIndex = 0;
 	}

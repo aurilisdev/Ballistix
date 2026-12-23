@@ -15,13 +15,12 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderHudEvent;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
 
 /**
@@ -88,7 +87,7 @@ public class BlastEffects {
     }
 
     @SubscribeEvent
-    public static void onRenderGui(RenderGuiEvent.Pre event) {
+    public static void onRenderGui(RenderHudEvent.Pre event) {
 	if (RUNNING.isEmpty())
 	    return;
 	Minecraft minecraft = Minecraft.getInstance();
@@ -99,14 +98,14 @@ public class BlastEffects {
 
 	// MC 26.2: GameRenderer#getMainCamera is now mainCamera.
 	Camera camera = minecraft.gameRenderer.mainCamera();
-	float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+	float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 	float strength = 0;
 	for (BlastSequence sequence : RUNNING) {
 	    if (sequence.isIn(minecraft.level))
 		strength = Math.max(strength, strengthOf(sequence, camera, partialTick));
 	}
 
-	int opacity = Mth.clamp(Math.round(255 * strength * screenEffectScale * flashStrength), 0, 255);
+	int opacity = Math.clamp(Math.round(255 * strength * screenEffectScale * flashStrength), 0, 255);
 	if (opacity > 0) {
 	    GuiGraphicsExtractor graphics = event.getGuiGraphics();
 	    graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), opacity << 24 | 0xFFFFFF);
@@ -125,7 +124,7 @@ public class BlastEffects {
 	double reach = core * 9 + 18;
 	double visibility = Math.max(0, 1 - distance / reach) * (0.24 + 0.76 * Math.max(0, facing));
 	float time = Math.max(0, sequence.age() - 1 + partialTick);
-	float fade = 1 - Mth.clamp((time - flash.holdTicks()) / (flash.ticks() - flash.holdTicks()), 0, 1);
+	float fade = 1 - Math.clamp((time - flash.holdTicks()) / (flash.ticks() - flash.holdTicks()), 0, 1);
 	float peak = Math.min(1, 0.35f + core / 32);
 	return (float) (visibility * fade * fade * peak);
     }

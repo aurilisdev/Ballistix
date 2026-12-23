@@ -5,9 +5,8 @@ import org.jspecify.annotations.Nullable;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 
-import ballistix.common.entity.EntityRailgunRound;
-import net.minecraft.client.Minecraft;
 import ballistix.client.render.RecordedBuffers;
+import ballistix.common.entity.EntityRailgunRound;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -48,15 +47,16 @@ public class RenderRailgunRound extends EntityRenderer<EntityRailgunRound, Rende
     }
 
     @Override
-    public void extractRenderState(EntityRailgunRound entity, RenderRailgunRoundState state, float partialTick) {
+    public void extractRenderState(@SuppressWarnings("null") EntityRailgunRound entity,
+	    @SuppressWarnings("null") RenderRailgunRoundState state, float partialTick) {
 	super.extractRenderState(entity, state, partialTick);
 	state.entity = entity;
 	state.partialTick = partialTick;
     }
 
     @Override
-    public void submit(RenderRailgunRoundState state, PoseStack matrixStackIn, SubmitNodeCollector collector,
-	    CameraRenderState camera) {
+    public void submit(@SuppressWarnings("null") RenderRailgunRoundState state, PoseStack matrixStackIn,
+	    SubmitNodeCollector collector, CameraRenderState camera) {
 	EntityRailgunRound entity = state.entity;
 	if (entity == null)
 	    return;
@@ -69,22 +69,24 @@ public class RenderRailgunRound extends EntityRenderer<EntityRailgunRound, Rende
 
 	matrixStackIn.pushPose();
 
-	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionDeg(entity.getYRot() + 90.0F, MathUtils.YP)));
-	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionDeg(90 - entity.getXRot(), MathUtils.ZP)));
+	matrixStackIn
+		.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionDeg(entity.getYRot() + 90.0F, MathUtils.YP)));
+	matrixStackIn
+		.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionDeg(90 - entity.getXRot(), MathUtils.ZP)));
 
 	RenderType railgunType = RenderTypes.entitySolid(TextureAtlas.LOCATION_BLOCKS);
 	RecordedBuffers buffers = new RecordedBuffers();
-	RenderingUtils.renderFilledBoxNoOverlay(matrixStackIn, buffers.getBuffer(railgunType), BOX,
-		COLOR.rFloat(), COLOR.gFloat(), COLOR.bFloat(), COLOR.aFloat(), sprite.getU0(), sprite.getV0(),
-		sprite.getU1(), sprite.getV1(), state.lightCoords, RenderingUtils.ALL_FACES);
+	RenderingUtils.renderFilledBoxNoOverlay(matrixStackIn, buffers.getBuffer(railgunType), BOX, COLOR.rFloat(),
+		COLOR.gFloat(), COLOR.bFloat(), COLOR.aFloat(), sprite.getU0(), sprite.getV0(), sprite.getU1(),
+		sprite.getV1(), state.lightCoords, RenderingUtils.ALL_FACES);
 	buffers.submit(collector, matrixStackIn);
 
 	matrixStackIn.popPose();
     }
 
     @Override
-    public boolean shouldRender(EntityRailgunRound livingEntity, Frustum camera, double camX, double camY,
-	    double camZ, float partialTicks) {
+    public boolean shouldRender(@SuppressWarnings("null") EntityRailgunRound livingEntity, Frustum camera, double camX,
+	    double camY, double camZ, float partialTicks) {
 	return true;
     }
 

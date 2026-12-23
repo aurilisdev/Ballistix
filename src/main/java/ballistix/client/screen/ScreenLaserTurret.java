@@ -178,8 +178,10 @@ public class ScreenLaserTurret extends ScreenPlayerWhitelistTurret<ContainerLase
 
 		graphics.fill(x, y, x + 156, y + 12, Color.TEXT_GRAY.color());
 
-		// 1.21.8 removed both GuiGraphicsExtractor.bufferSource() and drawSpecial, so the hand
-		// rolled quad is gone. GuiGraphicsExtractor.fillGradient is the remaining gradient
+		// 1.21.8 removed both GuiGraphicsExtractor.bufferSource() and drawSpecial, so
+		// the hand
+		// rolled quad is gone. GuiGraphicsExtractor.fillGradient is the remaining
+		// gradient
 		// primitive, but ColoredRectangleRenderState.buildVertices runs it top to
 		// bottom
 		// while this bar reads left to right. Rotating the pose by -90 degrees makes

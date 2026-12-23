@@ -2,7 +2,6 @@ package ballistix.datagen.server.tags.types;
 
 import java.util.concurrent.CompletableFuture;
 
-import ballistix.Ballistix;
 import ballistix.registers.BallistixDamageTypes;
 import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.data.PackOutput;
@@ -14,7 +13,7 @@ public class BallistixDamageTagsProvider extends DamageTypeTagsProvider {
     // 1.21.4: trailing ExistingFileHelper constructor argument is gone along with
     // the helper.
     public BallistixDamageTagsProvider(PackOutput output, CompletableFuture<Provider> lookupProvider) {
-	super(output, lookupProvider, Ballistix.ID);
+	super(output, lookupProvider);
     }
 
     @Override

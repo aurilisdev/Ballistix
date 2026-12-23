@@ -6,7 +6,6 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
-import java.util.Optional;
 import java.util.function.Consumer;
 
 import org.joml.Matrix4f;
@@ -15,34 +14,36 @@ import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryStack;
 import org.slf4j.Logger;
 
-import com.mojang.renderpearl.api.GpuFormat;
-import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.buffers.GpuBuffer;
-import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.buffers.Std140Builder;
-import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
-import com.mojang.renderpearl.api.pipeline.ColorTargetState;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.renderpearl.api.pipeline.UniformType;
-import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.renderpearl.api.textures.FilterMode;
-import com.mojang.renderpearl.api.textures.GpuTexture;
-import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.logging.LogUtils;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
+import com.mojang.renderpearl.api.pipeline.UniformType;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 
 import ballistix.Ballistix;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.RenderPassLayouts;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.util.Mth;
@@ -52,8 +53,8 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
-import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.resources.VanillaClientListeners;
 
@@ -77,9 +78,10 @@ public final class GravitationalLens {
     private static final int FLOATS_PER_LENS = 5;
 
     /*
-     * MC 26.3: both lens programs register as OPTIONAL pipelines (see registerPipelines below);
-     * ShaderManager aborts a resource reload when a required pipeline fails, and a lens program
-     * that does not compile keeps the legacy black hole fallback.
+     * MC 26.4: the optional-pipeline registration is gone; both lens programs
+     * precompile against the colour-only layout their fullscreen pass writes to
+     * (see registerPipelines and drawQuad). A program that still fails to compile
+     * resolves to null per frame, so the legacy black hole fallback stays in place.
      */
     /*
      * 1.21.8: UniformType lost VEC4, FLOAT and INT; it is now only UNIFORM_BUFFER
@@ -92,19 +94,22 @@ public final class GravitationalLens {
 	    .withUniform("Scene", UniformType.COMBINED_IMAGE_SAMPLER)
 	    .withUniform("SceneDepth", UniformType.COMBINED_IMAGE_SAMPLER)
 	    .withUniform("Lens", UniformType.UNIFORM_BUFFER).withUniform("Params", UniformType.UNIFORM_BUFFER)
-	    .withUniform("GameTime", UniformType.UNIFORM_BUFFER)
-	    .build();
+	    .withUniform("GameTime", UniformType.UNIFORM_BUFFER).build();
     private static final BindGroupLayout GROUP_BINDINGS = BindGroupLayout.builder()
 	    .withUniform("Scene", UniformType.COMBINED_IMAGE_SAMPLER)
 	    .withUniform("SceneDepth", UniformType.COMBINED_IMAGE_SAMPLER)
 	    .withUniform("LensData", UniformType.COMBINED_IMAGE_SAMPLER)
 	    .withUniform("LensCount", UniformType.UNIFORM_BUFFER).withUniform("Aspect", UniformType.UNIFORM_BUFFER)
-	    .withUniform("GameTime", UniformType.UNIFORM_BUFFER)
-	    .build();
+	    .withUniform("GameTime", UniformType.UNIFORM_BUFFER).build();
 
     private static final RenderPipeline LENS_PIPELINE = lensPipeline("gravitational_lens", LENS_BINDINGS).build();
     private static final RenderPipeline GROUP_PIPELINE = lensPipeline("gravitational_lens_group", GROUP_BINDINGS)
 	    .build();
+    /**
+     * The lens passes write colour only; registration precompiles subpass 0 of that
+     * layout.
+     */
+    private static final RenderPassLayout.Subpass LENS_SUBPASS = RenderPassLayouts.COLOR_ONLY.subpass(0);
 
     /**
      * One std140 vec4 per uniform block; the stride may be widened by the device
@@ -147,14 +152,15 @@ public final class GravitationalLens {
     private static RenderPipeline.Builder lensPipeline(String name, BindGroupLayout bindings) {
 	// This pass writes only color. SceneDepth samples the copied world depth;
 	// a DepthStencilState would require a separate depth attachment on the pass.
-	// MC 26.2: withVertexFormat(Mode) is gone - the vertex format is now a per-binding call
-	// and the primitive type its own; ColorTargetState.DEFAULT keeps the previous no-blend,
+	// MC 26.2: withVertexFormat(Mode) is gone - the vertex format is now a
+	// per-binding call
+	// and the primitive type its own; ColorTargetState.DEFAULT keeps the previous
+	// no-blend,
 	// write-everything behaviour.
 	return RenderPipeline.builder().withLocation(Ballistix.rl("pipeline/" + name))
 		.withVertexShader(Ballistix.rl("core/gravitational_lens"))
-		.withFragmentShader(Ballistix.rl("core/" + name))
-		.withBindGroupLayout(bindings).withColorTargetState(ColorTargetState.DEFAULT)
-		.withVertexBinding(0, DefaultVertexFormat.POSITION)
+		.withFragmentShader(Ballistix.rl("core/" + name)).withBindGroupLayout(bindings)
+		.withColorTargetState(ColorTargetState.DEFAULT).withVertexBinding(0, DefaultVertexFormat.POSITION)
 		.withPrimitiveTopology(PrimitiveTopology.QUADS).withCull(false);
     }
 
@@ -167,8 +173,8 @@ public final class GravitationalLens {
 	    LENSES.clear();
 	    releaseResources();
 	    try {
-		available = RenderSystem.getCompiledPipelineNullable(LENS_PIPELINE) != null
-			&& RenderSystem.getCompiledPipelineNullable(GROUP_PIPELINE) != null;
+		available = RenderSystem.getCompiledPipelineNullable(LENS_PIPELINE, LENS_SUBPASS) != null
+			&& RenderSystem.getCompiledPipelineNullable(GROUP_PIPELINE, LENS_SUBPASS) != null;
 		if (!available)
 		    LOGGER.warn(
 			    "Ballistix lens shaders failed to compile; using the legacy black hole until resource reload");
@@ -180,12 +186,14 @@ public final class GravitationalLens {
 	event.addDependency(VanillaClientListeners.SHADERS, id);
     }
 
-    // MC 26.3: setPipeline consumes a CompiledRenderPipeline, so both lens programs go
-    // through the optional registration and are resolved per frame in drawQuad.
+    // MC 26.4: pipelines resolve through the (pipeline, subpass) cache, so
+    // registration names the
+    // layout their pass writes to; setPipeline consumes the compiled result per
+    // frame in drawQuad.
     @SubscribeEvent
     public static void registerPipelines(RegisterRenderPipelinesEvent event) {
-	event.registerOptionalPipeline(LENS_PIPELINE);
-	event.registerOptionalPipeline(GROUP_PIPELINE);
+	event.registerStaticPipeline(LENS_PIPELINE, RenderPassLayouts.COLOR_ONLY);
+	event.registerStaticPipeline(GROUP_PIPELINE, RenderPassLayouts.COLOR_ONLY);
     }
 
     public static boolean isAvailable() {
@@ -201,7 +209,7 @@ public final class GravitationalLens {
 	if (level == null)
 	    return;
 	double now = level.getGameTime() + (double) partialTick;
-	float fadeIn = Mth.clamp((ageTicks + partialTick) / FADE_IN_TICKS, 0, 1);
+	float fadeIn = Math.clamp((ageTicks + partialTick) / FADE_IN_TICKS, 0, 1);
 	Lens lens = LENSES.get(id);
 	if (lens == null)
 	    LENSES.put(id, new Lens(centre, radius, fadeIn, now));
@@ -253,8 +261,10 @@ public final class GravitationalLens {
 	}
     }
 
-    // Composite after the sorted blast batch. Texture copies cannot run inside a world
-    // render pass, and the classic translucent callbacks are skipped with OIT enabled.
+    // Composite after the sorted blast batch. Texture copies cannot run inside a
+    // world
+    // render pass, and the classic translucent callbacks are skipped with OIT
+    // enabled.
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void onRenderAfterLevel(RenderLevelStageEvent.AfterLevel event) {
 	syncLevel();
@@ -265,7 +275,8 @@ public final class GravitationalLens {
 	RenderTarget main = minecraft.gameRenderer.mainRenderTarget();
 	try {
 	    if (main.getDepthTexture() != null)
-		drawLenses(minecraft, currentLevel, ensureFrameCopy(main), event.getLevelRenderState().cameraRenderState);
+		drawLenses(minecraft, currentLevel, ensureFrameCopy(main),
+			event.getLevelRenderState().cameraRenderState);
 	} catch (RuntimeException exception) {
 	    available = false;
 	    LENSES.clear();
@@ -277,24 +288,29 @@ public final class GravitationalLens {
 
     private static RenderTarget ensureFrameCopy(RenderTarget main) {
 	RenderTarget lframeCopy = frameCopy;
-		if (lframeCopy == null) {
-	    // MC 26.3: TextureTarget takes explicit colour and depth formats; the frame copy mirrors
-	    // the main target's RGBA8 colour and its current depth format so copyDepthFrom stays
+	if (lframeCopy == null) {
+	    // MC 26.3: TextureTarget takes explicit colour and depth formats; the frame
+	    // copy mirrors
+	    // the main target's RGBA8 colour and its current depth format so copyDepthFrom
+	    // stays
 	    // bit-compatible.
-	GpuTexture mainDepth = main.getDepthTexture();
-	lframeCopy = frameCopy = new TextureTarget("Ballistix lens scene", main.width, main.height,
-		GpuFormat.RGBA8_UNORM, mainDepth != null ? mainDepth.getFormat() : GpuFormat.D32_FLOAT);
+	    GpuTexture mainDepth = main.getDepthTexture();
+	    lframeCopy = frameCopy = new TextureTarget("Ballistix lens scene", main.width, main.height,
+		    GpuFormat.RGBA8_UNORM, mainDepth != null ? mainDepth.getFormat() : GpuFormat.D32_FLOAT);
 	} else if (lframeCopy.width != main.width || lframeCopy.height != main.height) {
 	    lframeCopy.resize(main.width, main.height);
 	}
 	// Only colour is interpolated; RenderTarget keeps depth sampling nearest.
-	// 1.21.11: filtering moved to bind-time samplers (see drawQuad); nothing to set.
+	// 1.21.11: filtering moved to bind-time samplers (see drawQuad); nothing to
+	// set.
 	return lframeCopy;
     }
 
-    private static void drawLenses(Minecraft minecraft, ClientLevel currentLevel, RenderTarget scene, CameraRenderState camera) {
+    private static void drawLenses(Minecraft minecraft, ClientLevel currentLevel, RenderTarget scene,
+	    CameraRenderState camera) {
 	float distortion = minecraft.options.screenEffectScale().get().floatValue();
-	double now = currentLevel.getGameTime() + (double) minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+	double now = currentLevel.getGameTime()
+		+ (double) minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 	Vec3 cameraPos = camera.pos;
 	Matrix4f view = camera.viewRotationMatrix;
 	Matrix4f projection = camera.projectionMatrix;
@@ -310,7 +326,7 @@ public final class GravitationalLens {
 		it.remove();
 		continue;
 	    }
-	    float strength = lens.fadeIn * (1 - Mth.clamp(unseen / FADE_OUT_TICKS, 0, 1)) * distortion;
+	    float strength = lens.fadeIn * (1 - Math.clamp(unseen / FADE_OUT_TICKS, 0, 1)) * distortion;
 	    if (strength <= 0.001f)
 		continue;
 	    Vector4f local = view.transform(new Vector4f((float) (lens.centre.x - cameraPos.x),
@@ -326,7 +342,8 @@ public final class GravitationalLens {
 		continue;
 	    Vector4f front = projection
 		    .transform(new Vector4f(local.x, local.y, Math.min(local.z + lens.radius * SHADOW, -0.05f), 1));
-	    // Match the depth texture's [0,1] range on both clip-control and legacy GL devices.
+	    // Match the depth texture's [0,1] range on both clip-control and legacy GL
+	    // devices.
 	    float ndcDepth = front.z / front.w;
 	    float depth = zeroToOne ? ndcDepth : ndcDepth * 0.5f + 0.5f;
 	    double distanceSq = cameraPos.distanceToSqr(lens.centre);
@@ -384,7 +401,10 @@ public final class GravitationalLens {
 	    bottom = Math.min(bottom, lens.v - lens.reachV);
 	    top = Math.max(top, lens.v + lens.reachV);
 	}
-	RenderSystem.getDevice().createCommandEncoder().writeToTexture(texture, pixels);
+	// MC 26.4: the two-argument writeToTexture needs explicit region coordinates;
+	// the plane
+	// image always covers the whole texture.
+	pixels.writeToGpuTexture(RenderSystem.getDevice().createCommandEncoder(), texture);
 	// Uploaded before the pass opens; see uploadVec4.
 	uploadVec4(SLOT_LENS_COUNT, lenses.size(), 0f, 0f, 0f);
 	uploadVec4(SLOT_ASPECT, aspect, 0f, 0f, 0f);
@@ -450,17 +470,20 @@ public final class GravitationalLens {
 	    // garbage.
 	    return;
 	}
-	// MC 26.3: render passes consume compiled pipelines; skip the lens when its program
-	// failed to compile.
-	CompiledRenderPipeline compiled = RenderSystem.getCompiledPipelineNullable(pipeline);
+	// MC 26.3: render passes consume compiled pipelines; skip the lens when its
+	// program
+	// failed to compile. MC 26.4: resolution is keyed by (pipeline, subpass).
+	CompiledRenderPipeline compiled = RenderSystem.getCompiledPipelineNullable(pipeline, LENS_SUBPASS);
 	if (compiled == null)
 	    return;
 	float x0 = Math.max(-1, left * 2 - 1), x1 = Math.min(1, right * 2 - 1);
 	float y0 = Math.max(-1, bottom * 2 - 1), y1 = Math.min(1, top * 2 - 1);
-	// MC 26.2: Tesselator is gone; a BufferBuilder now owns the vertex staging buffer, and
-	// the removed immediate upload moved to GpuDevice#createBuffer (the vanilla SkyRenderer pattern).
+	// MC 26.2: Tesselator is gone; a BufferBuilder now owns the vertex staging
+	// buffer, and
+	// the removed immediate upload moved to GpuDevice#createBuffer (the vanilla
+	// SkyRenderer pattern).
 	try (ByteBufferBuilder byteBufferBuilder = ByteBufferBuilder
-			.exactlySized(4 * DefaultVertexFormat.POSITION.getVertexSize())) {
+		.exactlySized(4 * DefaultVertexFormat.POSITION.getVertexSize())) {
 	    BufferBuilder quad = new BufferBuilder(byteBufferBuilder, PrimitiveTopology.QUADS,
 		    DefaultVertexFormat.POSITION);
 	    quad.addVertex(x0, y0, 0);
@@ -473,17 +496,22 @@ public final class GravitationalLens {
 		RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
 		GpuBuffer indexBuffer = indices.getBuffer(mesh.drawState().indexCount());
 		try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder()
-				.createRenderPass(() -> "Ballistix gravitational lens", screen, Optional.empty())) {
+			// MC 26.4: passes are opened against a render pass layout plus the colour
+			// attachment; the old bare-view overload is gone.
+			.createRenderPass(() -> "Ballistix gravitational lens", RenderPassLayouts.COLOR_ONLY, screen)) {
 		    pass.setPipeline(compiled);
 		    // 1.21.11: render passes bind explicit samplers - the copied scene colour is
 		    // interpolated (linear) while depth stays nearest, both clamped to edge.
 		    pass.setUniform("Scene", colour, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
-		    pass.setUniform("SceneDepth", depth, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+		    pass.setUniform("SceneDepth", depth,
+			    RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
 		    if (dataSampler != null) {
-			pass.setUniform("LensData", dataSampler, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+			pass.setUniform("LensData", dataSampler,
+				RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
 		    }
 		    uniforms.accept(pass);
-		    // MC 26.2: setVertexBuffer takes a GpuBufferSlice; the sequential index buffer is
+		    // MC 26.2: setVertexBuffer takes a GpuBufferSlice; the sequential index buffer
+		    // is
 		    // device-managed and drawIndexed reordered to (count, instances, firstIndex,
 		    // vertexOffset, firstInstance).
 		    pass.setVertexBuffer(0, vertices.slice());

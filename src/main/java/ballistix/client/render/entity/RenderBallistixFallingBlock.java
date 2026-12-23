@@ -44,7 +44,7 @@ public class RenderBallistixFallingBlock extends
     }
 
     @Override
-    public void extractRenderState(EntityBallistixFallingBlock entity, RenderBallistixFallingBlockState state,
+    public void extractRenderState(@SuppressWarnings("null")     EntityBallistixFallingBlock entity, @SuppressWarnings("null")     RenderBallistixFallingBlockState state,
 	    float partialTick) {
 	super.extractRenderState(entity, state, partialTick);
 	state.entity = entity;
@@ -62,7 +62,7 @@ public class RenderBallistixFallingBlock extends
     }
 
     @Override
-    public void submit(RenderBallistixFallingBlockState state, PoseStack poseStack, SubmitNodeCollector collector,
+    public void submit(@SuppressWarnings("null")     RenderBallistixFallingBlockState state, PoseStack poseStack, SubmitNodeCollector collector,
 	    CameraRenderState camera) {
 	EntityBallistixFallingBlock entity = state.entity;
 	if (entity == null)
@@ -75,13 +75,15 @@ public class RenderBallistixFallingBlock extends
 		poseStack.pushPose();
 		poseStack.translate(-0.5, 0.0, -0.5);
 		/*
-		 * MC 26.1: BlockRenderDispatcher and the submit-time tesselation are gone;
-		 * the moving block is submitted through the node collector exactly like
-		 * vanilla's FallingBlockRenderer does with its MovingBlockRenderState.
+		 * MC 26.1: BlockRenderDispatcher and the submit-time tesselation are gone; the
+		 * moving block is submitted through the node collector exactly like vanilla's
+		 * FallingBlockRenderer does with its MovingBlockRenderState.
 		 */
-		// MC 26.2: submitMovingBlock gained a trailing outline-colour argument; vanilla's
-		// FallingBlockRenderer passes its state's outline colour, an unlit block keeps 0.
-			collector.submitMovingBlock(poseStack, state.movingBlock, 0);
+		// MC 26.2: submitMovingBlock gained a trailing outline-colour argument;
+		// vanilla's
+		// FallingBlockRenderer passes its state's outline colour, an unlit block keeps
+		// 0.
+		collector.submitMovingBlock(poseStack, state.movingBlock, 0);
 		poseStack.popPose();
 		super.submit(state, poseStack, collector, camera);
 	    }
@@ -93,7 +95,7 @@ public class RenderBallistixFallingBlock extends
     // from its own block model, so no atlas location was ever bound here.
 
     @Override
-    public boolean shouldRender(EntityBallistixFallingBlock livingEntity, Frustum camera, double camX, double camY,
+    public boolean shouldRender(@SuppressWarnings("null")     EntityBallistixFallingBlock livingEntity, Frustum camera, double camX, double camY,
 	    double camZ, float partialTicks) {
 	return camera.isVisible(livingEntity.getBoundingBox());
     }

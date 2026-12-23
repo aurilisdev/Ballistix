@@ -55,6 +55,7 @@ public class BlastIncendiary extends Blast implements IHasCustomRender {
 	}
 	return true;
     }
+
     @Override
     public void produceParticles() {
     }

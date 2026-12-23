@@ -60,7 +60,7 @@ public class ItemScanner extends ItemElectric {
 
 	    extractPower(stack, USAGE, false);
 
-	    // MC 26.3: show the result as an overlay instead of filling chat.
+	    // MC 26.4: show the result as an overlay instead of filling chat.
 	    player.sendOverlayMessage(BallistixTextUtils
 		    .chatMessage("scanner.cleared", target.getName().copy().withStyle(ChatFormatting.YELLOW))
 		    .withStyle(ChatFormatting.WHITE));

@@ -8,7 +8,6 @@ import ballistix.api.radar.IDetected;
 import ballistix.client.screen.ScreenSearchRadar;
 import ballistix.common.tile.radar.TileSearchRadar;
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.Mth;
 import voltaic.prefab.screen.component.types.ScreenComponentVerticalSlider;
 
 public class WrapperSearchRadarDetections {
@@ -92,7 +91,7 @@ public class WrapperSearchRadarDetections {
 	    if (topRowIndex >= lastRowCount) {
 		topRowIndex = lastRowIndex - (BUTTON_COUNT - 1);
 	    }
-	    topRowIndex = Mth.clamp(topRowIndex += dir, 0, lastRowIndex - (BUTTON_COUNT - 1));
+	    topRowIndex = Math.clamp(topRowIndex += dir, 0, lastRowIndex - (BUTTON_COUNT - 1));
 	} else {
 	    topRowIndex = 0;
 	}

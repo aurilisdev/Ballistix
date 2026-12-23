@@ -51,6 +51,7 @@ public abstract class BlastLasting extends Blast {
 	if (lCraterFloors != null && (carvingDone || callCount % CRATER_REPORT_INTERVAL == 0))
 	    lCraterFloors.flush();
     }
+
     @Override
     protected void startClientEffects() {
 	if (startedClientEffects || ticksSinceBlastStart < 1 || ticksSinceBlastStart > LAST_CLIENT_EFFECT_TICK)

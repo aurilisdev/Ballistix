@@ -342,7 +342,8 @@ public class TileLauncherPlatformT1 extends GenericTile implements ILauncherPlat
     }
 
     @Override
-    public @Nullable ResourceHandler<ItemResource> getSubnodeItemHandlerCapability(TileMultiSubnode subnode, @Nullable Direction side) {
+    public @Nullable ResourceHandler<ItemResource> getSubnodeItemHandlerCapability(TileMultiSubnode subnode,
+	    @Nullable Direction side) {
 	return getItemHandlerCapability(side);
     }
 

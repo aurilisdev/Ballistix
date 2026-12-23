@@ -4,12 +4,12 @@ import com.mojang.blaze3d.vertex.PoseStack;
 
 import ballistix.client.BallistixClientRegister;
 import ballistix.common.tile.TileESMTower;
-import voltaic.client.render.GeometryBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import voltaic.client.render.AbstractTileRenderer;
+import voltaic.client.render.GeometryBufferSource;
 import voltaic.prefab.utilities.RenderingUtils;
 
 public class RenderESMTower extends AbstractTileRenderer<TileESMTower> {
@@ -34,7 +34,7 @@ public class RenderESMTower extends AbstractTileRenderer<TileESMTower> {
     }
 
     @Override
-    public AABB getRenderBoundingBox(TileESMTower blockEntity) {
+    public AABB getRenderBoundingBox(@SuppressWarnings("null")     TileESMTower blockEntity) {
 	return super.getRenderBoundingBox(blockEntity).inflate(0, 2, 0);
     }
 }

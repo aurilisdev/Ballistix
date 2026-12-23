@@ -252,8 +252,8 @@ public class ScreenAirRaidSiren extends GenericScreen<ContainerAirRaidSiren> {
 	    scroll *= 10;
 	}
 	final double finalScroll = scroll;
-	if (isPointInRegion(volumeSlider.xLocation, volumeSlider.yLocation,
-		mouseX - getGuiWidth(), mouseY - getGuiHeight(), volumeSlider.width, volumeSlider.height)) {
+	if (isPointInRegion(volumeSlider.xLocation, volumeSlider.yLocation, mouseX - getGuiWidth(),
+		mouseY - getGuiHeight(), volumeSlider.width, volumeSlider.height)) {
 	    getMenu().getSafeHost().ifPresent(siren -> {
 		int moveRoom = volumeSlider.width - 15 - 2;
 		siren.volume.setValue(round(Math.clamp(siren.volume.getValue() + finalScroll,
@@ -291,8 +291,8 @@ public class ScreenAirRaidSiren extends GenericScreen<ContainerAirRaidSiren> {
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 	final double mouseX = event.x();
 	final double mouseY = event.y();
-	if (isPointInRegion(volumeSlider.xLocation, volumeSlider.yLocation,
-		mouseX - getGuiWidth(), mouseY - getGuiHeight(), volumeSlider.width, volumeSlider.height)) {
+	if (isPointInRegion(volumeSlider.xLocation, volumeSlider.yLocation, mouseX - getGuiWidth(),
+		mouseY - getGuiHeight(), volumeSlider.width, volumeSlider.height)) {
 	    volumeSlider.mouseClicked(event, doubleClick);
 	}
 	if (isPointInRegion(pitchSlider.xLocation, pitchSlider.yLocation, mouseX - getGuiWidth(),
@@ -310,8 +310,8 @@ public class ScreenAirRaidSiren extends GenericScreen<ContainerAirRaidSiren> {
     public boolean mouseReleased(MouseButtonEvent event) {
 	final double mouseX = event.x();
 	final double mouseY = event.y();
-	if (isPointInRegion(volumeSlider.xLocation, volumeSlider.yLocation,
-		mouseX - getGuiWidth(), mouseY - getGuiHeight(), volumeSlider.width, volumeSlider.height)) {
+	if (isPointInRegion(volumeSlider.xLocation, volumeSlider.yLocation, mouseX - getGuiWidth(),
+		mouseY - getGuiHeight(), volumeSlider.width, volumeSlider.height)) {
 	    volumeSlider.mouseReleased(event);
 	}
 	if (isPointInRegion(pitchSlider.xLocation, pitchSlider.yLocation, mouseX - getGuiWidth(),

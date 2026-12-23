@@ -46,16 +46,23 @@ public class BallistixClientEvents {
      * invoked from that subclass only. Same pattern as Electrodynamics and
      * Nuclear-Science client events. See PORTING_NOTES_1.21.8.md.
      */
-    // MC 26.1: the AFTER_TRIPWIRE_BLOCKS stage was dropped; AfterTranslucentParticles is
-    // the next stage after translucent blocks (same substitution as Electrodynamics).
+    // MC 26.1: the AFTER_TRIPWIRE_BLOCKS stage was dropped;
+    // AfterTranslucentParticles is
+    // the next stage after translucent blocks (same substitution as
+    // Electrodynamics).
     @SubscribeEvent
     public static void handleRenderAfterTripwireBlocks(RenderLevelStageEvent.AfterTranslucentParticles event) {
 	// MC 1.21.11 removed getCamera/getFrustum/getRenderTick/getPartialTick from
-	// RenderLevelStageEvent. The camera comes from the game renderer; the culling frustum
-	// is rebuilt with vanilla's view-rotation matrix and the render state's actual frame
-	// projection matrix (GameRenderer#getProjectionMatrix is gone in MC 26.1), so no
-	// options-FOV widening is required. The render tick passes world game time and the
-	// delta tracker the frame tracker; no current handler reads either. Same pattern as
+	// RenderLevelStageEvent. The camera comes from the game renderer; the culling
+	// frustum
+	// is rebuilt with vanilla's view-rotation matrix and the render state's actual
+	// frame
+	// projection matrix (GameRenderer#getProjectionMatrix is gone in MC 26.1), so
+	// no
+	// options-FOV widening is required. The render tick passes world game time and
+	// the
+	// delta tracker the frame tracker; no current handler reads either. Same
+	// pattern as
 	// ElectrodynamicsClientEvents.
 	PoseStack poseStack = event.getPoseStack();
 	Minecraft minecraft = Minecraft.getInstance();
@@ -71,8 +78,7 @@ public class BallistixClientEvents {
 		// MC 26.1: getModelViewMatrix() returns the immutable Matrix4fc; the handler
 		// contract takes a mutable Matrix4f, so copy the snapshot.
 		handler.render(camera, frustum, event.getLevelRenderer(), poseStack,
-			new Matrix4f(event.getModelViewMatrix()), minecraft, renderTick,
-			minecraft.getDeltaTracker());
+			new Matrix4f(event.getModelViewMatrix()), minecraft, renderTick, minecraft.getDeltaTracker());
 	    }
 	});
     }
@@ -106,7 +112,7 @@ public class BallistixClientEvents {
 	    return;
 	}
 
-	// MC 26.3: show the held-item coordinates as an overlay.
+	// MC 26.4: show the held-item coordinates as an overlay.
 	player.sendOverlayMessage(BallistixTextUtils.chatMessage("radargun.text", trace.toBlockPos().toShortString()));
     }
 

@@ -51,7 +51,7 @@ public class BlastScene {
 	random = RandomSource.create(seed);
 	hazeRandom = RandomSource.create(~seed);
 	wind = direction(random.nextDouble() * Mth.TWO_PI, 0);
-	scale = Mth.clamp((float) Math.sqrt(radius / style.extent.referenceRadius()), MIN_SCALE, MAX_SCALE);
+	scale = Math.clamp((float) Math.sqrt(radius / style.extent.referenceRadius()), MIN_SCALE, MAX_SCALE);
 	core = style.extent.core() * scale;
 	timeline = Timeline.of(style, scale);
 	detail = particleDetail(particles) * style.particleDensity
@@ -102,7 +102,7 @@ public class BlastScene {
 	private static final float MAX_DURATION_SCALE = 1.6f;
 
 	private static Timeline of(BlastStyle style, float scale) {
-	    float durationScale = Mth.clamp(scale, MIN_DURATION_SCALE, MAX_DURATION_SCALE);
+	    float durationScale = Math.clamp(scale, MIN_DURATION_SCALE, MAX_DURATION_SCALE);
 	    BlastStyle.Timing timing = style.timing;
 	    return new Timeline(timing.fireballTicks(), (int) (24 + style.extent.core() * 0.95f),
 		    Math.round(timing.aftermathTicks() * durationScale),

@@ -190,8 +190,8 @@ public class ScreenFireControlRadar extends GenericScreen<ContainerFireControlRa
     @Override
     public boolean keyPressed(KeyEvent event) {
 	InputConstants.Key mouseKey = InputConstants.getKey(event);
-	if (minecraft.options.keyInventory.isActiveAndMatches(mouseKey)
-		&& frequencyWrapper.addEditBox.isVisible() && frequencyWrapper.addEditBox.isFocused()) {
+	if (minecraft.options.keyInventory.isActiveAndMatches(mouseKey) && frequencyWrapper.addEditBox.isVisible()
+		&& frequencyWrapper.addEditBox.isFocused()) {
 	    return false;
 	}
 	return super.keyPressed(event);

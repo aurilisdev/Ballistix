@@ -53,7 +53,8 @@ public class BlastDebilitation extends Blast {
 
 			boolean add = canSpawnParticle(new BlockPos((int) xPos, (int) yPos, (int) zPos));
 
-			if (add && x * x + y * y + z * z < radius * radius && world.getRandom().nextDouble() < 1 / 10.0) {
+			if (add && x * x + y * y + z * z < radius * radius
+				&& world.getRandom().nextDouble() < 1 / 10.0) {
 			    Minecraft.getInstance().particleEngine.createParticle(new DustParticleOptions(0xFFFFFF, 20),
 				    xPos, yPos, zPos, 0.0D, 0.0D, 0.0D);
 			}

@@ -5,6 +5,7 @@ import org.jspecify.annotations.Nullable;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.QuadInstance;
+import com.mojang.serialization.MapCodec;
 
 import ballistix.Ballistix;
 import ballistix.client.effect.GravitationalLens;
@@ -15,6 +16,7 @@ import ballistix.client.item.TrackerAngleProperty;
 import ballistix.client.particle.ParticleBlastSmoke;
 import ballistix.client.particle.ParticleMissileSmoke;
 import ballistix.client.particle.ParticleShockwave;
+import ballistix.client.render.RecordedBuffers;
 import ballistix.client.render.entity.RenderBallistixFallingBlock;
 import ballistix.client.render.entity.RenderBlast;
 import ballistix.client.render.entity.RenderBullet;
@@ -58,11 +60,11 @@ import ballistix.registers.BallistixParticles;
 import ballistix.registers.BallistixTiles;
 import net.minecraft.client.GraphicsPreset;
 import net.minecraft.client.Minecraft;
-import ballistix.client.render.RecordedBuffers;
-import voltaic.client.render.GeometryBufferSource;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BeaconRenderer;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -71,29 +73,28 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BeaconBeamOwner;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModLoader;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent.RegisterStandalone;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
-import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
 import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
+import net.neoforged.neoforge.registries.DeferredRegister;
 import voltaic.client.guidebook.ScreenGuidebook;
+import voltaic.client.render.GeometryBufferSource;
 import voltaic.prefab.utilities.RenderingUtils;
 import voltaic.prefab.utilities.math.Color;
 import voltaic.prefab.utilities.math.MathUtils;
+
 @EventBusSubscriber(modid = Ballistix.ID, value = { Dist.CLIENT })
 public class BallistixClientRegister {
 
     public static final Identifier TEXTURE_SHRAPNEL = Ballistix.rl("textures/model/shrapnel.png");
-    public static final Identifier TEXTURE_MISSILECLOSERANGE = Ballistix
-	    .rl("textures/model/missilecloserange.png");
-    public static final Identifier TEXTURE_MISSILEMEDIUMRANGE = Ballistix
-	    .rl("textures/model/missilemediumrange.png");
+    public static final Identifier TEXTURE_MISSILECLOSERANGE = Ballistix.rl("textures/model/missilecloserange.png");
+    public static final Identifier TEXTURE_MISSILEMEDIUMRANGE = Ballistix.rl("textures/model/missilemediumrange.png");
     public static final Identifier TEXTURE_MISSILELONGRANGE = Ballistix.rl("textures/model/missilelongrange.png");
 
     public static final StandaloneModelKey<BlockStateModelPart> MODEL_RADARDISH = new StandaloneModelKey<>(
@@ -155,14 +156,47 @@ public class BallistixClientRegister {
 	    () -> Ballistix.rl("block/railgunturretgun").toString());
 
     /**
-     * MC 26.1 bakes every model registered through {@link RegisterStandalone} with a
-     * baker typed {@code SimpleUnbakedStandaloneModel<BlockStateModelPart>} and hands
-     * the baked part back keyed by the identity-compared {@link StandaloneModelKey}
-     * it was registered with, so callers must pass one of the constants above rather
-     * than a fresh key or a resource location.
+     * MC 26.1 bakes every model registered through {@link RegisterStandalone} with
+     * a baker typed {@code SimpleUnbakedStandaloneModel<BlockStateModelPart>} and
+     * hands the baked part back keyed by the identity-compared
+     * {@link StandaloneModelKey} it was registered with, so callers must pass one
+     * of the constants above rather than a fresh key or a resource location.
      */
     public static @Nullable BlockStateModelPart standaloneModel(StandaloneModelKey<BlockStateModelPart> model) {
 	return Minecraft.getInstance().getModelManager().getStandaloneModel(model);
+    }
+
+    // MC 26.4: RegisterMenuScreensEvent, RegisterParticleProvidersEvent and
+    // EntityRenderersEvent.RegisterRenderers were removed; these deferred registers
+    // replace
+    // them and are bound to the mod bus from the Ballistix constructor.
+    private static final DependentDeferredRegister.MenuScreen MENUS = DependentDeferredRegister
+	    .createMenuScreens(Ballistix.ID);
+    private static final DependentDeferredRegister.EntityRenderers ENTITY_RENDERERS = DependentDeferredRegister
+	    .createEntityRenderers(Ballistix.ID);
+    private static final DependentDeferredRegister.BlockEntityRenderers BLOCK_ENTITY_RENDERERS = DependentDeferredRegister
+	    .createBlockEntityRenderers(Ballistix.ID);
+    private static final DependentDeferredRegister.ParticleProviders PARTICLE_PROVIDERS = DependentDeferredRegister
+	    .createParticleProviders(Ballistix.ID);
+    // MC 26.4: RegisterRangeSelectItemModelPropertyEvent was removed; the property
+    // type is a
+    // plain client registry holding MapCodecs directly (same shape as 26.4's rule
+    // tests).
+    private static final DeferredRegister<MapCodec<? extends RangeSelectItemModelProperty>> RANGE_SELECT_PROPERTIES = DeferredRegister
+	    .create(ClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, Ballistix.ID);
+
+    public static void registerClientRegistries(IEventBus bus) {
+	MENUS.register(bus);
+	ENTITY_RENDERERS.register(bus);
+	BLOCK_ENTITY_RENDERERS.register(bus);
+	PARTICLE_PROVIDERS.register(bus);
+	RANGE_SELECT_PROPERTIES.register(bus);
+
+	registerItemModelProperties();
+	registerScreens();
+	registerEntityRenderers();
+	registerBlockEntityRenderers();
+	registerParticleProviders();
     }
 
     @SubscribeEvent
@@ -180,29 +214,27 @@ public class BallistixClientRegister {
 	ScreenGuidebook.addGuidebookModule(new ModuleBallistix());
     }
 
-    @SubscribeEvent
-    public static void registerItemModelProperties(RegisterRangeSelectItemModelPropertyEvent event) {
-	event.register(TrackerAngleProperty.ID, TrackerAngleProperty.MAP_CODEC);
+    private static void registerItemModelProperties() {
+	RANGE_SELECT_PROPERTIES.register(TrackerAngleProperty.ID.getPath(), () -> TrackerAngleProperty.MAP_CODEC);
     }
 
-    @SubscribeEvent
-    public static void registerMenus(RegisterMenuScreensEvent event) {
-	event.register(BallistixMenuTypes.CONTAINER_LAUNCHER_CONTROL_PANEL_T1.get(), ScreenLauncherControlPanelT1::new);
-	event.register(BallistixMenuTypes.CONTAINER_LAUNCHER_CONTROL_PANEL_T2.get(), ScreenLauncherControlPanelT2::new);
-	event.register(BallistixMenuTypes.CONTAINER_LAUNCHER_CONTROL_PANEL_T3.get(), ScreenLauncherControlPanelT3::new);
-	event.register(BallistixMenuTypes.CONTAINER_LAUNCHER_PLATFORM_T1.get(), ScreenLauncherPlatformT1::new);
-	event.register(BallistixMenuTypes.CONTAINER_LAUNCHER_PLATFORM_T2.get(), ScreenLauncherPlatformT2::new);
-	event.register(BallistixMenuTypes.CONTAINER_LAUNCHER_PLATFORM_T3.get(), ScreenLauncherPlatformT3::new);
-	event.register(BallistixMenuTypes.CONTAINER_VLS.get(), ScreenVLS::new);
-	event.register(BallistixMenuTypes.CONTAINER_SAMTURRET.get(), ScreenSAMTurret::new);
-	event.register(BallistixMenuTypes.CONTAINER_FIRECONTROLRADAR.get(), ScreenFireControlRadar::new);
-	event.register(BallistixMenuTypes.CONTAINER_SEARCHRADAR.get(), ScreenSearchRadar::new);
-	event.register(BallistixMenuTypes.CONTAINER_ESMTOWER.get(), ScreenESMTower::new);
-	event.register(BallistixMenuTypes.CONTAINER_CIWSTURRET.get(), ScreenCIWSTurret::new);
-	event.register(BallistixMenuTypes.CONTAINER_LASERTURRET.get(), ScreenLaserTurret::new);
-	event.register(BallistixMenuTypes.CONTAINER_RAILGUNTURRET.get(), ScreenRailgunTurret::new);
-	event.register(BallistixMenuTypes.CONTAINER_PROXIMITYDETECTOR.get(), ScreenProximityDetector::new);
-	event.register(BallistixMenuTypes.CONTAINER_AIRRAIDSIREN.get(), ScreenAirRaidSiren::new);
+    private static void registerScreens() {
+	MENUS.registerScreen(BallistixMenuTypes.CONTAINER_LAUNCHER_CONTROL_PANEL_T1, ScreenLauncherControlPanelT1::new);
+	MENUS.registerScreen(BallistixMenuTypes.CONTAINER_LAUNCHER_CONTROL_PANEL_T2, ScreenLauncherControlPanelT2::new);
+	MENUS.registerScreen(BallistixMenuTypes.CONTAINER_LAUNCHER_CONTROL_PANEL_T3, ScreenLauncherControlPanelT3::new);
+	MENUS.registerScreen(BallistixMenuTypes.CONTAINER_LAUNCHER_PLATFORM_T1, ScreenLauncherPlatformT1::new);
+	MENUS.registerScreen(BallistixMenuTypes.CONTAINER_LAUNCHER_PLATFORM_T2, ScreenLauncherPlatformT2::new);
+	MENUS.registerScreen(BallistixMenuTypes.CONTAINER_LAUNCHER_PLATFORM_T3, ScreenLauncherPlatformT3::new);
+	MENUS.registerScreen(BallistixMenuTypes.CONTAINER_VLS, ScreenVLS::new);
+	MENUS.registerScreen(BallistixMenuTypes.CONTAINER_SAMTURRET, ScreenSAMTurret::new);
+	MENUS.registerScreen(BallistixMenuTypes.CONTAINER_FIRECONTROLRADAR, ScreenFireControlRadar::new);
+	MENUS.registerScreen(BallistixMenuTypes.CONTAINER_SEARCHRADAR, ScreenSearchRadar::new);
+	MENUS.registerScreen(BallistixMenuTypes.CONTAINER_ESMTOWER, ScreenESMTower::new);
+	MENUS.registerScreen(BallistixMenuTypes.CONTAINER_CIWSTURRET, ScreenCIWSTurret::new);
+	MENUS.registerScreen(BallistixMenuTypes.CONTAINER_LASERTURRET, ScreenLaserTurret::new);
+	MENUS.registerScreen(BallistixMenuTypes.CONTAINER_RAILGUNTURRET, ScreenRailgunTurret::new);
+	MENUS.registerScreen(BallistixMenuTypes.CONTAINER_PROXIMITYDETECTOR, ScreenProximityDetector::new);
+	MENUS.registerScreen(BallistixMenuTypes.CONTAINER_AIRRAIDSIREN, ScreenAirRaidSiren::new);
     }
 
     @SubscribeEvent
@@ -253,39 +285,43 @@ public class BallistixClientRegister {
 		SimpleUnbakedStandaloneModel.simpleModelWrapper(Ballistix.rl("block/railgunturretgun")));
     }
 
-    @SubscribeEvent
-    public static void registerEntities(EntityRenderersEvent.RegisterRenderers event) {
-	event.registerEntityRenderer(BallistixEntities.ENTITY_EXPLOSIVE.get(), RenderExplosive::new);
-	event.registerEntityRenderer(BallistixEntities.ENTITY_GRENADE.get(), RenderGrenade::new);
-	event.registerEntityRenderer(BallistixEntities.ENTITY_BLAST.get(), RenderBlast::new);
-	event.registerEntityRenderer(BallistixEntities.ENTITY_SHRAPNEL.get(), RenderShrapnel::new);
-	event.registerEntityRenderer(BallistixEntities.ENTITY_MISSILE.get(), RenderMissile::new);
-	event.registerEntityRenderer(BallistixEntities.ENTITY_MINECART.get(), RenderMinecart::new);
-	event.registerEntityRenderer(BallistixEntities.ENTITY_SAM.get(), RenderSAM::new);
-	event.registerEntityRenderer(BallistixEntities.ENTITY_BULLET.get(), RenderBullet::new);
-	event.registerEntityRenderer(BallistixEntities.ENTITY_RAILGUNROUND.get(), RenderRailgunRound::new);
-	event.registerEntityRenderer(BallistixEntities.ENTITY_BALLISTIXFALLINGBLOCK.get(),
+    private static void registerEntityRenderers() {
+	ENTITY_RENDERERS.registerRenderer(BallistixEntities.ENTITY_EXPLOSIVE, RenderExplosive::new);
+	ENTITY_RENDERERS.registerRenderer(BallistixEntities.ENTITY_GRENADE, RenderGrenade::new);
+	ENTITY_RENDERERS.registerRenderer(BallistixEntities.ENTITY_BLAST, RenderBlast::new);
+	ENTITY_RENDERERS.registerRenderer(BallistixEntities.ENTITY_SHRAPNEL, RenderShrapnel::new);
+	ENTITY_RENDERERS.registerRenderer(BallistixEntities.ENTITY_MISSILE, RenderMissile::new);
+	ENTITY_RENDERERS.registerRenderer(BallistixEntities.ENTITY_MINECART, RenderMinecart::new);
+	ENTITY_RENDERERS.registerRenderer(BallistixEntities.ENTITY_SAM, RenderSAM::new);
+	ENTITY_RENDERERS.registerRenderer(BallistixEntities.ENTITY_BULLET, RenderBullet::new);
+	ENTITY_RENDERERS.registerRenderer(BallistixEntities.ENTITY_RAILGUNROUND, RenderRailgunRound::new);
+	ENTITY_RENDERERS.registerRenderer(BallistixEntities.ENTITY_BALLISTIXFALLINGBLOCK,
 		RenderBallistixFallingBlock::new);
-	event.registerBlockEntityRenderer(BallistixTiles.TILE_LAUNCHER_PLATFORM_TIER1.get(),
-		RenderLauncherPlatform::new);
-	event.registerBlockEntityRenderer(BallistixTiles.TILE_LAUNCHER_PLATFORM_TIER2.get(),
-		RenderLauncherPlatform::new);
-	event.registerBlockEntityRenderer(BallistixTiles.TILE_LAUNCHER_PLATFORM_TIER3.get(),
-		RenderLauncherPlatform::new);
-	event.registerBlockEntityRenderer(BallistixTiles.TILE_RADAR.get(), RenderRadar::new);
-	event.registerBlockEntityRenderer(BallistixTiles.TILE_FIRECONTROLRADAR.get(), RenderFireControlRadar::new);
-	event.registerBlockEntityRenderer(BallistixTiles.TILE_SAMTURRET.get(), RenderSAMTurret::new);
-	event.registerBlockEntityRenderer(BallistixTiles.TILE_ESMTOWER.get(), RenderESMTower::new);
-	event.registerBlockEntityRenderer(BallistixTiles.TILE_CIWSTURRET.get(), RenderCIWSTurret::new);
-	event.registerBlockEntityRenderer(BallistixTiles.TILE_LASERTURRET.get(), RenderLaserTurret::new);
-	event.registerBlockEntityRenderer(BallistixTiles.TILE_RAILGUNTURRET.get(), RenderRailgunTurret::new);
     }
 
-    @SubscribeEvent
-    public static void registerParticleFactories(RegisterParticleProvidersEvent event) {
-	event.registerSpriteSet(BallistixParticles.PARTICLE_BLAST_SMOKE.get(), ParticleBlastSmoke.Factory::new);
-	event.registerSpriteSet(BallistixParticles.PARTICLE_MISSILE_SMOKE.get(), ParticleMissileSmoke.Factory::new);
-	event.registerSpriteSet(BallistixParticles.PARTICLE_SHOCKWAVE.get(), ParticleShockwave.Factory::new);
+    private static void registerBlockEntityRenderers() {
+	BLOCK_ENTITY_RENDERERS.registerRenderer(BallistixTiles.TILE_LAUNCHER_PLATFORM_TIER1,
+		RenderLauncherPlatform::new);
+	BLOCK_ENTITY_RENDERERS.registerRenderer(BallistixTiles.TILE_LAUNCHER_PLATFORM_TIER2,
+		RenderLauncherPlatform::new);
+	BLOCK_ENTITY_RENDERERS.registerRenderer(BallistixTiles.TILE_LAUNCHER_PLATFORM_TIER3,
+		RenderLauncherPlatform::new);
+	BLOCK_ENTITY_RENDERERS.registerRenderer(BallistixTiles.TILE_RADAR, RenderRadar::new);
+	BLOCK_ENTITY_RENDERERS.registerRenderer(BallistixTiles.TILE_FIRECONTROLRADAR, RenderFireControlRadar::new);
+	BLOCK_ENTITY_RENDERERS.registerRenderer(BallistixTiles.TILE_SAMTURRET, RenderSAMTurret::new);
+	BLOCK_ENTITY_RENDERERS.registerRenderer(BallistixTiles.TILE_ESMTOWER, RenderESMTower::new);
+	BLOCK_ENTITY_RENDERERS.registerRenderer(BallistixTiles.TILE_CIWSTURRET, RenderCIWSTurret::new);
+	BLOCK_ENTITY_RENDERERS.registerRenderer(BallistixTiles.TILE_LASERTURRET, RenderLaserTurret::new);
+	BLOCK_ENTITY_RENDERERS.registerRenderer(BallistixTiles.TILE_RAILGUNTURRET, RenderRailgunTurret::new);
+    }
+
+    private static void registerParticleProviders() {
+	PARTICLE_PROVIDERS.registerSpriteRegistration(BallistixParticles.PARTICLE_BLAST_SMOKE,
+		ParticleBlastSmoke.Factory::new);
+	PARTICLE_PROVIDERS.registerSpriteRegistration(BallistixParticles.PARTICLE_MISSILE_SMOKE,
+		ParticleMissileSmoke.Factory::new);
+	PARTICLE_PROVIDERS.registerSpriteRegistration(BallistixParticles.PARTICLE_SHOCKWAVE,
+		ParticleShockwave.Factory::new);
     }
 
     /**
@@ -302,8 +338,8 @@ public class BallistixClientRegister {
      * big as the blast's ball currently is, so it starts small and grows with the
      * blast; the blocks are picked up at the ball's edge.
      */
-    private static void renderBlackHole(EntityBlast blast, float partialTick, PoseStack pose, GeometryBufferSource buffer,
-	    int light) {
+    private static void renderBlackHole(EntityBlast blast, float partialTick, PoseStack pose,
+	    GeometryBufferSource buffer, int light) {
 	float fraction = blast.hasMatured ? 1 : blast.radiusFraction;
 	Vec3 centre = blast.getPosition(partialTick).add(0, 0.5, 0);
 	float coreRadius;
@@ -334,8 +370,10 @@ public class BallistixClientRegister {
 	float scale = (float) (0.1 * Math.log(x * x) + x / (time * 2));
 	if ((scale <= 0) || !Float.isFinite(scale))
 	    return 0;
-	BlockStateModelPart modelDisk = Minecraft.getInstance().getModelManager().getStandaloneModel(MODEL_DARKMATTERDISK);
-	BlockStateModelPart modelSphere = Minecraft.getInstance().getModelManager().getStandaloneModel(MODEL_BLACKHOLECUBE);
+	BlockStateModelPart modelDisk = Minecraft.getInstance().getModelManager()
+		.getStandaloneModel(MODEL_DARKMATTERDISK);
+	BlockStateModelPart modelSphere = Minecraft.getInstance().getModelManager()
+		.getStandaloneModel(MODEL_BLACKHOLECUBE);
 
 	// tweaked to prevent weird behavior with Integer.MAX_VALUE
 	float animationRadians = Math.abs(blast.tickCount * 0.05F + partialTick * 0.05F);
@@ -372,12 +410,12 @@ public class BallistixClientRegister {
 
     @SubscribeEvent
     public static void registerBlastRenderers(RegisterBlastRenderersEvent event) {
-	event.register(SubtypeBlast.darkmatter, (entityIn, entityYaw, partialTicks, matrixStack, collector,
-		packedLightIn) -> {
-		RecordedBuffers buffers = new RecordedBuffers();
-		renderBlackHole(entityIn, partialTicks, matrixStack, buffers, packedLightIn);
-		buffers.submit(collector, matrixStack);
-	});
+	event.register(SubtypeBlast.darkmatter,
+		(entityIn, entityYaw, partialTicks, matrixStack, collector, packedLightIn) -> {
+		    RecordedBuffers buffers = new RecordedBuffers();
+		    renderBlackHole(entityIn, partialTicks, matrixStack, buffers, packedLightIn);
+		    buffers.submit(collector, matrixStack);
+		});
 
 	event.register(SubtypeBlast.emp, (entityIn, entityYaw, partialTicks, matrixStack, collector, packedLightIn) -> {
 
@@ -462,9 +500,9 @@ public class BallistixClientRegister {
 		    for (int k = 0; k <= height; k++) {
 			BeaconBeamOwner.Section section = new BeaconBeamOwner.Section(
 				new Color(0, g, 255, 255).color());
-			BeaconRenderer.submitBeaconBeam(matrixStack, collector, BeaconRenderer.BEAM_LOCATION,
-				1.0F, i + partialTicks, j, k == height - 1 ? 1024 : section.getHeight(),
-				section.getColor(), 0.4F, 0.45F);
+			BeaconRenderer.submitBeaconBeam(matrixStack, collector, BeaconRenderer.BEAM_LOCATION, 1.0F,
+				i + partialTicks, j, k == height - 1 ? 1024 : section.getHeight(), section.getColor(),
+				0.4F, 0.45F);
 			j += section.getHeight();
 		    }
 
@@ -492,9 +530,9 @@ public class BallistixClientRegister {
 		    for (int k = 0; k <= height; k++) {
 			BeaconBeamOwner.Section section = new BeaconBeamOwner.Section(
 				new Color(255, g, 0, 255).color());
-			BeaconRenderer.submitBeaconBeam(matrixStack, collector, BeaconRenderer.BEAM_LOCATION,
-				1.0F, i + partialTicks, j, k == height - 1 ? 1024 : section.getHeight(),
-				section.getColor(), 0.4F, 0.45F);
+			BeaconRenderer.submitBeaconBeam(matrixStack, collector, BeaconRenderer.BEAM_LOCATION, 1.0F,
+				i + partialTicks, j, k == height - 1 ? 1024 : section.getHeight(), section.getColor(),
+				0.4F, 0.45F);
 			j += section.getHeight();
 		    }
 

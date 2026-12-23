@@ -25,12 +25,12 @@ public class PacketSetSearchRadarTrackedClient implements CustomPacketPayload {
 
 	private static final StreamCodec<ByteBuf, Vec3> VEC_3_STREAM_CODEC = new StreamCodec<>() {
 	    @Override
-	    public Vec3 decode(ByteBuf buffer) {
+	    public Vec3 decode(@SuppressWarnings("null")     ByteBuf buffer) {
 		return new Vec3(buffer.readDouble(), buffer.readDouble(), buffer.readDouble());
 	    }
 
 	    @Override
-	    public void encode(ByteBuf buffer, Vec3 value) {
+	    public void encode(@SuppressWarnings("null")     ByteBuf buffer, @SuppressWarnings("null")     Vec3 value) {
 		buffer.writeDouble(value.x);
 		buffer.writeDouble(value.y);
 		buffer.writeDouble(value.z);
@@ -38,7 +38,7 @@ public class PacketSetSearchRadarTrackedClient implements CustomPacketPayload {
 	};
 
 	@Override
-	public PacketSetSearchRadarTrackedClient decode(RegistryFriendlyByteBuf buf) {
+	public PacketSetSearchRadarTrackedClient decode(@SuppressWarnings("null") RegistryFriendlyByteBuf buf) {
 	    HashSet<IDetected.Detected> detected = new HashSet<>();
 
 	    int size = buf.readInt();
@@ -52,7 +52,7 @@ public class PacketSetSearchRadarTrackedClient implements CustomPacketPayload {
 	}
 
 	@Override
-	public void encode(RegistryFriendlyByteBuf buf, PacketSetSearchRadarTrackedClient packet) {
+	public void encode(@SuppressWarnings("null") RegistryFriendlyByteBuf buf, @SuppressWarnings("null") PacketSetSearchRadarTrackedClient packet) {
 	    buf.writeInt(packet.detected.size());
 	    for (IDetected.Detected detected : packet.detected) {
 		VEC_3_STREAM_CODEC.encode(buf, detected.getPosition());

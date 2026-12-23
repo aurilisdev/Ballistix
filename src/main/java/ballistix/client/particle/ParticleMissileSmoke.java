@@ -81,8 +81,10 @@ public class ParticleMissileSmoke extends SingleQuadParticle {
 
     @Override
     public void extract(QuadParticleRenderState renderState, Camera renderInfo, float partialTicks) {
-	// 1.21.11 extracts quads to a render state instead of drawing directly; keep the original
-	// order (submit with current fields, then advance the colour/size animation for the next frame).
+	// 1.21.11 extracts quads to a render state instead of drawing directly; keep
+	// the original
+	// order (submit with current fields, then advance the colour/size animation for
+	// the next frame).
 	super.extract(renderState, renderInfo, partialTicks);
 	float lifeProgress = (age + partialTicks) / lifetime;
 	if (lifeProgress <= 1 && lifeProgress >= 0) {
@@ -110,8 +112,8 @@ public class ParticleMissileSmoke extends SingleQuadParticle {
 	}
 
 	@Override
-	public @Nullable Particle createParticle(ParticleOptionsMissileSmoke type, ClientLevel level, double x, double y,
-		double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
+	public @Nullable Particle createParticle(@SuppressWarnings("null") ParticleOptionsMissileSmoke type, ClientLevel level, double x,
+		double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
 	    return new ParticleMissileSmoke(level, x, y, z, xSpeed, ySpeed, zSpeed, type, sprites);
 	}
 

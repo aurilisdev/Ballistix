@@ -44,10 +44,10 @@ public class MushroomCloudPhase extends BlastPhase {
     }
 
     private void emitCloud(int age) {
-	float late = Mth.clamp((age - LATE_STAGE_TICK) / (float) (endTick() - LATE_STAGE_TICK), 0, 1);
+	float late = Math.clamp((age - LATE_STAGE_TICK) / (float) (endTick() - LATE_STAGE_TICK), 0, 1);
 	double headHeight = scale * (9 + 69 * (1 - Math.exp(-age / 37.0)) + late * 28);
 	double capRadius = scale * (9 + 37 * (1 - Math.exp(-age / 47.0)) + late * 15);
-	float heat = 1 - Mth.clamp((age - 12) / 85f, 0, 1);
+	float heat = 1 - Math.clamp((age - 12) / 85f, 0, 1);
 	emitStem(headHeight, heat);
 	emitCap(age, cloudAxis(headHeight), capRadius, late, heat);
     }
@@ -57,7 +57,7 @@ public class MushroomCloudPhase extends BlastPhase {
 	Vec3 baseOffset = ground.stemBase().subtract(origin);
 	double stemLength = headHeight - baseOffset.y;
 	float spacing = scale * (11 - 5 * detail);
-	int sections = Mth.clamp(Mth.ceil(stemLength / spacing), MIN_STEM_SECTIONS, MAX_STEM_SECTIONS);
+	int sections = Math.clamp(Mth.ceil(stemLength / spacing), MIN_STEM_SECTIONS, MAX_STEM_SECTIONS);
 	for (int i = 0; i <= sections; i++) {
 	    double heightJitter = i == 0 || i == sections ? 0 : (random.nextDouble() - 0.5) * 0.5;
 	    double fraction = (i + heightJitter) / sections;
@@ -163,7 +163,7 @@ public class MushroomCloudPhase extends BlastPhase {
 	@Override
 	public float density() {
 	    float cloudAge = currentAge - timeline.aftermathTicks();
-	    float cloudFade = Mth.clamp(cloudAge / PUFF_MAX_LIFETIME, 0, 1);
+	    float cloudFade = Math.clamp(cloudAge / PUFF_MAX_LIFETIME, 0, 1);
 	    return super.density() * Mth.lerp(cloudFade, 1f, LATE_DENSITY);
 	}
 

@@ -247,8 +247,7 @@ public class EntityBlast extends Entity implements TraceableEntity {
 
 		if (moving) {
 
-		    setPos(getX() + getDeltaMovement().x, getY() + getDeltaMovement().y,
-			    getZ() + getDeltaMovement().z);
+		    setPos(getX() + getDeltaMovement().x, getY() + getDeltaMovement().y, getZ() + getDeltaMovement().z);
 
 		    ticksMoving++;
 
@@ -352,8 +351,8 @@ public class EntityBlast extends Entity implements TraceableEntity {
 	super.onAddedToLevel();
 	if (!level().isClientSide() && !hasMatured) {
 	    ChunkPos pos = level().getChunk(blockPosition()).getPos();
-	    ChunkloaderManager.TICKET_CONTROLLER.forceChunk((ServerLevel) level(), blockPosition(), pos.x(), pos.z(), true,
-		    true);
+	    ChunkloaderManager.TICKET_CONTROLLER.forceChunk((ServerLevel) level(), blockPosition(), pos.x(), pos.z(),
+		    true, true);
 	}
     }
 
@@ -361,8 +360,8 @@ public class EntityBlast extends Entity implements TraceableEntity {
     public void remove(RemovalReason reason) {
 	if (!level().isClientSide() && reason == RemovalReason.DISCARDED && !hasMatured) {
 	    ChunkPos pos = level().getChunk(blockPosition()).getPos();
-	    ChunkloaderManager.TICKET_CONTROLLER.forceChunk((ServerLevel) level(), blockPosition(), pos.x(), pos.z(), false,
-		    true);
+	    ChunkloaderManager.TICKET_CONTROLLER.forceChunk((ServerLevel) level(), blockPosition(), pos.x(), pos.z(),
+		    false, true);
 	}
 	super.remove(reason);
     }

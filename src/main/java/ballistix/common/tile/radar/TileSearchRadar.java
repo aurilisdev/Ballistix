@@ -19,7 +19,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -140,7 +139,7 @@ public class TileSearchRadar extends GenericTile {
 
 	clientRotation += clientRotationSpeed;
 
-	clientRotationSpeed = Mth.clamp(clientRotationSpeed + 0.25 * (isRunning.getValue() ? 1 : -1), 0.0, 10.0);
+	clientRotationSpeed = Math.clamp(clientRotationSpeed + 0.25 * (isRunning.getValue() ? 1 : -1), 0.0, 10.0);
 
 	if (tickable.getTicks() % 50 == 0 && isRunning.getValue()) {
 	    SoundAPI.playSound(BallistixSounds.SOUND_RADAR.get(), SoundSource.BLOCKS, 1.0F, 1.0F, worldPosition);

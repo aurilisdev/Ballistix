@@ -129,8 +129,8 @@ public class TileTurretLaser extends TileTurretAntimissile implements ITickableS
 	}
 	if (overheated.getValue() && level.getRandom().nextDouble() < 0.5) {
 	    level.addParticle(ParticleTypes.LARGE_SMOKE, getBlockPos().getX() + level.getRandom().nextDouble(),
-		    getBlockPos().getY() + level.getRandom().nextDouble(), getBlockPos().getZ() + level.getRandom().nextDouble(),
-		    0, 0, 0);
+		    getBlockPos().getY() + level.getRandom().nextDouble(),
+		    getBlockPos().getZ() + level.getRandom().nextDouble(), 0, 0, 0);
 	}
     }
 

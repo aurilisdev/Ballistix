@@ -4,12 +4,13 @@ import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.List;
+import java.util.OptionalLong;
 import java.util.concurrent.CompletableFuture;
 
 import org.apache.commons.io.FileUtils;
 import org.jspecify.annotations.Nullable;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.util.concurrent.Futures;
 
 import ballistix.api.blast.IBlast;
@@ -87,21 +88,18 @@ public class BlastRejuvination extends Blast {
 			    //
 			    currentWorld.dimension(),
 			    //
+			    // MC 26.4: the standalone world-gen seed parameter is gone; Neo moved the seed
+			    // into the LevelStem as an optional override. MinecraftServer#createLevels
+			    // reads
+			    // the same value from the server's WorldGenSettings.
 			    new LevelStem(currentWorld.dimensionTypeRegistration(),
-				    currentWorld.getChunkSource().getGenerator()),
+				    currentWorld.getChunkSource().getGenerator(),
+				    OptionalLong.of(server.getWorldGenSettings().options().seed())),
 			    //
-			    currentWorld.isDebug(),
-			    //
-			    // MC 26.1: PrimaryLevelData#worldGenOptions is gone; the world-gen
-			    // seed comes from the server's WorldGenSettings, exactly like
-			    // MinecraftServer#createLevels reads it.
-			    server.getWorldGenSettings().options().seed(),
-			    //
-			    ImmutableList.of(),
-			    //
-			    false
-		    // MC 26.1: the RandomSequences constructor parameter was removed.
-		    );
+			    // MC 26.4: the debug/seed/random-sequence tail collapsed into a custom-spawner
+			    // list plus the tickTime flag. A reconstruction world spawns nothing extra and
+			    // its clock is never driven, so both stay inert.
+			    List.of(), false);
 
 		    ChunkPos pos = ChunkPos.containing(position);
 

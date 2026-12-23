@@ -32,6 +32,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Entity.RemovalReason;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.level.Explosion;
@@ -388,19 +389,45 @@ public class BlastDarkmatter extends Blast implements IMovingBlast {
 	attackEntities((float) ((callCount - callAtStart) / 75.0), ex);
 
 	if (world.getRandom().nextFloat() < 0.5) {
-	    // Keep the vanilla damage, player impulse and sound, but not the explosion particles.
-	    ServerExplosion pulse = new ServerExplosion((ServerLevel) world, null, world.damageSources().explosion(null, null), null,
+	    // Keep the vanilla damage, player impulse and sound, but not the explosion
+	    // particles.
+	    ServerExplosion pulse = new ServerExplosion((ServerLevel) world, null,
+		    world.damageSources().explosion(null, null), null,
 		    new Vec3(position.getX(), position.getY(), position.getZ()), 2.0F, false,
 		    Explosion.BlockInteraction.KEEP);
 	    if (EventHooks.onExplosionStart(world, pulse)) {
 		return false;
 	    }
 	    pulse.explode();
-	    pulse.getHitPlayers().forEach((player, impulse) -> {
-		if (player instanceof ServerPlayer serverPlayer) {
-		    PacketDarkMatterImpulse.send(serverPlayer, impulse);
+	    // MC 26.4: Explosion#getHitPlayers is gone - vanilla now applies player
+	    // impulses internally
+	    // (hurtEntities -> pushFromExplosion + ClientboundAddEntityMotionPacket).
+	    // Replicate its exact
+	    // math here (default calculator, so multiplier 1.0) so the dark-matter impulse
+	    // packet matches
+	    // the knockback the pulse itself applied.
+	    Vec3 pulseCenter = new Vec3(position.getX(), position.getY(), position.getZ());
+	    float doubleRadius = 4.0F;
+	    int ex0 = Mth.floor(pulseCenter.x - doubleRadius - 1.0D);
+	    int ex1 = Mth.floor(pulseCenter.x + doubleRadius + 1.0D);
+	    int ey0 = Mth.floor(pulseCenter.y - doubleRadius - 1.0D);
+	    int ey1 = Mth.floor(pulseCenter.y + doubleRadius + 1.0D);
+	    int ez0 = Mth.floor(pulseCenter.z - doubleRadius - 1.0D);
+	    int ez1 = Mth.floor(pulseCenter.z + doubleRadius + 1.0D);
+	    for (Entity hit : world.getEntities(null, new AABB(ex0, ey0, ez0, ex1, ey1, ez1))) {
+		if (!(hit instanceof ServerPlayer serverPlayer) || serverPlayer.isCreative()) {
+		    continue;
 		}
-	    });
+		double dist = Math.sqrt(hit.distanceToSqr(pulseCenter)) / doubleRadius;
+		if (dist > 1.0D) {
+		    continue;
+		}
+		Vec3 direction = hit.getEyePosition().subtract(pulseCenter).normalize();
+		float exposure = ServerExplosion.getSeenPercent(pulseCenter, hit);
+		double resistance = serverPlayer.getAttributeValue(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE);
+		double impulse = (1.0D - dist) * exposure * 1.0F * (1.0D - resistance);
+		PacketDarkMatterImpulse.send(serverPlayer, direction.scale(impulse));
+	    }
 	    float pitch = (1.0F + (world.getRandom().nextFloat() - world.getRandom().nextFloat()) * 0.2F) * 0.7F;
 	    world.playSound(null, position.getX(), position.getY(), position.getZ(), SoundEvents.GENERIC_EXPLODE,
 		    SoundSource.BLOCKS, 4.0F, pitch);

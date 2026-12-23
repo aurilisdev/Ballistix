@@ -39,7 +39,7 @@ public class BallistixAttachmentTypes {
     private static final Codec<ResourceKey<Level>> LEVEL_CODEC = ResourceKey.codec(Registries.DIMENSION);
 
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES = DeferredRegister
-	    .create(NeoForgeRegistries.ATTACHMENT_TYPES, Ballistix.ID);
+	    .create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, Ballistix.ID);
 
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<HashMap<Integer, HashSet<BlockPos>>>> SILO_FREQUENCIES = ATTACHMENT_TYPES
 	    .register("silofrequencies",
@@ -70,7 +70,7 @@ public class BallistixAttachmentTypes {
 				}
 
 				@Override
-				public boolean write(HashMap<Integer, HashSet<BlockPos>> attachment,
+				public boolean write(@SuppressWarnings("null") HashMap<Integer, HashSet<BlockPos>> attachment,
 					ValueOutput output) {
 				    CompoundTag data = new CompoundTag();
 				    data.putInt(SIZE, attachment.size());
@@ -150,7 +150,7 @@ public class BallistixAttachmentTypes {
 	    }
 
 	    @Override
-	    public boolean write(HashMap<ResourceKey<Level>, HashMap<UUID, T>> attachment, ValueOutput output) {
+	    public boolean write(@SuppressWarnings("null")     HashMap<ResourceKey<Level>, HashMap<UUID, T>> attachment, ValueOutput output) {
 		CompoundTag data = new CompoundTag();
 		data.putInt(SIZE, attachment.size());
 

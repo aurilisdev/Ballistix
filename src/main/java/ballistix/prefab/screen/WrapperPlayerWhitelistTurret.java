@@ -11,7 +11,6 @@ import ballistix.prefab.utils.BallistixTextUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import voltaic.prefab.screen.component.button.ScreenComponentButton;
 import voltaic.prefab.screen.component.editbox.ScreenComponentEditBox;
 import voltaic.prefab.screen.component.types.ScreenComponentSimpleLabel;
@@ -203,7 +202,7 @@ public class WrapperPlayerWhitelistTurret {
 	    if (topRowIndex >= lastRowCount) {
 		topRowIndex = lastRowIndex - (BUTTON_COUNT - 1);
 	    }
-	    topRowIndex = Mth.clamp(topRowIndex += dir, 0, lastRowIndex - (BUTTON_COUNT - 1));
+	    topRowIndex = Math.clamp(topRowIndex += dir, 0, lastRowIndex - (BUTTON_COUNT - 1));
 	} else {
 	    topRowIndex = 0;
 	}

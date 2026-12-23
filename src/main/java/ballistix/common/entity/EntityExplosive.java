@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MoveSimulationType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.TraceableEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -114,6 +115,13 @@ public class EntityExplosive extends Entity implements IDefusable, TraceableEnti
     }
 
     @Override
+    public MoveSimulationType getMoveSimulationType() {
+	// Like vanilla primed TNT, the fuse tick simulates gravity and bounce on both
+	// sides.
+	return MoveSimulationType.SERVER_AND_CLIENT;
+    }
+
+    @Override
     public void tick() {
 	if (!level().isClientSide()) {
 	    if (blastId != null) {
@@ -141,7 +149,8 @@ public class EntityExplosive extends Entity implements IDefusable, TraceableEnti
 
 	    for (EntityBlast entity : level().getEntitiesOfClass(EntityBlast.class,
 		    getBoundingBox().inflate(getDeltaMovement().length()))) {
-		if (entity.getIBlastType() == SubtypeBlast.darkmatter && entity.getBlast() instanceof BlastDarkmatter blast) {
+		if (entity.getIBlastType() == SubtypeBlast.darkmatter
+			&& entity.getBlast() instanceof BlastDarkmatter blast) {
 		    blast.canceled = true;
 		    entity.remove(RemovalReason.DISCARDED);
 		    SubtypeBlast.largeantimatter.createBlast(level(), blockPosition(), getOwner(), this)

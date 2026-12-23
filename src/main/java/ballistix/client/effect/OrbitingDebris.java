@@ -1,12 +1,12 @@
 package ballistix.client.effect;
 
-import org.joml.Matrix4f;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
+import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -17,7 +17,6 @@ import ballistix.Ballistix;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import voltaic.client.render.GeometryBufferSource;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -31,6 +30,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import voltaic.client.render.GeometryBufferSource;
 
 /**
  * Blocks that a black hole has picked up, circling it and spiralling inward.
@@ -96,7 +96,7 @@ public final class OrbitingDebris {
 	    this.endRadius = endRadius;
 	    this.startHeight = startHeight;
 	    startAngularSpeed = START_SPEED / startRadius;
-	    life = Mth.clamp((int) (60 + startRadius * 2.5f), 60, 200);
+	    life = Math.clamp((int) (60 + startRadius * 2.5f), 60, 200);
 	    spinAxis = new Vector3f(random.nextFloat() - 0.5f, random.nextFloat() - 0.5f, random.nextFloat() - 0.5f)
 		    .normalize();
 	    spinSpeed = 0.05f + random.nextFloat() * 0.15f;
@@ -129,7 +129,7 @@ public final class OrbitingDebris {
 	/** Blocks shrink as they are swallowed. */
 	public float scale(float partialTick) {
 	    float life = (age - 1 + partialTick) / this.life;
-	    return life < 0.75f ? 1 : Mth.lerp(Mth.clamp((life - 0.75f) / 0.25f, 0, 1), 1, 0.1f);
+	    return life < 0.75f ? 1 : Mth.lerp(Math.clamp((life - 0.75f) / 0.25f, 0, 1), 1, 0.1f);
 	}
 
 	public float spin(float partialTick) {
@@ -229,12 +229,18 @@ public final class OrbitingDebris {
 	ClientLevel level = Minecraft.getInstance().level;
 	if (hole == null || level == null || hole.orbiters.isEmpty())
 	    return;
-	// MC 26.1: Minecraft#getBlockRenderer() and BlockRenderDispatcher#renderSingleBlock are
-	// gone; the state's baked BlockStateModel is tessellated with vanilla's ModelBlockRenderer,
-	// the same way Electrodynamics' RenderConnectBlock does. The tesselator bakes lighting
-	// into the quads itself, so the old packed-light argument (and its minimum-brightness
-	// floor for orbiting inside the carved-out ball) no longer has a consumer. Geometry is
-	// placed at the origin and positioned through the pose, exactly like renderSingleBlock did.
+	// MC 26.1: Minecraft#getBlockRenderer() and
+	// BlockRenderDispatcher#renderSingleBlock are
+	// gone; the state's baked BlockStateModel is tessellated with vanilla's
+	// ModelBlockRenderer,
+	// the same way Electrodynamics' RenderConnectBlock does. The tesselator bakes
+	// lighting
+	// into the quads itself, so the old packed-light argument (and its
+	// minimum-brightness
+	// floor for orbiting inside the carved-out ball) no longer has a consumer.
+	// Geometry is
+	// placed at the origin and positioned through the pose, exactly like
+	// renderSingleBlock did.
 	ModelBlockRenderer tesselator = new ModelBlockRenderer(true, false, Minecraft.getInstance().getBlockColors());
 
 	pose.pushPose();
@@ -248,15 +254,17 @@ public final class OrbitingDebris {
 	    float scale = orbiter.scale(partialTick);
 	    pose.pushPose();
 	    pose.translate(at.x, at.y, at.z);
-	    pose.mulPose(new Matrix4f().set(new Quaternionf().rotationAxis(orbiter.spin(partialTick), orbiter.spinAxis)));
+	    pose.mulPose(
+		    new Matrix4f().set(new Quaternionf().rotationAxis(orbiter.spin(partialTick), orbiter.spinAxis)));
 	    pose.scale(scale, scale, scale);
 	    pose.translate(-0.5f, -0.5f, -0.5f);
-	    BlockStateModel model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(orbiter.state);
+	    BlockStateModel model = Minecraft.getInstance().getModelManager().getBlockStateModelSet()
+		    .get(orbiter.state);
 	    tesselator.tesselateBlock((x, y, z, quad, instance) -> {
 		VertexConsumer blockBuffer = buffer.getBuffer(switch (quad.materialInfo().layer()) {
-		    case SOLID -> RenderTypes.solidMovingBlock();
-		    case CUTOUT -> RenderTypes.cutoutMovingBlock();
-		    case TRANSLUCENT -> RenderTypes.translucentMovingBlock();
+		case SOLID -> RenderTypes.solidMovingBlock();
+		case CUTOUT -> RenderTypes.cutoutMovingBlock();
+		case TRANSLUCENT -> RenderTypes.translucentMovingBlock();
 		});
 		blockBuffer.putBakedQuad(pose.last(), quad, instance);
 	    }, 0.0F, 0.0F, 0.0F, level, lookupPos, orbiter.state, model, orbiter.state.getSeed(lookupPos));

@@ -29,7 +29,8 @@ public class NetworkHandler {
 	registry.playToClient(PacketSpawnBlastParticle.TYPE, PacketSpawnBlastParticle.CODEC,
 		PacketSpawnBlastParticle::handle);
 	registry.playToClient(PacketPushPlayer.TYPE, PacketPushPlayer.CODEC, PacketPushPlayer::handle);
-	registry.playToClient(PacketDarkMatterImpulse.TYPE, PacketDarkMatterImpulse.CODEC, PacketDarkMatterImpulse::handle);
+	registry.playToClient(PacketDarkMatterImpulse.TYPE, PacketDarkMatterImpulse.CODEC,
+		PacketDarkMatterImpulse::handle);
 	registry.playToClient(PacketStartBlastEffects.TYPE, PacketStartBlastEffects.CODEC,
 		PacketStartBlastEffects::handle);
 	registry.playToClient(PacketCraterGround.TYPE, PacketCraterGround.CODEC, PacketCraterGround::handle);

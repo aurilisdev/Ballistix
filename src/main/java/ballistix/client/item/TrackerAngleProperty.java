@@ -45,10 +45,14 @@ public class TrackerAngleProperty implements RangeSelectItemModelProperty {
 
     @Override
     public float get(ItemStack stack, @Nullable ClientLevel level, @Nullable ItemOwner owner, int seed) {
-	// 1.21.11: RangeSelectItemModelProperty now passes a single nullable ItemOwner instead of the
-	// old LivingEntity holder. Entity implements ItemOwner, so recover the concrete entity exactly as
-	// before; a non-entity owner has no angle. MC 26.1 removed ItemStack#getEntityRepresentation
-	// with no replacement; an invocation without an owner has no angle reference, which matches the
+	// 1.21.11: RangeSelectItemModelProperty now passes a single nullable ItemOwner
+	// instead of the
+	// old LivingEntity holder. Entity implements ItemOwner, so recover the concrete
+	// entity exactly as
+	// before; a non-entity owner has no angle. MC 26.1 removed
+	// ItemStack#getEntityRepresentation
+	// with no replacement; an invocation without an owner has no angle reference,
+	// which matches the
 	// old null fallback for ordinary stacks.
 	ItemOwner source = owner;
 	Entity sourceEntity = source instanceof Entity entity ? entity : null;

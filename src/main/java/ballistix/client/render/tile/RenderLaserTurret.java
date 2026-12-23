@@ -1,12 +1,12 @@
 package ballistix.client.render.tile;
 
 import org.joml.Matrix4f;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import ballistix.client.BallistixClientRegister;
 import ballistix.common.tile.turret.antimissile.TileTurretLaser;
 import ballistix.common.tile.turret.antimissile.TileTurretSAM;
-import voltaic.client.render.GeometryBufferSource;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
@@ -18,6 +18,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import voltaic.client.VoltaicClientRegister;
 import voltaic.client.render.AbstractTileRenderer;
+import voltaic.client.render.GeometryBufferSource;
 import voltaic.prefab.utilities.RenderingUtils;
 import voltaic.prefab.utilities.math.MathUtils;
 
@@ -50,7 +51,6 @@ public class RenderLaserTurret extends AbstractTileRenderer<TileTurretLaser> {
 	// matrixStackIn.translate(7.75 / 16.0, 11.0 / 16.0, 7.75 / 16.0);
 	matrixStackIn.translate(0.5, 0.5, 0.5);
 	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotQuaternionDeg(0, (float) -yRot, 0)));
-	matrixStackIn.translate(-0.5, -0.5, -0.5);
 
 	// matrixStackIn.mulPose(new Quaternion(0,(float)
 	// ((tileEntityIn.savedTickRotation + partial)), 0, true));
@@ -62,7 +62,6 @@ public class RenderLaserTurret extends AbstractTileRenderer<TileTurretLaser> {
 
 	matrixStackIn.translate(0.5, 0.8125, 0.5);
 	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotQuaternionDeg(0, (float) -yRot, elevRot)));
-	matrixStackIn.translate(-0.5, -0.8125, -0.5);
 
 	model = BallistixClientRegister.standaloneModel(BallistixClientRegister.MODEL_LASERTURRET_HEAD);
 
@@ -95,8 +94,9 @@ public class RenderLaserTurret extends AbstractTileRenderer<TileTurretLaser> {
 
 	TextureAtlasSprite sprite = VoltaicClientRegister.whiteSprite();
 
-	RenderingUtils.renderFilledBoxNoOverlay(matrixStackIn, bufferIn.getBuffer(RenderTypes.entitySolid(TextureAtlas.LOCATION_BLOCKS)), box, 1.0F, 0, 0,
-		1.0F, sprite.getU0(), sprite.getV0(), sprite.getU1(), sprite.getV1(), combinedLightIn,
+	RenderingUtils.renderFilledBoxNoOverlay(matrixStackIn,
+		bufferIn.getBuffer(RenderTypes.entitySolid(TextureAtlas.LOCATION_BLOCKS)), box, 1.0F, 0, 0, 1.0F,
+		sprite.getU0(), sprite.getV0(), sprite.getU1(), sprite.getV1(), combinedLightIn,
 		RenderingUtils.ALL_FACES);
 
 	matrixStackIn.popPose();
@@ -112,12 +112,12 @@ public class RenderLaserTurret extends AbstractTileRenderer<TileTurretLaser> {
     }
 
     @Override
-    public boolean shouldRender(TileTurretLaser blockEntity, Vec3 cameraPos) {
+    public boolean shouldRender(@SuppressWarnings("null")     TileTurretLaser blockEntity, Vec3 cameraPos) {
 	return true;
     }
 
     @Override
-    public AABB getRenderBoundingBox(TileTurretLaser blockEntity) {
+    public AABB getRenderBoundingBox(@SuppressWarnings("null")     TileTurretLaser blockEntity) {
 	return AABB.INFINITE;
     }
 }

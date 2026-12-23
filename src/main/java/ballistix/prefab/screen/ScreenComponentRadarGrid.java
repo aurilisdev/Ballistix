@@ -109,7 +109,8 @@ public class ScreenComponentRadarGrid extends ScreenComponentGeneric {
 
 	// Rotating about the pivot in 3D (translate + quaternion about Z +
 	// translate-back) collapses to a
-	// 2D rotateAbout now that GuiGraphicsExtractor exposes an org.joml.Matrix3x2fStack
+	// 2D rotateAbout now that GuiGraphicsExtractor exposes an
+	// org.joml.Matrix3x2fStack
 	// instead of a PoseStack.
 	graphics.pose().rotateAbout((float) (theta / 180.0F * Math.PI), x + center, y + center);
 

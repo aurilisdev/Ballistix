@@ -29,7 +29,7 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
@@ -43,7 +43,7 @@ public class BlockExplosive extends Block {
 
     public BlockExplosive(IBlast explosive, Identifier id) {
 	super(Properties.ofFullCopy(Blocks.TNT).setId(ResourceKey.create(Registries.BLOCK, id)).instabreak()
-		.sound(SoundType.GRASS).noOcclusion().isRedstoneConductor((a, b, c) -> false));
+		.sound(BlockSoundSets.GRASS).noOcclusion().isRedstoneConductor((a, b, c) -> false));
 	this.explosive = explosive;
     }
 
@@ -145,7 +145,8 @@ public class BlockExplosive extends Block {
 	    Entity entity = projectile.getOwner();
 	    if (projectile.isOnFire()) {
 		BlockPos blockpos = hit.getBlockPos();
-		onCaughtFire(state, worldIn, blockpos, null, entity instanceof LivingEntity l ? l : null, ItemStack.EMPTY);
+		onCaughtFire(state, worldIn, blockpos, null, entity instanceof LivingEntity l ? l : null,
+			ItemStack.EMPTY);
 		worldIn.removeBlock(blockpos, false);
 	    }
 	}

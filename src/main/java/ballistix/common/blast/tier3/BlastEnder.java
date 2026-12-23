@@ -111,6 +111,7 @@ public class BlastEnder extends Blast implements IHasCustomRender {
 
 	return true;
     }
+
     @Override
     public void produceParticles() {
 	float x = position.getX() + 0.5f;

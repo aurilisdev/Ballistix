@@ -267,13 +267,17 @@ public abstract class Blast {
     }
 
     /**
-     * 1.21.4 carries a single particle and a sound holder in the explode packet;
-     * the client no longer picks between the small and the large explosion sprite,
-     * so the same radius threshold vanilla uses stays here.
+     * MC 26.4: the explode packet is a six-component record - center, radius, block
+     * count, an optional particle, an optional sound holder and the block-particle
+     * list. The old per-packet player knockback vector is gone; server-side
+     * explosion push now rides the vanilla entity-motion packets, and Ballistix
+     * keeps sending its own impulse packets where a blast needs one (see
+     * sendPlayerKnockback overrides).
      */
-    protected static ClientboundExplodePacket explodePacket(Vec3 center, @Nullable Vec3 knockback, float size) {
-	return new ClientboundExplodePacket(center, size, 0, Optional.ofNullable(knockback),
-		size <= 2.0F ? ParticleTypes.EXPLOSION : ParticleTypes.EXPLOSION_EMITTER, SoundEvents.GENERIC_EXPLODE, WeightedList.<ExplosionParticleInfo>builder().build(), true);
+    protected static ClientboundExplodePacket explodePacket(Vec3 center, float size) {
+	return new ClientboundExplodePacket(center, size, 0,
+		Optional.of(size <= 2.0F ? ParticleTypes.EXPLOSION : ParticleTypes.EXPLOSION_EMITTER),
+		Optional.of(SoundEvents.GENERIC_EXPLODE), WeightedList.<ExplosionParticleInfo>builder().build());
     }
 
     protected void attackEntities(float size, boolean useRaytrace, Explosion explosion) {
@@ -328,7 +332,7 @@ public abstract class Blast {
 		int i = EnchantmentHelper
 			.getEnchantmentLevel(world.registryAccess().holderOrThrow(Enchantments.BLAST_PROTECTION), le);
 		if (i > 0) {
-		    damage *= Mth.clamp(1.0D - i * 0.15D, 0.0D, 1.0D);
+		    damage *= Math.clamp(1.0D - i * 0.15D, 0.0D, 1.0D);
 		}
 
 		actualDamage = damage;
@@ -351,7 +355,7 @@ public abstract class Blast {
     }
 
     protected void sendPlayerKnockback(ServerPlayer player, Vec3 center, Vec3 impulse, float size) {
-	player.connection.send(explodePacket(center, impulse, size));
+	player.connection.send(explodePacket(center, size));
     }
 
     // public FakePlayer getFakePlayer(ServerLevel level) {

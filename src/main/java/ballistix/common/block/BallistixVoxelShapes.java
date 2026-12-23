@@ -241,7 +241,7 @@ public class BallistixVoxelShapes {
     );
 
     public static final VoxelShapeProvider AIR_RAID_SIREN = VoxelShapeProvider.createDirectional(
-	    ///
+	    //
 	    Direction.NORTH,
 	    //
 	    Stream.of(

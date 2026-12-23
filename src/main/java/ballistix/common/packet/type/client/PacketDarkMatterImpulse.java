@@ -10,7 +10,10 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-/** A vanilla explosion packet always spawns particles, even for a movement-only pull. */
+/**
+ * A vanilla explosion packet always spawns particles, even for a movement-only
+ * pull.
+ */
 public record PacketDarkMatterImpulse(Vec3 impulse) implements CustomPacketPayload {
 
     public static final Type<PacketDarkMatterImpulse> TYPE = new Type<>(NetworkHandler.id("dark_matter_impulse"));

@@ -4,12 +4,9 @@ import ballistix.api.blast.IBlast;
 import ballistix.common.block.subtype.SubtypeBlast;
 import ballistix.common.entity.EntityMinecart;
 import ballistix.registers.BallistixCreativeTabs;
+import ballistix.registers.BallistixDispenseBehaviors;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
-import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -20,7 +17,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseRailBlock;
-import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -32,10 +28,18 @@ public class ItemMinecart extends ItemVoltaic {
     private final IBlast blast;
 
     public ItemMinecart(IBlast blast, Identifier id) {
-	super(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1),
-		BallistixCreativeTabs.MAIN);
+	// MC 26.4: the old DispenserBlock.registerBehavior map is gone; the minecart
+	// binds its
+	// dispense list through the item's data components instead (lazily, so datagen
+	// resolves).
+	super(BallistixDispenseBehaviors.dispense(
+		new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(1),
+		BallistixDispenseBehaviors.EXPLOSIVE_MINECART), BallistixCreativeTabs.MAIN);
 	this.blast = blast;
-	DispenserBlock.registerBehavior(this, DISPENSE_ITEM_BEHAVIOR);
+    }
+
+    public IBlast blast() {
+	return blast;
     }
 
     @Override
@@ -49,7 +53,7 @@ public class ItemMinecart extends ItemVoltaic {
 	ItemStack itemstack = context.getItemInHand();
 	if (!level.isClientSide()) {
 	    RailShape railshape = blockstate.getBlock() instanceof BaseRailBlock rail
-		    ? rail.getRailDirection(blockstate, level, blockpos, null)
+		    ? rail.getRailShape(blockstate, level, blockpos, null)
 		    : RailShape.NORTH_SOUTH;
 	    double d0 = 0.0D;
 	    if (railshape.isSlope()) {
@@ -70,61 +74,6 @@ public class ItemMinecart extends ItemVoltaic {
 	itemstack.shrink(1);
 	return (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME);
     }
-
-    private static final DispenseItemBehavior DISPENSE_ITEM_BEHAVIOR = new DefaultDispenseItemBehavior() {
-	private final DefaultDispenseItemBehavior defaultDispenseItemBehavior = new DefaultDispenseItemBehavior();
-
-	@Override
-	public ItemStack execute(BlockSource source, ItemStack stack) {
-	    Direction direction = source.state().getValue(DispenserBlock.FACING);
-	    Level level = source.level();
-	    double d0 = source.pos().getX() + direction.getStepX() * 1.125D;
-	    double d1 = Math.floor(source.pos().getY()) + direction.getStepY();
-	    double d2 = source.pos().getZ() + direction.getStepZ() * 1.125D;
-	    BlockPos blockpos = source.pos().relative(direction);
-	    BlockState blockstate = level.getBlockState(blockpos);
-	    RailShape railshape = blockstate.getBlock() instanceof BaseRailBlock rail
-		    ? rail.getRailDirection(blockstate, level, blockpos, null)
-		    : RailShape.NORTH_SOUTH;
-	    double d3;
-	    if (blockstate.is(BlockTags.RAILS)) {
-		if (railshape.isSlope()) {
-		    d3 = 0.6D;
-		} else {
-		    d3 = 0.1D;
-		}
-	    } else {
-		if (!blockstate.isAir() || !level.getBlockState(blockpos.below()).is(BlockTags.RAILS)) {
-		    return defaultDispenseItemBehavior.dispense(source, stack);
-		}
-
-		BlockState blockstate1 = level.getBlockState(blockpos.below());
-		RailShape railshape1 = blockstate1.getBlock() instanceof BaseRailBlock rail
-			? blockstate1.getValue(rail.getShapeProperty())
-			: RailShape.NORTH_SOUTH;
-		if (direction != Direction.DOWN && railshape1.isSlope()) {
-		    d3 = -0.4D;
-		} else {
-		    d3 = -0.9D;
-		}
-	    }
-
-	    EntityMinecart cart = new EntityMinecart(level, null);
-	    cart.setPos(d0, d1 + d3, d2);
-	    if (stack.has(DataComponents.CUSTOM_NAME)) {
-		cart.setCustomName(stack.get(DataComponents.CUSTOM_NAME));
-	    }
-	    cart.setExplosiveType(((ItemMinecart) stack.getItem()).blast);
-	    level.addFreshEntity(cart);
-	    stack.shrink(1);
-	    return stack;
-	}
-
-	@Override
-	protected void playSound(BlockSource source) {
-	    source.level().levelEvent(1000, source.pos(), 0);
-	}
-    };
 
     public enum SubtypeMinecart implements ISubtype {
 	// Tier 1

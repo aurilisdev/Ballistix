@@ -1,12 +1,12 @@
 package ballistix.client.render.tile;
 
 import org.joml.Matrix4f;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import ballistix.client.BallistixClientRegister;
 import ballistix.common.tile.turret.antimissile.TileTurretCIWS;
 import ballistix.common.tile.turret.antimissile.TileTurretSAM;
-import voltaic.client.render.GeometryBufferSource;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
@@ -14,6 +14,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import voltaic.client.render.AbstractTileRenderer;
+import voltaic.client.render.GeometryBufferSource;
 import voltaic.prefab.utilities.RenderingUtils;
 import voltaic.prefab.utilities.math.MathUtils;
 
@@ -45,7 +46,6 @@ public class RenderCIWSTurret extends AbstractTileRenderer<TileTurretCIWS> {
 	// matrixStackIn.translate(7.75 / 16.0, 11.0 / 16.0, 7.75 / 16.0);
 	matrixStackIn.translate(0.5, 0.5, 0.5);
 	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotQuaternionDeg(0, (float) -yRot, 0)));
-	matrixStackIn.translate(-0.5, -0.5, -0.5);
 
 	// matrixStackIn.mulPose(new Quaternion(0,(float)
 	// ((tileEntityIn.savedTickRotation + partial)), 0, true));
@@ -57,7 +57,6 @@ public class RenderCIWSTurret extends AbstractTileRenderer<TileTurretCIWS> {
 
 	matrixStackIn.translate(0.5, 0.8125, 0.5);
 	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotQuaternionDeg(0, (float) -yRot, elevRot)));
-	matrixStackIn.translate(-0.5, -0.8125, -0.5);
 
 	model = BallistixClientRegister.standaloneModel(BallistixClientRegister.MODEL_CIWSTURRET_HEAD);
 
@@ -71,14 +70,14 @@ public class RenderCIWSTurret extends AbstractTileRenderer<TileTurretCIWS> {
 
 	// matrixStackIn.translate(0.5, 0.84375, 0.5);
 
-	// matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotQuaternionDeg(rotation, 0, 0)));
+	// matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotQuaternionDeg(rotation,
+	// 0, 0)));
 
 	// matrixStackIn.translate(-0.5, -0.84375, -0.5);
 
 	matrixStackIn.translate(0.5, 0.84375, 0.5);
 	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotQuaternionDeg(0, (float) -yRot, elevRot)));
 	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotQuaternionDeg(rotation, 0, 0)));
-	matrixStackIn.translate(-0.5, -0.84375, -0.5);
 
 	model = BallistixClientRegister.standaloneModel(BallistixClientRegister.MODEL_CIWSTURRET_BARREL);
 
@@ -89,7 +88,7 @@ public class RenderCIWSTurret extends AbstractTileRenderer<TileTurretCIWS> {
     }
 
     @Override
-    public AABB getRenderBoundingBox(TileTurretCIWS blockEntity) {
+    public AABB getRenderBoundingBox(@SuppressWarnings("null")     TileTurretCIWS blockEntity) {
 	return super.getRenderBoundingBox(blockEntity).inflate(3);
     }
 }

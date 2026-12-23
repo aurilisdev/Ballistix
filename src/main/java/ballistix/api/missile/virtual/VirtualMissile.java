@@ -24,7 +24,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -182,8 +181,7 @@ public class VirtualMissile {
 
 	    } else {
 		blastEntity = b.performExplosion();
-		if (!targetData.usingAirburst
-			|| targetData.usingAirburst && position.y > targetData.target.getY()) {
+		if (!targetData.usingAirburst || targetData.usingAirburst && position.y > targetData.target.getY()) {
 		    position = new Vec3(position.x - speed * deltaMovement.x, position.y - speed * deltaMovement.y,
 			    position.z - speed * deltaMovement.z);
 		}
@@ -210,7 +208,7 @@ public class VirtualMissile {
 
 	    double maxRadii = MAX_CRUISING_ALTITUDE - ARC_TURN_HEIGHT_MIN;
 
-	    float turnRadius = (float) Mth.clamp(halfwayDistance, 0.001F, maxRadii);
+	    float turnRadius = (float) Math.clamp(halfwayDistance, 0.001F, maxRadii);
 
 	    float deltaY = (float) (position.y - ARC_TURN_HEIGHT_MIN);
 
@@ -223,7 +221,7 @@ public class VirtualMissile {
 
 		if (position.y >= ARC_TURN_HEIGHT_MIN && distanceTraveled < halfwayDistance) {
 
-		    phi = (float) Math.asin(Mth.clamp(deltaY / turnRadius, 0, 1));
+		    phi = (float) Math.asin(Math.clamp(deltaY / turnRadius, 0, 1));
 
 		} else if (distanceTraveled >= halfwayDistance) {
 
@@ -279,7 +277,7 @@ public class VirtualMissile {
 
 		    }
 
-		    phi = (float) Math.asin(Mth.clamp((initialDistance - distanceTraveled) / turnRadius, 0, 1));
+		    phi = (float) Math.asin(Math.clamp((initialDistance - distanceTraveled) / turnRadius, 0, 1));
 		    signY = -1;
 
 		} else if (distanceTraveled >= initialDistance) {
@@ -299,7 +297,7 @@ public class VirtualMissile {
 
 		    if (distanceTraveled <= turnRadius) {
 
-			phi = (float) Math.asin(Mth.clamp(deltaY / turnRadius, 0, 1));
+			phi = (float) Math.asin(Math.clamp(deltaY / turnRadius, 0, 1));
 
 		    } else {
 
@@ -363,7 +361,7 @@ public class VirtualMissile {
 
 			}
 
-			phi = (float) Math.asin(Mth.clamp((initialDistance - distanceTraveled) / turnRadius, 0, 1));
+			phi = (float) Math.asin(Math.clamp((initialDistance - distanceTraveled) / turnRadius, 0, 1));
 			signY = -1;
 
 		    } else {

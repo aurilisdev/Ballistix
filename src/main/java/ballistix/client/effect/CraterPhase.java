@@ -5,7 +5,6 @@ import org.jspecify.annotations.Nullable;
 import ballistix.client.effect.particle.ParticleKind;
 import ballistix.prefab.utils.BallistixColors;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.Vec3;
 
@@ -199,7 +198,7 @@ public abstract class CraterPhase extends BlastPhase {
 	    Vec3 floor = spot.pos();
 	    double dx = cloudCentre.x - floor.x;
 	    double dz = cloudCentre.z - floor.z;
-	    double edge = Mth.clamp(Math.hypot(dx, dz) / core - 1.1, 0, 1);
+	    double edge = Math.clamp(Math.hypot(dx, dz) / core - 1.1, 0, 1);
 	    double rise = Math.max(3 * scale, cloudCentre.y - floor.y) * (1 - 0.7 * edge);
 	    rise = Math.min(rise, spot.ceiling() - floor.y - spot.size() * 3);
 	    if (rise <= spot.size())

@@ -6,11 +6,10 @@ import org.jspecify.annotations.Nullable;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
+import ballistix.client.render.RecordedBuffers;
 import ballistix.common.entity.EntityMinecart;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.object.cart.MinecartModel;
-import ballistix.client.render.RecordedBuffers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -59,7 +58,7 @@ public class RenderMinecart extends EntityRenderer<EntityMinecart, RenderMinecar
     }
 
     @Override
-    public void extractRenderState(EntityMinecart entity, RenderMinecartState state, float partial) {
+    public void extractRenderState(@SuppressWarnings("null")     EntityMinecart entity, @SuppressWarnings("null")     RenderMinecartState state, float partial) {
 	super.extractRenderState(entity, state, partial);
 	state.entity = entity;
 	// 1.21.1 received the interpolated body yaw as a render parameter;
@@ -83,7 +82,8 @@ public class RenderMinecart extends EntityRenderer<EntityMinecart, RenderMinecar
     }
 
     @Override
-    public void submit(RenderMinecartState state, PoseStack stack, SubmitNodeCollector collector, CameraRenderState camera) {
+    public void submit(@SuppressWarnings("null")     RenderMinecartState state, PoseStack stack, SubmitNodeCollector collector,
+	    CameraRenderState camera) {
 	EntityMinecart entity = state.entity;
 	if (entity == null)
 	    return;
@@ -129,7 +129,8 @@ public class RenderMinecart extends EntityRenderer<EntityMinecart, RenderMinecar
 	}
 
 	if (f5 > 0.0F) {
-	    stack.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionRad(Mth.sin(f5) * f5 * f6 / 10.0F * entity.getHurtDir(), MathUtils.XP)));
+	    stack.mulPose(new Matrix4f().set(MathUtils
+		    .rotVectorQuaternionRad(Mth.sin(f5) * f5 * f6 / 10.0F * entity.getHurtDir(), MathUtils.XP)));
 	    // stack.mulPose(Vector3f.XP.rotationDegrees(Mth.sin(f5) * f5 * f6 / 10.0F *
 	    // entity.getHurtDir()));
 	}
@@ -162,7 +163,7 @@ public class RenderMinecart extends EntityRenderer<EntityMinecart, RenderMinecar
 	int i = entity.getFuse();
 	if (i > -1 && i - p1 + 1.0F < 10.0F) {
 	    float f = 1.0F - (i - p1 + 1.0F) / 10.0F;
-	    f = Mth.clamp(f, 0.0F, 1.0F);
+	    f = Math.clamp(f, 0.0F, 1.0F);
 	    f *= f;
 	    f *= f;
 	    float f1 = 1.0F + f * 0.3F;

@@ -5,9 +5,8 @@ import org.jspecify.annotations.Nullable;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 
-import ballistix.common.entity.EntityBullet;
-import net.minecraft.client.Minecraft;
 import ballistix.client.render.RecordedBuffers;
+import ballistix.common.entity.EntityBullet;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -48,14 +47,14 @@ public class RenderBullet extends EntityRenderer<EntityBullet, RenderBullet.Rend
     }
 
     @Override
-    public void extractRenderState(EntityBullet entity, RenderBulletState state, float partialTick) {
+    public void extractRenderState(@SuppressWarnings("null")     EntityBullet entity, @SuppressWarnings("null")     RenderBulletState state, float partialTick) {
 	super.extractRenderState(entity, state, partialTick);
 	state.entity = entity;
 	state.partialTick = partialTick;
     }
 
     @Override
-    public void submit(RenderBulletState state, PoseStack matrixStackIn, SubmitNodeCollector collector,
+    public void submit(@SuppressWarnings("null")     RenderBulletState state, PoseStack matrixStackIn, SubmitNodeCollector collector,
 	    CameraRenderState camera) {
 	// MC 1.21.11 replaced render(...) with submit(...); super.submit keeps the
 	// vanilla leash and name-tag handling that used to happen around the old hook.
@@ -72,23 +71,27 @@ public class RenderBullet extends EntityRenderer<EntityBullet, RenderBullet.Rend
 
 	matrixStackIn.pushPose();
 
-	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionDeg(entity.getYRot() + 90.0F, MathUtils.YP)));
-	matrixStackIn.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionDeg(90 - entity.getXRot(), MathUtils.ZP)));
-	// RenderType.solid() was removed; entitySolid on the blocks atlas keeps the white
+	matrixStackIn
+		.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionDeg(entity.getYRot() + 90.0F, MathUtils.YP)));
+	matrixStackIn
+		.mulPose(new Matrix4f().set(MathUtils.rotVectorQuaternionDeg(90 - entity.getXRot(), MathUtils.ZP)));
+	// RenderType.solid() was removed; entitySolid on the blocks atlas keeps the
+	// white
 	// sprite UVs valid, and packed light now comes from the render state.
 	RenderType bulletType = RenderTypes.entitySolid(TextureAtlas.LOCATION_BLOCKS);
 	RecordedBuffers buffers = new RecordedBuffers();
 
-	RenderingUtils.renderFilledBoxNoOverlay(matrixStackIn, buffers.getBuffer(bulletType), BOX,
-		COLOR.rFloat(), COLOR.gFloat(), COLOR.bFloat(), COLOR.aFloat(), sprite.getU0(), sprite.getV0(),
-		sprite.getU1(), sprite.getV1(), state.lightCoords, RenderingUtils.ALL_FACES);
+	RenderingUtils.renderFilledBoxNoOverlay(matrixStackIn, buffers.getBuffer(bulletType), BOX, COLOR.rFloat(),
+		COLOR.gFloat(), COLOR.bFloat(), COLOR.aFloat(), sprite.getU0(), sprite.getV0(), sprite.getU1(),
+		sprite.getV1(), state.lightCoords, RenderingUtils.ALL_FACES);
 	buffers.submit(collector, matrixStackIn);
 
 	matrixStackIn.popPose();
     }
 
     @Override
-    public boolean shouldRender(EntityBullet livingEntity, Frustum camera, double camX, double camY, double camZ, float partialTicks) {
+    public boolean shouldRender(@SuppressWarnings("null")     EntityBullet livingEntity, Frustum camera, double camX, double camY, double camZ,
+	    float partialTicks) {
 	return true;
     }
 

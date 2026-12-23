@@ -5,6 +5,7 @@ import java.util.List;
 import com.mojang.logging.LogUtils;
 
 import ballistix.api.blast.RegisterBlastEvent;
+import ballistix.client.BallistixClientRegister;
 import ballistix.common.blast.util.thread.ThreadSimpleBlast;
 import ballistix.common.block.BallistixVoxelShapes;
 import ballistix.common.block.subtype.SubtypeBlast;
@@ -45,13 +46,21 @@ public final class Ballistix {
     public static final boolean MFFS_LOADED = ModList.get().isLoaded("modularforcefields");
 
     public Ballistix(IEventBus bus, ModContainer container) {
-	// 26.3: COMMON removed; LOCAL keeps both-sides loading without sync. Historical filename preserved on purpose.
+	// 26.3: COMMON removed; LOCAL keeps both-sides loading without sync. Historical
+	// filename preserved on purpose.
 	container.registerConfig(ModConfig.Type.LOCAL, BallistixConfig.INSTANCE.SPEC, "ballistix-local.toml");
 	if (FMLEnvironment.getDist() == Dist.CLIENT) {
 	    container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
 	}
 	BallistixVoxelShapes.init();
 	UnifiedBallistixRegister.register(bus);
+	// MC 26.4: menu screens, particle providers, entity/BER renderers and the
+	// range-select
+	// item model property are deferred registers that must bind while mod
+	// construction runs.
+	if (FMLEnvironment.getDist() == Dist.CLIENT) {
+	    BallistixClientRegister.registerClientRegistries(bus);
+	}
     }
 
     @SubscribeEvent

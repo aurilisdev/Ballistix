@@ -10,7 +10,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 public class BallistixRecipies {
 
     public static final DeferredRegister<IngredientType<?>> INGREDIENT_TYPES = DeferredRegister
-	    .create(NeoForgeRegistries.INGREDIENT_TYPES, Ballistix.ID);
+	    .create(NeoForgeRegistries.Keys.INGREDIENT_TYPES, Ballistix.ID);
 
     public static final DeferredHolder<IngredientType<?>, IngredientType<ChargedItemIngredient>> CHARGEDITEM_INGREDIENT_TYPE = INGREDIENT_TYPES
 	    .register("chargeditemingredient", () -> new IngredientType<>(ChargedItemIngredient.CODEC));

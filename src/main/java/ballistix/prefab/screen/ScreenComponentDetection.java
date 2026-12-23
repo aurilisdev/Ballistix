@@ -125,7 +125,8 @@ public class ScreenComponentDetection extends ScreenComponentGeneric {
 	    graphics.pose().popMatrix();
 
 	} else {
-	    // 1.21.8: GuiGraphicsExtractor.drawString skips colours with zero alpha, and Color.BLACK
+	    // 1.21.8: GuiGraphicsExtractor.drawString skips colours with zero alpha, and
+	    // Color.BLACK
 	    // is
 	    // new Color(0,0,0,0) (alpha 0), so this used to render nothing. Use opaque
 	    // black.

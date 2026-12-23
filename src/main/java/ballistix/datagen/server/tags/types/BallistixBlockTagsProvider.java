@@ -2,7 +2,6 @@ package ballistix.datagen.server.tags.types;
 
 import java.util.concurrent.CompletableFuture;
 
-import ballistix.Ballistix;
 import ballistix.common.tags.BallistixTags;
 import ballistix.datagen.server.tags.ValueTagAppender;
 import ballistix.registers.BallistixBlocks;
@@ -26,11 +25,13 @@ public class BallistixBlockTagsProvider extends BlockTagsProvider {
     // is gone
     // along with the helper itself, and addTags takes a HolderLookup.Provider.
     public BallistixBlockTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-	super(output, lookupProvider, Ballistix.ID);
+	super(output, lookupProvider);
     }
 
-    // MC 26.2: tag datagen adds ResourceKeys, not runtime values. The covariant appender keeps the
-    // value-based add(...) call sites below unchanged (same pattern as Electrodynamics/Nuclear-Science/Modular-Forcefields).
+    // MC 26.2: tag datagen adds ResourceKeys, not runtime values. The covariant
+    // appender keeps the
+    // value-based add(...) call sites below unchanged (same pattern as
+    // Electrodynamics/Nuclear-Science/Modular-Forcefields).
     @Override
     protected ValueTagAppender<Block> tag(TagKey<Block> tag) {
 	return new ValueTagAppender<>(super.tag(tag),
@@ -48,7 +49,8 @@ public class BallistixBlockTagsProvider extends BlockTagsProvider {
 
 	tag(BallistixTags.Blocks.WHITELISTED_TURRET_BLOCKS)
 		//
-		// MC 26.2: BlockTags no longer re-exports every shared tag; the sapling tag lives on as
+		// MC 26.2: BlockTags no longer re-exports every shared tag; the sapling tag
+		// lives on as
 		// BlockItemTags.SAPLINGS and its block-side key comes off the record accessor.
 		.addTags(BlockTags.FLOWERS, BlockTags.CORALS, BlockTags.FIRE, BlockItemTags.SAPLINGS.block(),
 			BlockTags.CROPS, BlockTags.BUTTONS, BlockTags.PRESSURE_PLATES, BlockTags.CLIMBABLE)

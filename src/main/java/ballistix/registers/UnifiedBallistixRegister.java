@@ -23,6 +23,7 @@ public class UnifiedBallistixRegister {
 	BallistixCreativeTabs.CREATIVE_TABS.register(bus);
 	BallistixParticles.PARTICLES.register(bus);
 	BallistixEffects.EFFECTS.register(bus);
+	BallistixDispenseBehaviors.DISPENSE_BEHAVIOR_TYPES.register(bus);
     }
 
     static {

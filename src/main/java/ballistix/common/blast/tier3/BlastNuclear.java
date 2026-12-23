@@ -136,11 +136,13 @@ public class BlastNuclear extends BlastLasting implements IHasCustomRender {
 			recordCraterRemoval(p, state);
 		    if (world instanceof ServerLevel serverlevel) {
 			if (!sounded) {
-			    serverlevel.getChunkSource().chunkMap.getPlayers(ChunkPos.containing(p), false).forEach(player -> {
-				serverlevel.playSound(null, player.getX(), player.getY(), player.getZ(),
-					BallistixSounds.SOUND_NUCLEAREXPLOSION.get(), // Change to your sound event
-					SoundSource.PLAYERS, 25, 1.0F);
-			    });
+			    serverlevel.getChunkSource().chunkMap.getPlayers(ChunkPos.containing(p), false)
+				    .forEach(player -> {
+					serverlevel.playSound(null, player.getX(), player.getY(), player.getZ(),
+						BallistixSounds.SOUND_NUCLEAREXPLOSION.get(), // Change to your sound
+											      // event
+						SoundSource.PLAYERS, 25, 1.0F);
+				    });
 			    sounded = true;
 			}
 			if (world.getRandom().nextFloat() < 1 / 20.0) {
@@ -209,7 +211,7 @@ public class BlastNuclear extends BlastLasting implements IHasCustomRender {
 					+ 0.2 * world.getRandom().nextDouble()) {
 		    RadiationHandler.addNuclearExplosiveIrradidatedBlock(pos, world);
 		    BlockState at = world.getBlockState(pos);
-		    if (at.is(Tags.Blocks.GLASS_BLOCKS)) {
+		    if (at.is(Tags.BlockItems.GLASS_BLOCKS.block())) {
 			world.setBlock(pos, Blocks.AIR.defaultBlockState(),
 				Block.UPDATE_NEIGHBORS | Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
 		    } else if (world.getRandom().nextFloat() < 0.2) {

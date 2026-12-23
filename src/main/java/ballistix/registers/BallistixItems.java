@@ -62,15 +62,33 @@ public class BallistixItems {
 		if (subtype == SubtypeBlast.antimatter || subtype == SubtypeBlast.darkmatter
 			|| subtype == SubtypeBlast.largeantimatter) {
 		    return new BlockItemExplosive(subtype, BallistixBlocks.BLOCKS_EXPLOSIVE.getValue(subtype),
-			    new Item.Properties().rarity(Rarity.EPIC), BallistixCreativeTabs.MAIN);
+			    explosiveProps(new Item.Properties().rarity(Rarity.EPIC), subtype),
+			    BallistixCreativeTabs.MAIN);
 		} else if (subtype == SubtypeBlast.nuclear || subtype == SubtypeBlast.rejuvination) {
 		    return new BlockItemExplosive(subtype, BallistixBlocks.BLOCKS_EXPLOSIVE.getValue(subtype),
-			    new Item.Properties().rarity(Rarity.UNCOMMON), BallistixCreativeTabs.MAIN);
+			    explosiveProps(new Item.Properties().rarity(Rarity.UNCOMMON), subtype),
+			    BallistixCreativeTabs.MAIN);
 		} else {
 		    return new BlockItemExplosive(subtype, BallistixBlocks.BLOCKS_EXPLOSIVE.getValue(subtype),
-			    new Item.Properties(), BallistixCreativeTabs.MAIN);
+			    explosiveProps(new Item.Properties(), subtype), BallistixCreativeTabs.MAIN);
 		}
 	    }));
+
+    // MC 26.4: dispenser binding moved from DispenserBlock.registerBehavior to a
+    // data component on
+    // the item's properties. Landmines intentionally keep the vanilla DEFAULT
+    // equip/drop list, as
+    // before. The list entries and codec types live in BallistixDispenseBehaviors,
+    // whose dispense()
+    // helper binds lazily so datagen - which cannot see mod datapack registries -
+    // does not fail.
+    private static Item.Properties explosiveProps(Item.Properties properties, SubtypeBlast subtype) {
+	if (subtype != SubtypeBlast.landmine) {
+	    properties = BallistixDispenseBehaviors.dispense(properties, BallistixDispenseBehaviors.EXPLOSIVE_BLOCK);
+	}
+	return properties;
+    }
+
     public static final BulkDeferredHolder<Item, ItemGrenade, SubtypeGrenade> ITEMS_GRENADE = new BulkDeferredHolder<>(
 	    SubtypeGrenade.values(),
 	    subtype -> ITEMS.register(subtype.tag(), id -> new ItemGrenade(subtype.explosiveType, id)));

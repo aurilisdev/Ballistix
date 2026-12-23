@@ -6,10 +6,10 @@ import org.jspecify.annotations.Nullable;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import ballistix.client.BallistixClientRegister;
+import ballistix.client.render.RecordedBuffers;
 import ballistix.common.entity.EntitySAM;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import ballistix.client.render.RecordedBuffers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
@@ -48,7 +48,7 @@ public class RenderSAM extends EntityRenderer<EntitySAM, RenderSAM.RenderSAMStat
     }
 
     @Override
-    public void extractRenderState(EntitySAM entity, RenderSAMState state, float partialTick) {
+    public void extractRenderState(@SuppressWarnings("null")     EntitySAM entity, @SuppressWarnings("null")     RenderSAMState state, float partialTick) {
 	super.extractRenderState(entity, state, partialTick);
 	state.entity = entity;
 	state.partialTick = partialTick;
@@ -57,7 +57,8 @@ public class RenderSAM extends EntityRenderer<EntitySAM, RenderSAM.RenderSAMStat
     }
 
     @Override
-    public void submit(RenderSAMState state, PoseStack matrixStackIn, SubmitNodeCollector collector, CameraRenderState camera) {
+    public void submit(@SuppressWarnings("null")     RenderSAMState state, PoseStack matrixStackIn, SubmitNodeCollector collector,
+	    CameraRenderState camera) {
 	EntitySAM entity = state.entity;
 	if (entity == null)
 	    return;
@@ -106,9 +107,11 @@ public class RenderSAM extends EntityRenderer<EntitySAM, RenderSAM.RenderSAMStat
 	// MC 26.1: tesselateBlock consumes a BlockStateModel; vanilla's public
 	// SingleVariant wraps a single baked part, the same shape Voltaic's
 	// RenderingUtils seam uses for standalone models.
-	tesselator.tesselateBlock((x, y, z, quad, instance) -> buffers.getBuffer(samType)
-		.putBakedQuad(matrixStackIn.last(), quad, instance), 0.0F, 0.0F, 0.0F, world,
-		entity.blockPosition(), Blocks.AIR.defaultBlockState(), new SingleVariant(model), 0L);
+	tesselator.tesselateBlock(
+		(x, y, z, quad, instance) -> buffers.getBuffer(samType).putBakedQuad(matrixStackIn.last(), quad,
+			instance),
+		0.0F, 0.0F, 0.0F, world, entity.blockPosition(), Blocks.AIR.defaultBlockState(),
+		new SingleVariant(model), 0L);
 	buffers.submit(collector, matrixStackIn);
 
 	matrixStackIn.popPose();
@@ -116,7 +119,8 @@ public class RenderSAM extends EntityRenderer<EntitySAM, RenderSAM.RenderSAMStat
     }
 
     @Override
-    public boolean shouldRender(EntitySAM livingEntityIn, Frustum camera, double camX, double camY, double camZ, float partialTicks) {
+    public boolean shouldRender(@SuppressWarnings("null")     EntitySAM livingEntityIn, Frustum camera, double camX, double camY, double camZ,
+	    float partialTicks) {
 	return true;
     }
 

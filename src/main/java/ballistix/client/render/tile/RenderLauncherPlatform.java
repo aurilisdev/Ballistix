@@ -7,7 +7,6 @@ import ballistix.client.BallistixClientRegister;
 import ballistix.common.item.ItemMissile;
 import ballistix.registers.BallistixItems;
 import net.minecraft.client.Minecraft;
-import voltaic.client.render.GeometryBufferSource;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
@@ -15,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import voltaic.client.render.AbstractTileRenderer;
+import voltaic.client.render.GeometryBufferSource;
 import voltaic.prefab.tile.GenericTile;
 import voltaic.prefab.tile.components.IComponentType;
 import voltaic.prefab.tile.components.type.ComponentInventory;
@@ -83,7 +83,8 @@ public class RenderLauncherPlatform<T extends GenericTile & ILauncherPlatform> e
 
 	    matrixStackIn.pushPose();
 
-	    BlockStateModelPart model = BallistixClientRegister.standaloneModel(BallistixClientRegister.MODEL_AAMISSILE_MK2);
+	    BlockStateModelPart model = BallistixClientRegister
+		    .standaloneModel(BallistixClientRegister.MODEL_AAMISSILE_MK2);
 
 	    matrixStackIn.translate(0.5f, 1F, 0.5f);
 	    // matrixStackIn.scale(1.5f, 2.5f, 1.5f);

@@ -44,7 +44,7 @@ public class RenderBlast extends EntityRenderer<EntityBlast, RenderBlast.RenderB
     }
 
     @Override
-    public void extractRenderState(EntityBlast entity, RenderBlastState state, float partialTick) {
+    public void extractRenderState(@SuppressWarnings("null")     EntityBlast entity, @SuppressWarnings("null")     RenderBlastState state, float partialTick) {
 	super.extractRenderState(entity, state, partialTick);
 	state.entity = entity;
 	state.partialTick = partialTick;
@@ -53,7 +53,8 @@ public class RenderBlast extends EntityRenderer<EntityBlast, RenderBlast.RenderB
     }
 
     @Override
-    public void submit(RenderBlastState state, PoseStack matrixStack, SubmitNodeCollector collector, CameraRenderState camera) {
+    public void submit(@SuppressWarnings("null")     RenderBlastState state, PoseStack matrixStack, SubmitNodeCollector collector,
+	    CameraRenderState camera) {
 	EntityBlast entityIn = state.entity;
 	if (entityIn == null)
 	    return;
@@ -84,7 +85,7 @@ public class RenderBlast extends EntityRenderer<EntityBlast, RenderBlast.RenderB
     }
 
     @Override
-    public boolean shouldRender(EntityBlast b, Frustum f, double x, double y, double z, float partialTicks) {
+    public boolean shouldRender(@SuppressWarnings("null")     EntityBlast b, Frustum f, double x, double y, double z, float partialTicks) {
 	return true;
     }
 

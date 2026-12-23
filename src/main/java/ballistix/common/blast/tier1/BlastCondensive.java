@@ -35,6 +35,7 @@ public class BlastCondensive extends Blast implements IHasCustomRender {
     protected double effectRadius() {
 	return BallistixConfig.INSTANCE.EXPLOSIVE_CONDENSIVE_SIZE.getAsDouble();
     }
+
     @Override
     public void produceParticles() {
 	startClientEffects();

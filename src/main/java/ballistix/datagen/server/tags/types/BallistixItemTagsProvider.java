@@ -2,7 +2,6 @@ package ballistix.datagen.server.tags.types;
 
 import java.util.concurrent.CompletableFuture;
 
-import ballistix.Ballistix;
 import ballistix.common.tags.BallistixTags;
 import ballistix.datagen.server.tags.ValueTagAppender;
 import ballistix.registers.BallistixItems;
@@ -29,11 +28,13 @@ public class BallistixItemTagsProvider extends ItemTagsProvider {
     // Nuclear Science
     // and Modular Forcefields).
     public BallistixItemTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-	super(output, lookupProvider, Ballistix.ID);
+	super(output, lookupProvider);
     }
 
-    // MC 26.2: tag datagen adds ResourceKeys, not runtime values. The covariant appender keeps the
-    // value-based add(...) call site below unchanged (same pattern as the block provider and
+    // MC 26.2: tag datagen adds ResourceKeys, not runtime values. The covariant
+    // appender keeps the
+    // value-based add(...) call site below unchanged (same pattern as the block
+    // provider and
     // Electrodynamics/Nuclear-Science/Modular-Forcefields).
     @Override
     protected ValueTagAppender<Item> tag(TagKey<Item> tag) {

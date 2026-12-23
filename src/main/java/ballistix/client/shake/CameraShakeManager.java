@@ -9,12 +9,12 @@ import ballistix.Ballistix;
 import ballistix.common.settings.BallistixConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.util.Mth;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
+
 @EventBusSubscriber(modid = Ballistix.ID, value = Dist.CLIENT)
 public class CameraShakeManager {
 
@@ -27,11 +27,12 @@ public class CameraShakeManager {
 
     public static void startBlastShake(ClientLevel level, float coreRadius, double distanceFraction) {
 	switchLevel(level);
-	double heaviness = Mth.clamp((coreRadius - 8) / 27.0, 0, 1);
+	double heaviness = Math.clamp((coreRadius - 8) / 27.0, 0, 1);
 	double duration = 20 + 2.2 * coreRadius + 60 * heaviness;
 	double peakAmplitude = (1.2 + 0.3 * coreRadius) * (1 + 0.75 * heaviness);
 	double amplitude = peakAmplitude * Math.exp(-(1.6 - 0.7 * heaviness) * distanceFraction);
-	ACTIVE_SHAKES.add(new CameraShakeEffect(duration, amplitude, level.getGameTime(), level.getRandom().nextLong()));
+	ACTIVE_SHAKES
+		.add(new CameraShakeEffect(duration, amplitude, level.getGameTime(), level.getRandom().nextLong()));
     }
 
     @SubscribeEvent
@@ -64,8 +65,8 @@ public class CameraShakeManager {
 	    roll += offsets.roll();
 	}
 
-	event.setPitch(event.getPitch() + Mth.clamp(pitch, -6, 6) * screenEffectScale);
-	event.setRoll(event.getRoll() + Mth.clamp(roll, -10, 10) * screenEffectScale);
+	event.setPitch(event.getPitch() + Math.clamp(pitch, -6, 6) * screenEffectScale);
+	event.setRoll(event.getRoll() + Math.clamp(roll, -10, 10) * screenEffectScale);
     }
 
     /** Drops the shakes of a previous world. Returns whether the level changed. */

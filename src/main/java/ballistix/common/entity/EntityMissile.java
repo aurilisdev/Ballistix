@@ -16,7 +16,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -177,7 +176,7 @@ public class EntityMissile extends Entity {
 
 	    double maxRadii = VirtualMissile.MAX_CRUISING_ALTITUDE - VirtualMissile.ARC_TURN_HEIGHT_MIN;
 
-	    float turnRadius = (float) Mth.clamp(halfwayDistance, 0.001F, maxRadii);
+	    float turnRadius = (float) Math.clamp(halfwayDistance, 0.001F, maxRadii);
 
 	    float deltaY = (float) (getY() - VirtualMissile.ARC_TURN_HEIGHT_MIN);
 
@@ -188,11 +187,11 @@ public class EntityMissile extends Entity {
 
 		if (getY() >= VirtualMissile.ARC_TURN_HEIGHT_MIN && distanceTraveled < halfwayDistance) {
 
-		    phi = (float) Math.asin(Mth.clamp(deltaY / turnRadius, 0, 1));
+		    phi = (float) Math.asin(Math.clamp(deltaY / turnRadius, 0, 1));
 
 		} else if (distanceTraveled >= halfwayDistance) {
 
-		    phi = (float) Math.asin(Mth.clamp((initialDistance - distanceTraveled) / turnRadius, 0, 1));
+		    phi = (float) Math.asin(Math.clamp((initialDistance - distanceTraveled) / turnRadius, 0, 1));
 		    signY = -1;
 
 		    if (path == FlightPath.SILO_CLUSTER) {
@@ -216,7 +215,7 @@ public class EntityMissile extends Entity {
 
 		    if (distanceTraveled <= turnRadius) {
 
-			phi = (float) Math.asin(Mth.clamp(deltaY / turnRadius, 0, 1));
+			phi = (float) Math.asin(Math.clamp(deltaY / turnRadius, 0, 1));
 
 		    } else {
 
@@ -228,7 +227,7 @@ public class EntityMissile extends Entity {
 
 		    if (distanceTraveled >= initialDistance - turnRadius) {
 
-			phi = (float) Math.asin(Mth.clamp((initialDistance - distanceTraveled) / turnRadius, 0, 1));
+			phi = (float) Math.asin(Math.clamp((initialDistance - distanceTraveled) / turnRadius, 0, 1));
 			signY = -1;
 
 			if (path == FlightPath.SILO_CLUSTER) {

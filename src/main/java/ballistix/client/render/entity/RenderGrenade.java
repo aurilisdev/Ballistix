@@ -45,7 +45,7 @@ public class RenderGrenade extends EntityRenderer<EntityGrenade, RenderGrenade.R
     }
 
     @Override
-    public void extractRenderState(EntityGrenade entity, RenderGrenadeState state, float partialTick) {
+    public void extractRenderState(@SuppressWarnings("null")     EntityGrenade entity, @SuppressWarnings("null")     RenderGrenadeState state, float partialTick) {
 	super.extractRenderState(entity, state, partialTick);
 	state.entity = entity;
 	state.partialTick = partialTick;
@@ -54,7 +54,7 @@ public class RenderGrenade extends EntityRenderer<EntityGrenade, RenderGrenade.R
     }
 
     @Override
-    public void submit(RenderGrenadeState state, PoseStack matrixStackIn, SubmitNodeCollector collector,
+    public void submit(@SuppressWarnings("null")     RenderGrenadeState state, PoseStack matrixStackIn, SubmitNodeCollector collector,
 	    CameraRenderState camera) {
 	EntityGrenade entityIn = state.entity;
 	if (entityIn == null)

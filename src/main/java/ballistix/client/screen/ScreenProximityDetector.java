@@ -445,8 +445,8 @@ public class ScreenProximityDetector extends GenericScreen<ContainerProximityDet
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-	super.extractContents(graphics, mouseX, mouseY, partialTicks);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+	super.extractRenderState(graphics);
 	if (needsUpdate) {
 	    needsUpdate = false;
 	    menu.getSafeHost().ifPresent(detector -> {

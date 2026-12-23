@@ -12,8 +12,8 @@ import ballistix.registers.BallistixItems;
 import electrodynamics.common.block.subtype.SubtypeMachine;
 import electrodynamics.common.block.subtype.SubtypeWire;
 import electrodynamics.registers.ElectrodynamicsItems;
-import net.minecraft.data.worldgen.BootstrapContextAccess;
 import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.data.worldgen.BootstrapContextAccess;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -285,7 +285,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addKey('C', VoltaicTags.Items.CIRCUITS_BASIC)
 		//
-		.addKey('G', Tags.Items.GLASS_BLOCKS)
+		.addKey('G', Tags.BlockItems.GLASS_BLOCKS.item())
 		//
 		.addKey('L', Items.LEVER)
 		//
@@ -307,7 +307,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addKey('C', Tags.Items.DUSTS_REDSTONE)
 		//
-		.addKey('G', Tags.Items.GLASS_BLOCKS)
+		.addKey('G', Tags.BlockItems.GLASS_BLOCKS.item())
 		//
 		.addKey('L', Items.LEVER)
 		//
@@ -488,7 +488,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addKey('R', BallistixItems.ITEM_RADARGUN.get())
 		//
-		.addKey('M', Tags.Items.STORAGE_BLOCKS_REDSTONE)
+		.addKey('M', Tags.BlockItems.STORAGE_BLOCKS_REDSTONE.item())
 		//
 		.addKey('P', Items.IRON_BARS)
 		//
@@ -536,7 +536,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addKey('R', BallistixItems.ITEMS_BALLISTIXMACHINE.getValue(SubtypeBallistixMachine.radar))
 		//
-		.addKey('M', Tags.Items.STORAGE_BLOCKS_REDSTONE)
+		.addKey('M', Tags.BlockItems.STORAGE_BLOCKS_REDSTONE.item())
 		//
 		.addKey('P', Tags.Items.INGOTS_IRON)
 		//
@@ -586,7 +586,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addKey('P', Items.IRON_BARS)
 		//
-		.addKey('C', Tags.Items.STORAGE_BLOCKS_IRON)
+		.addKey('C', Tags.BlockItems.STORAGE_BLOCKS_IRON.item())
 		//
 		.addConditions(ELECTRO_NOT_LOADED)
 		//
@@ -630,7 +630,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addKey('P', Tags.Items.INGOTS_IRON)
 		//
-		.addKey('M', Tags.Items.STORAGE_BLOCKS_REDSTONE)
+		.addKey('M', Tags.BlockItems.STORAGE_BLOCKS_REDSTONE.item())
 		//
 		.addKey('C', Tags.Items.INGOTS_COPPER)
 		//
@@ -648,7 +648,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addPattern("PCP")
 		//
-		.addKey('C', Tags.Items.CHESTS)
+		.addKey('C', Tags.BlockItems.CHESTS.item())
 		//
 		.addKey('P', VoltaicTags.Items.PLATE_STEEL)
 		//
@@ -670,11 +670,11 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addPattern("PCP")
 		//
-		.addKey('C', Tags.Items.CHESTS)
+		.addKey('C', Tags.BlockItems.CHESTS.item())
 		//
 		.addKey('P', Tags.Items.INGOTS_IRON)
 		//
-		.addKey('M', Tags.Items.STORAGE_BLOCKS_REDSTONE)
+		.addKey('M', Tags.BlockItems.STORAGE_BLOCKS_REDSTONE.item())
 		//
 		.addKey('C', Tags.Items.INGOTS_COPPER)
 		//
@@ -692,7 +692,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addPattern("PCP")
 		//
-		.addKey('G', Tags.Items.GLASS_BLOCKS)
+		.addKey('G', Tags.BlockItems.GLASS_BLOCKS.item())
 		//
 		.addKey('D', Tags.Items.GEMS_DIAMOND)
 		//
@@ -716,13 +716,13 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addPattern("PCP")
 		//
-		.addKey('G', Tags.Items.GLASS_BLOCKS)
+		.addKey('G', Tags.BlockItems.GLASS_BLOCKS.item())
 		//
 		.addKey('D', Tags.Items.GEMS_DIAMOND)
 		//
 		.addKey('P', Tags.Items.INGOTS_IRON)
 		//
-		.addKey('M', Tags.Items.STORAGE_BLOCKS_REDSTONE)
+		.addKey('M', Tags.BlockItems.STORAGE_BLOCKS_REDSTONE.item())
 		//
 		.addKey('C', Tags.Items.INGOTS_COPPER)
 		//
@@ -742,7 +742,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addKey('O', ElectrodynamicsItems.ITEM_COIL.get())
 		//
-		.addKey('H', Tags.Items.CHESTS)
+		.addKey('H', Tags.BlockItems.CHESTS.item())
 		//
 		.addKey('M', ElectrodynamicsItems.ITEM_MOTOR.get())
 		//
@@ -768,11 +768,11 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addKey('O', Tags.Items.INGOTS_COPPER)
 		//
-		.addKey('H', Tags.Items.CHESTS)
+		.addKey('H', Tags.BlockItems.CHESTS.item())
 		//
-		.addKey('M', Tags.Items.STORAGE_BLOCKS_REDSTONE)
+		.addKey('M', Tags.BlockItems.STORAGE_BLOCKS_REDSTONE.item())
 		//
-		.addKey('T', Tags.Items.STORAGE_BLOCKS_COPPER)
+		.addKey('T', Tags.BlockItems.STORAGE_BLOCKS_COPPER.item())
 		//
 		.addKey('P', Tags.Items.INGOTS_IRON)
 		//
@@ -1404,7 +1404,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addPattern("SPS")
 		//
-		.addKey('S', Tags.Items.END_STONES)
+		.addKey('S', Tags.BlockItems.END_STONES.item())
 		//
 		.addKey('P', Tags.Items.ENDER_PEARLS)
 		//
@@ -1438,7 +1438,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addPattern("III")
 		//
-		.addKey('G', Tags.Items.GLASS_BLOCKS)
+		.addKey('G', Tags.BlockItems.GLASS_BLOCKS.item())
 		//
 		.addKey('I', BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.incendiary))
 		//
@@ -1506,7 +1506,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addPattern("SSS")
 		//
-		.addKey('S', Tags.Items.STONES)
+		.addKey('S', Tags.BlockItems.STONES.item())
 		//
 		.addKey('C', BallistixItems.ITEMS_EXPLOSIVE.getValue(SubtypeBlast.chemical))
 		//
@@ -1556,7 +1556,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addPattern("OOO")
 		//
-		.addKey('O', Tags.Items.OBSIDIANS)
+		.addKey('O', Tags.BlockItems.OBSIDIANS.item())
 		//
 		.addKey('T', Items.TNT)
 		//
@@ -1807,7 +1807,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addPattern(" AS")
 		//
-		.addKey('G', Tags.Items.GLASS_BLOCKS)
+		.addKey('G', Tags.BlockItems.GLASS_BLOCKS.item())
 		//
 		.addKey('C', VoltaicTags.Items.CIRCUITS_BASIC)
 		//
@@ -1829,7 +1829,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addPattern(" AS")
 		//
-		.addKey('G', Tags.Items.GLASS_BLOCKS)
+		.addKey('G', Tags.BlockItems.GLASS_BLOCKS.item())
 		//
 		.addKey('C', Tags.Items.DUSTS_REDSTONE)
 		//
@@ -1851,7 +1851,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addPattern("  B")
 		//
-		.addKey('G', Tags.Items.GLASS_BLOCKS)
+		.addKey('G', Tags.BlockItems.GLASS_BLOCKS.item())
 		//
 		.addKey('S', VoltaicTags.Items.INGOT_STEEL)
 		//
@@ -1871,7 +1871,7 @@ public class BallistixCraftingTableRecipes extends AbstractRecipeGenerator {
 		//
 		.addPattern("  B")
 		//
-		.addKey('G', Tags.Items.GLASS_BLOCKS)
+		.addKey('G', Tags.BlockItems.GLASS_BLOCKS.item())
 		//
 		.addKey('S', Tags.Items.INGOTS_IRON)
 		//

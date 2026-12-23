@@ -77,6 +77,7 @@ public class EntityBallistixFallingBlock extends ThrowableProjectile implements 
     public void setStartPos(BlockPos pos) {
 	entityData.set(DATA_START_POS, pos);
     }
+
     public BlockPos getStartPos() {
 	return entityData.get(DATA_START_POS);
     }

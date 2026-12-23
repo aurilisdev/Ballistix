@@ -6,10 +6,10 @@ import org.jspecify.annotations.Nullable;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import ballistix.client.BallistixClientRegister;
+import ballistix.client.render.RecordedBuffers;
 import ballistix.common.entity.EntityMissile;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import ballistix.client.render.RecordedBuffers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
@@ -50,7 +50,7 @@ public class RenderMissile extends EntityRenderer<EntityMissile, RenderMissile.R
     }
 
     @Override
-    public void extractRenderState(EntityMissile entity, RenderMissileState state, float partialTick) {
+    public void extractRenderState(@SuppressWarnings("null")     EntityMissile entity, @SuppressWarnings("null")     RenderMissileState state, float partialTick) {
 	super.extractRenderState(entity, state, partialTick);
 	state.entity = entity;
 	state.partialTick = partialTick;
@@ -59,7 +59,7 @@ public class RenderMissile extends EntityRenderer<EntityMissile, RenderMissile.R
     }
 
     @Override
-    public void submit(RenderMissileState state, PoseStack matrixStackIn, SubmitNodeCollector collector,
+    public void submit(@SuppressWarnings("null")     RenderMissileState state, PoseStack matrixStackIn, SubmitNodeCollector collector,
 	    CameraRenderState camera) {
 	EntityMissile entity = state.entity;
 	if (entity == null)
@@ -130,13 +130,16 @@ public class RenderMissile extends EntityRenderer<EntityMissile, RenderMissile.R
 	    // MC 26.1: BlockRenderDispatcher#tesselateWithoutAO is gone; vanilla's
 	    // ModelBlockRenderer with ambient occlusion disabled reproduces it (same choice
 	    // Electrodynamics' RenderConnectBlock makes).
-	    ModelBlockRenderer tesselator = new ModelBlockRenderer(false, false, Minecraft.getInstance().getBlockColors());
+	    ModelBlockRenderer tesselator = new ModelBlockRenderer(false, false,
+		    Minecraft.getInstance().getBlockColors());
 	    // MC 26.1: tesselateBlock consumes a BlockStateModel; vanilla's public
 	    // SingleVariant wraps a single baked part, the same shape Voltaic's
 	    // RenderingUtils seam uses for standalone models.
-	    tesselator.tesselateBlock((x, y, z, quad, instance) -> buffers.getBuffer(missileType)
-		    .putBakedQuad(matrixStackIn.last(), quad, instance), 0.0F, 0.0F, 0.0F, world,
-		    entity.blockPosition(), Blocks.AIR.defaultBlockState(), new SingleVariant(model), 0L);
+	    tesselator.tesselateBlock(
+		    (x, y, z, quad, instance) -> buffers.getBuffer(missileType).putBakedQuad(matrixStackIn.last(), quad,
+			    instance),
+		    0.0F, 0.0F, 0.0F, world, entity.blockPosition(), Blocks.AIR.defaultBlockState(),
+		    new SingleVariant(model), 0L);
 	    buffers.submit(collector, matrixStackIn);
 	}
 
@@ -144,7 +147,8 @@ public class RenderMissile extends EntityRenderer<EntityMissile, RenderMissile.R
     }
 
     @Override
-    public boolean shouldRender(EntityMissile livingEntityIn, Frustum camera, double camX, double camY, double camZ, float partialTicks) {
+    public boolean shouldRender(@SuppressWarnings("null")     EntityMissile livingEntityIn, Frustum camera, double camX, double camY, double camZ,
+	    float partialTicks) {
 	return true;
     }
 
